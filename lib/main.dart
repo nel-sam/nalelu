@@ -9,7 +9,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/auth/auth_state.dart';
 import 'package:nalelu/widgets/login_page.dart';
-import 'package:nalelu/widgets/menus/main_menu.dart';
+import 'package:nalelu/widgets/menu/main_menu/main_menu.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
