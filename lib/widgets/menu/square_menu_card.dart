@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/na_menu_cards.dart';
 
 class SquareMenuCard extends StatelessWidget {
   const SquareMenuCard({
@@ -28,13 +27,13 @@ class SquareMenuCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final backgroundColor =
-        isBoldMode ? theme.colorScheme.primary : MainMenuColors.peachCard;
+        isBoldMode ? theme.colorScheme.primary : theme.colorScheme.secondary;
     final textColor = isBoldMode
         ? theme.colorScheme.onPrimary
         : theme.colorScheme.onSurface;
     final watermarkColor = isBoldMode
         ? theme.colorScheme.onPrimary
-        : MainMenuColors.peachWatermark;
+        : theme.colorScheme.onSecondary;
 
     final borderRadius = BorderRadius.circular(26);
 

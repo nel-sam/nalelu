@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/na_menu_cards.dart';
 
 class WideMenuCard extends StatelessWidget {
   const WideMenuCard({
@@ -33,7 +32,7 @@ class WideMenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: borderRadius,
             border: Border.all(
-              color: MainMenuColors.softBorder,
+              color: theme.colorScheme.onTertiary,
               width: 1.5,
             ),
           ),
@@ -56,7 +55,7 @@ class WideMenuCard extends StatelessWidget {
                   ),
                 ),
                 _WideArrowCircle(
-                  backgroundColor: MainMenuColors.peachCard,
+                  backgroundColor: theme.colorScheme.secondary,
                   iconColor: theme.colorScheme.primary,
                 ),
               ],

@@ -2,7 +2,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/na_menu_cards.dart';
 
 class HeroMenuCard extends StatelessWidget {
   const HeroMenuCard({
@@ -36,7 +35,7 @@ class HeroMenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: borderRadius,
             border: Border.all(
-              color: MainMenuColors.goldBorder,
+              color: theme.colorScheme.tertiary,
               width: 2.0,
             ),
           ),
