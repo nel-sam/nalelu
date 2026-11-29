@@ -9,7 +9,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/auth/auth_state.dart';
 import 'package:nalelu/widgets/login_page.dart';
-import 'package:nalelu/widgets/menus/main_menu.dart';
+import 'package:nalelu/widgets/menu/main_menu.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,22 +49,23 @@ class NaleluApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: appName,
-        localizationsDelegates: [
-          LocalJsonLocalization.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: [
-          const Locale('en', 'US'),
-          const Locale('es', 'MX'),
-        ],
-        theme: naleluLightTheme,
-        darkTheme: naleluDarkTheme,
-        themeMode: ThemeMode.system,
-        home: NaleluHomePage());
+      debugShowCheckedModeBanner: false,
+      title: appName,
+      localizationsDelegates: [
+        LocalJsonLocalization.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: [
+        const Locale('en', 'US'),
+        const Locale('es', 'MX'),
+      ],
+      themeMode: ThemeMode.system,
+      theme: naleluLightTheme,
+      darkTheme: naleluDarkTheme,
+      home: NaleluHomePage(),
+    );
   }
 }
 
@@ -129,7 +130,8 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
                 });
               },
             );
-          } else if (!isLoggedIn) { // TODO: The login page should only show on first load of the app
+          } else if (!isLoggedIn) {
+            // TODO: The login page should only show on first load of the app
             return LoginPage(
               onSkip: _openMainMenu,
             );

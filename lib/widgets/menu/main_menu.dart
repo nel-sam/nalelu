@@ -6,9 +6,10 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
 import 'package:nalelu/widgets/menus/kanji_menu.dart';
-import 'package:nalelu/widgets/shared/na_menu_cards.dart';
 import 'package:nalelu/widgets/menus/numbers_menu.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
+import 'package:nalelu/widgets/menu/hero_menu_card.dart';
+import 'package:nalelu/widgets/menu/square_menu_card.dart';
+import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/shared/settings_screen.dart';
 
 class MainMenu extends StatelessWidget {
@@ -23,7 +24,7 @@ class MainMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MainMenuColors.creamBg,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Padding(
@@ -31,42 +32,29 @@ class MainMenu extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 8),
-              _MenuHeader(),
+              const _MenuHeader(),
               const SizedBox(height: 14),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      MenuCard(
-                        variant: MenuCardVariant.hero,
-                        label: NA.t('coach'),
-                        translabel: [FuriText(text: 'コーチ', furigana: 'こーち')],
+                      HeroMenuCard(
+                        transLabel: NA.t('coach'),
+                        label: [FuriText(text: 'コーチ', furigana: 'こーち')],
                         svgAssetPath: 'assets/banners/new_banner.svg',
                         onTap: () => _open(context, Coach()),
                       ),
                       const SizedBox(height: 14),
-                      // NAMenuButton(
-                      //   destination:
-                      //       SettingsScreen(exerciseType: ExerciseType.Manga),
-                      //   label: NA.t('manga'),
-                      //   translabel: [FuriText(text: '漫画', furigana: 'まんが')],
-                      // ),
                       Row(
                         children: [
                           Expanded(
                             child: AspectRatio(
                               aspectRatio: 1,
-                              child: MenuCard(
-                                variant: MenuCardVariant.square,
-                                backgroundColor: MainMenuColors.peachCard,
+                              child: SquareMenuCard(
+                                transLabel: NA.t('numbersExercise'),
+                                label: [FuriText(text: '数字', furigana: 'すうじ')],
                                 watermarkChar: '数',
-                                watermarkColor: MainMenuColors.peachWatermark,
-                                textColor: MainMenuColors.darkBrown,
-                                furiganaColor: MainMenuColors.mutedBrown,
-                                label: NA.t('numbersExercise'),
-                                translabel: [
-                                  FuriText(text: '数字', furigana: 'すうじ')
-                                ],
+                                isBoldMode: false,
                                 onTap: () => _open(context, NumbersMenu()),
                               ),
                             ),
@@ -75,21 +63,16 @@ class MainMenu extends StatelessWidget {
                           Expanded(
                             child: AspectRatio(
                               aspectRatio: 1,
-                              child: MenuCard(
-                                variant: MenuCardVariant.square,
-                                backgroundColor: MainMenuColors.terracotta,
+                              child: SquareMenuCard(
+                                transLabel: NA.t('verbs'),
+                                label: [FuriText(text: '動詞', furigana: 'どうし')],
                                 watermarkChar: '動',
-                                watermarkColor: Colors.white.withOpacity(0.16),
-                                textColor: Colors.white,
-                                furiganaColor: Colors.white.withOpacity(0.85),
-                                label: NA.t('verbs'),
-                                translabel: [
-                                  FuriText(text: '動詞', furigana: 'どうし')
-                                ],
+                                isBoldMode: true,
                                 onTap: () => _open(
                                   context,
                                   SettingsScreen(
-                                      exerciseType: ExerciseType.doushi),
+                                    exerciseType: ExerciseType.doushi,
+                                  ),
                                 ),
                               ),
                             ),
@@ -97,10 +80,9 @@ class MainMenu extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      MenuCard(
-                        variant: MenuCardVariant.wide,
-                        label: NA.t('kanji'),
-                        translabel: [FuriText(text: '漢字', furigana: 'かんじ')],
+                      WideMenuCard(
+                        transLabel: NA.t('kanji'),
+                        label: [FuriText(text: '漢字', furigana: 'かんじ')],
                         onTap: () => _open(context, KanjiMenu()),
                       ),
                       const SizedBox(height: 14),
@@ -108,7 +90,6 @@ class MainMenu extends StatelessWidget {
                   ),
                 ),
               ),
-              const AdCard(),
               const SizedBox(height: 6),
             ],
           ),
@@ -119,8 +100,12 @@ class MainMenu extends StatelessWidget {
 }
 
 class _MenuHeader extends StatelessWidget {
+  const _MenuHeader();
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,21 +115,21 @@ class _MenuHeader extends StatelessWidget {
             children: [
               Text(
                 appName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
                   height: 1.0,
                   letterSpacing: -1.0,
-                  color: MainMenuColors.darkBrown,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 '日本語を学ぼう',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: MainMenuColors.mutedBrown,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
             ],
