@@ -15,18 +15,14 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const backgroundColor = Color(0xFFFFF9F2);
-    const primaryTextColor = Color(0xFF2E1A11);
-    const secondaryTextColor = Color(0xFF5E4336);
-    const skipTextColor = Color(0xFF5A2A14);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            // Top illustration header + 'nalelu' text + optional dismiss button
             Expanded(
               flex: 5,
               child: Stack(
@@ -66,10 +62,10 @@ class LoginPage extends StatelessWidget {
                     const SizedBox(height: 32),
                     Text(
                       NA.t('login_banner_title'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
-                        color: primaryTextColor,
+                        color: theme.colorScheme.onSurface,
                         height: 1.15,
                         letterSpacing: -0.5,
                       ),
@@ -78,11 +74,10 @@ class LoginPage extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       NA.t('login_banner_details'),
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: 17,
                         height: 1.4,
-                        color: secondaryTextColor,
-                        fontWeight: FontWeight.w500,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -96,10 +91,10 @@ class LoginPage extends StatelessWidget {
                       ),
                       child: Text(
                         NA.t('skip'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: skipTextColor,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),

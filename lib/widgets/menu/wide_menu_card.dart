@@ -21,7 +21,7 @@ class WideMenuCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(26);
 
     return Material(
-      color: theme.colorScheme.surface,
+      color: theme.colorScheme.onPrimary,
       borderRadius: borderRadius,
       child: InkWell(
         borderRadius: borderRadius,
@@ -39,7 +39,7 @@ class WideMenuCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
@@ -47,31 +47,32 @@ class WideMenuCard extends StatelessWidget {
                     Text(
                       transLabel,
                       style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: theme.colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.bold,
                         fontSize: menuCardLabelFontSize,
+                        letterSpacing: menuCardLetterSpacing,
                       ),
                     ),
-                    FuriganaText(
-                      textColor: theme.colorScheme.onSurface,
-                      boldText: true,
-                      fontSize: 24,
-                      furiTexts: [
-                        ...label.map(
-                          (l) => FuriText(
-                            text: l.text,
-                            furigana: l.furigana,
-                            boldText: true,
+                    Transform.translate(
+                      offset: Offset(0, -6),
+                      child: FuriganaText(
+                        textColor: theme.colorScheme.onSecondary,
+                        boldText: true,
+                        fontSize: 24,
+                        furiTexts: [
+                          ...label.map(
+                            (l) => FuriText(
+                              text: l.text,
+                              furigana: l.furigana,
+                              boldText: true,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                _WideArrowCircle(
-                  backgroundColor: theme.colorScheme.secondary,
-                  iconColor: theme.colorScheme.primary,
-                ),
+                _WideArrowCircle(),
               ],
             ),
           ),
@@ -82,27 +83,24 @@ class WideMenuCard extends StatelessWidget {
 }
 
 class _WideArrowCircle extends StatelessWidget {
-  const _WideArrowCircle({
-    required this.backgroundColor,
-    required this.iconColor,
-  });
-
-  final Color backgroundColor;
-  final Color iconColor;
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
-      width: 44,
-      height: 44,
+      width: 54,
+      height: 54,
       decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-      ),
+          color: theme.colorScheme.primaryContainer,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant,
+            width: 1,
+          )),
       child: Icon(
         Icons.arrow_forward,
-        color: iconColor,
-        size: 20,
+        color: theme.colorScheme.onSecondaryContainer,
+        size: 22,
       ),
     );
   }

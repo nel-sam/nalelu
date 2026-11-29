@@ -32,13 +32,7 @@ class HeroMenuCard extends StatelessWidget {
         child: Container(
           width: double.infinity,
           height: 310,
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            border: Border.all(
-              color: theme.colorScheme.outline,
-              width: 2.0,
-            ),
-          ),
+          decoration: BoxDecoration(borderRadius: borderRadius),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
@@ -46,8 +40,7 @@ class HeroMenuCard extends StatelessWidget {
                 Positioned.fill(
                   child: SvgPicture.asset(
                     svgAssetPath!,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.bottomCenter,
+                    fit: BoxFit.fill,
                   ),
                 ),
               Positioned(
@@ -66,21 +59,25 @@ class HeroMenuCard extends StatelessWidget {
                             fontSize: menuCardLabelFontSize + 4,
                             color: theme.colorScheme.onPrimary,
                             fontWeight: FontWeight.bold,
+                            letterSpacing: menuCardLetterSpacing,
                           ),
                         ),
-                        FuriganaText(
-                          textColor: theme.colorScheme.onPrimary,
-                          boldText: true,
-                          fontSize: 24,
-                          furiTexts: [
-                            ...label.map(
-                              (l) => FuriText(
-                                text: l.text,
-                                furigana: l.furigana,
-                                boldText: true,
+                        Transform.translate(
+                          offset: Offset(0, -6),
+                          child: FuriganaText(
+                            textColor: theme.colorScheme.onPrimary,
+                            boldText: true,
+                            fontSize: 24,
+                            furiTexts: [
+                              ...label.map(
+                                (l) => FuriText(
+                                  text: l.text,
+                                  furigana: l.furigana,
+                                  boldText: true,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

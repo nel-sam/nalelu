@@ -24,6 +24,7 @@ class MainMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Padding(
@@ -51,9 +52,7 @@ class MainMenu extends StatelessWidget {
                               aspectRatio: 1,
                               child: SquareMenuCard(
                                 transLabel: NA.t('numbersExercise'),
-                                label: [
-                                  FuriText(text: '数字', furigana: 'すうじ')
-                                ],
+                                label: [FuriText(text: '数字', furigana: 'すうじ')],
                                 watermarkChar: '数',
                                 isBoldMode: false,
                                 onTap: () => _open(context, NumbersMenu()),
@@ -66,9 +65,7 @@ class MainMenu extends StatelessWidget {
                               aspectRatio: 1,
                               child: SquareMenuCard(
                                 transLabel: NA.t('verbs'),
-                                label: [
-                                  FuriText(text: '動詞', furigana: 'どうし')
-                                ],
+                                label: [FuriText(text: '動詞', furigana: 'どうし')],
                                 watermarkChar: '動',
                                 isBoldMode: true,
                                 onTap: () => _open(
@@ -132,7 +129,7 @@ class _MenuHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurfaceVariant,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
             ],

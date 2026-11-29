@@ -87,13 +87,14 @@ class _LoginButtonState extends State<LoginButton>
           ? null
           : () => isLoggedIn ? _logout(authNotifier) : _login(authNotifier),
       style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        backgroundColor: Theme.of(context).colorScheme.onPrimary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
         elevation: 0,
+        textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         minimumSize: const Size(110, 42),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(28),
         ),
       ),
       child: isLoading
@@ -111,9 +112,9 @@ class _LoginButtonState extends State<LoginButton>
           decoration: BoxDecoration(
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context).colorScheme.primary.withAlpha(51),
+                color: Theme.of(context).colorScheme.primary.withAlpha(21),
                 blurRadius: 20,
-                spreadRadius: 2,
+                spreadRadius: 0,
               ),
             ],
           ),

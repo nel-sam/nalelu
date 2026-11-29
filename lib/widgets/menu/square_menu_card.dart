@@ -26,13 +26,15 @@ class SquareMenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final backgroundColor =
-        isBoldMode ? theme.colorScheme.primary : theme.colorScheme.secondary;
-    final textColor =
-        isBoldMode ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
+    final backgroundColor = isBoldMode
+        ? theme.colorScheme.primary
+        : theme.colorScheme.secondaryContainer;
+    final textColor = isBoldMode
+        ? theme.colorScheme.onPrimary
+        : theme.colorScheme.onSecondaryContainer;
     final watermarkColor = isBoldMode
-        ? theme.colorScheme.onSecondary.withAlpha(50)
-        : theme.colorScheme.onSecondary;
+        ? theme.colorScheme.outlineVariant.withAlpha(60)
+        : theme.colorScheme.outlineVariant;
 
     final borderRadius = BorderRadius.circular(26);
 
@@ -59,7 +61,7 @@ class SquareMenuCard extends StatelessWidget {
                     child: Text(
                       watermarkChar!,
                       style: TextStyle(
-                        fontSize: 128,
+                        fontSize: 120,
                         fontWeight: FontWeight.w900,
                         height: 1.0,
                         color: watermarkColor,
@@ -79,21 +81,25 @@ class SquareMenuCard extends StatelessWidget {
                         color: textColor,
                         fontWeight: FontWeight.bold,
                         fontSize: menuCardLabelFontSize,
+                        letterSpacing: menuCardLetterSpacing,
                       ),
                     ),
-                    FuriganaText(
-                      furiTexts: [
-                        ...label.map(
-                          (l) => FuriText(
-                            text: l.text,
-                            furigana: l.furigana,
-                            boldText: true,
+                    Transform.translate(
+                      offset: Offset(0, -6),
+                      child: FuriganaText(
+                        furiTexts: [
+                          ...label.map(
+                            (l) => FuriText(
+                              text: l.text,
+                              furigana: l.furigana,
+                              boldText: true,
+                            ),
                           ),
-                        ),
-                      ],
-                      textColor: textColor,
-                      fontSize: 28,
-                    )
+                        ],
+                        textColor: textColor,
+                        fontSize: 28,
+                      ),
+                    ),
                   ],
                 ),
               ),

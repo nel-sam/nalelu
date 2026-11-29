@@ -9,7 +9,7 @@ const cream = Color(0xFFFFF5EB);
 const peach = Color(0xFFFFDCC2);
 const ink = Color(0xFF2A1710);
 const darkInk = Color(0xFF2A0D06);
-const mutedText = Color(0xFF7A5A48);
+const mutedText = Color.fromRGBO(122, 90, 72, 1);
 const softBorder = Color(0xFFF2C9AA);
 const strongBorder = Color(0xFFD9A47F);
 const progressTrack = Color(0xFFF2D5BE);
@@ -56,20 +56,25 @@ final naleluLightTheme = ThemeData(
 
 final naleluDarkTheme = ThemeData(
   brightness: Brightness.dark,
-  scaffoldBackgroundColor: Color(0xFF1A0B06),
+  scaffoldBackgroundColor: const Color.fromARGB(255, 20, 11, 8),
   colorScheme: ColorScheme.dark(
-    primary: brightOrange,
-    onPrimary: darkInk,
-    primaryContainer: Color(0xFFA02A07),
-    onPrimaryContainer: peach,
-    secondary: Color(0xFFFFB48A),
+    primary: vermilion,
+    onPrimary: Colors.white,
+    primaryContainer: peach,
+    onPrimaryContainer: brownRed,
+    secondary: brightOrange,
     onSecondary: darkInk,
-    tertiary: Color(0xFF4CC38A),
-    surface: Color(0xFF1A0B06),
+    secondaryContainer: peach,
+    onSecondaryContainer: brownRed,
+    tertiary: success,
+    onTertiary: Colors.white,
+    tertiaryContainer: successLight,
+    onTertiaryContainer: successDark,
+    surface: const Color.fromARGB(255, 20, 11, 8),
     onSurface: cream,
-    onSurfaceVariant: Color(0xFFE3C9B2),
-    outline: Color(0xFF9A6A50),
-    outlineVariant: Color(0xFF4A2A1C),
+    onSurfaceVariant: const Color.fromARGB(255, 145, 107, 85),
+    outline: strongBorder,
+    outlineVariant: softBorder,
   ),
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeDark,

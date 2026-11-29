@@ -3,7 +3,8 @@ import 'package:flutter/material.dart' show ThemeData, ColorScheme, Colors;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:localization/localization.dart' show LocalJsonLocalization;
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:material_ui/material_ui.dart'
+    show GlobalMaterialLocalizations, Theme;
 
 import 'package:nalelu/nal_themes.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -18,9 +19,10 @@ void main() {
 @widgetbook.App()
 class WidgetbookApp extends StatelessWidget {
   const WidgetbookApp({super.key});
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Widgetbook.material(
       directories: [...directories],
       addons: [
@@ -31,7 +33,7 @@ class WidgetbookApp extends StatelessWidget {
               data: ThemeData(
                 brightness: Brightness.light,
                 colorScheme: ColorScheme.light(
-                  primary: primaryColor,
+                  primary: Colors.deepOrange,
                   onPrimary: Colors.white,
                 ),
               ),
@@ -41,7 +43,7 @@ class WidgetbookApp extends StatelessWidget {
         LocalizationAddon(
           locales: const [
             Locale('en', 'US'),
-            const Locale('es', 'MX'),
+            Locale('es', 'MX'),
           ], // the locales your app supports
           localizationsDelegates: [
             LocalJsonLocalization.delegate,
