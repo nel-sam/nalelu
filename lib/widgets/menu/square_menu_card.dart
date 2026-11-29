@@ -4,6 +4,7 @@ import 'package:nalelu/widgets/shared/furigana_text.dart';
 
 class SquareMenuCard extends StatelessWidget {
   const SquareMenuCard({
+    super.key,
     required this.transLabel,
     required this.label,
     required this.onTap,
@@ -18,8 +19,6 @@ class SquareMenuCard extends StatelessWidget {
   final double? height;
   final String? watermarkChar;
 
-  /// If true, uses bold mode colors (primary + heroWatermarkOverlay).
-  /// If false, uses regular mode colors (peachCard + peachWatermark).
   final bool isBoldMode;
 
   @override
@@ -28,11 +27,10 @@ class SquareMenuCard extends StatelessWidget {
 
     final backgroundColor =
         isBoldMode ? theme.colorScheme.primary : theme.colorScheme.secondary;
-    final textColor = isBoldMode
-        ? theme.colorScheme.onPrimary
-        : theme.colorScheme.onSurface;
+    final textColor =
+        isBoldMode ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
     final watermarkColor = isBoldMode
-        ? theme.colorScheme.onPrimary
+        ? theme.colorScheme.onSecondary.withAlpha(50)
         : theme.colorScheme.onSecondary;
 
     final borderRadius = BorderRadius.circular(26);
@@ -54,7 +52,7 @@ class SquareMenuCard extends StatelessWidget {
             children: [
               if (watermarkChar != null)
                 Positioned(
-                  top: -22,
+                  top: -5,
                   right: 6,
                   child: IgnorePointer(
                     child: Text(
@@ -78,13 +76,23 @@ class SquareMenuCard extends StatelessWidget {
                       transLabel,
                       style: TextStyle(
                         color: textColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 23,
                       ),
                     ),
-                    _SquareFuriganaSlot(
-                      japanese:
-                          label.isNotEmpty ? label.first : null,
+                    FuriganaText(
+                      furiTexts: [
+                        ...label.map(
+                          (l) => FuriText(
+                            text: l.text,
+                            furigana: l.furigana,
+                            boldText: true,
+                          ),
+                        ),
+                      ],
                       textColor: textColor,
-                    ),
+                      fontSize: 28,
+                    )
                   ],
                 ),
               ),
@@ -92,39 +100,6 @@ class SquareMenuCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SquareFuriganaSlot extends StatelessWidget {
-  const _SquareFuriganaSlot({
-    required this.japanese,
-    required this.textColor,
-  });
-
-  final FuriText? japanese;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    if (japanese == null) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 4),
-        FuriganaText(
-          furiTexts: [
-            FuriText(
-              text: japanese!.text,
-              furigana: japanese!.furigana,
-            )
-          ],
-          textColor: textColor,
-          fontSize: 28,
-        ),
-      ],
     );
   }
 }

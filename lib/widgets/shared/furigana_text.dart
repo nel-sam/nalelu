@@ -9,6 +9,7 @@ class FuriganaText extends StatelessWidget {
   final bool showFurigana;
   final bool isCorrect;
   final String answer;
+  final bool boldText;
 
   const FuriganaText({
     super.key,
@@ -18,6 +19,7 @@ class FuriganaText extends StatelessWidget {
     this.showFurigana = true,
     this.isCorrect = false,
     this.answer = '',
+    this.boldText = false,
   });
 
   @override
@@ -44,7 +46,10 @@ class FuriganaText extends StatelessWidget {
                       : '',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: fontSize * 0.6,
+                    letterSpacing: 4 - i.furigana.length < 0
+                        ? 0
+                        : (4 - i.furigana.length).toDouble(),
+                    fontSize: fontSize * 0.5,
                     fontWeight:
                         i.emphasize ? FontWeight.bold : FontWeight.normal,
                     color: i.emphasize
@@ -54,19 +59,23 @@ class FuriganaText extends StatelessWidget {
                         : textColor,
                   ),
                 ),
-                Text(
-                  i.text,
-                  softWrap: true,
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    fontSize: fontSize * 1.1,
-                    fontWeight:
-                        i.emphasize ? FontWeight.bold : FontWeight.normal,
-                    color: i.emphasize
-                        ? isCorrect
-                            ? Colors.green
-                            : Theme.of(context).colorScheme.primary
-                        : textColor,
+                Transform.translate(
+                  offset: const Offset(0, -6),
+                  child: Text(
+                    i.text,
+                    softWrap: true,
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      fontSize: fontSize * 1.1,
+                      fontWeight: i.emphasize || i.boldText
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: i.emphasize
+                          ? isCorrect
+                              ? Colors.green
+                              : Theme.of(context).colorScheme.primary
+                          : textColor,
+                    ),
                   ),
                 ),
               ],

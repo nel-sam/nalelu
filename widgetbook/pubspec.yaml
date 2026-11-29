@@ -21,6 +21,7 @@ dependencies:
   
 
   material_ui: any
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -30,5 +31,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - lib/i18n/
 
 # dart run build_runner build -d && flutter run -d chrome

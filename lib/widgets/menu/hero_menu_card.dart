@@ -8,14 +8,12 @@ class HeroMenuCard extends StatelessWidget {
     required this.transLabel,
     required this.label,
     required this.onTap,
-    this.height,
     this.svgAssetPath,
   });
 
   final String transLabel;
   final List<FuriText> label;
   final VoidCallback onTap;
-  final double? height;
   final String? svgAssetPath;
 
   @override
@@ -31,7 +29,7 @@ class HeroMenuCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: double.infinity,
-          height: height ?? 220,
+          height: 310,
           decoration: BoxDecoration(
             borderRadius: borderRadius,
             border: Border.all(
@@ -55,20 +53,34 @@ class HeroMenuCard extends StatelessWidget {
                 left: 22,
                 right: 20,
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      transLabel,
-                      style: TextStyle(
-                        color: theme.colorScheme.onPrimary,
-                      ),
-                    ),
-                    Expanded(
-                      child: _HeroFuriganaSlot(
-                        japanese:
-                            label.isNotEmpty ? label.first : null,
-                        textColor: theme.colorScheme.onPrimary,
-                      ),
+                    Column(
+                      children: [
+                        Text(
+                          transLabel,
+                          style: TextStyle(
+                            fontSize: 34,
+                            color: theme.colorScheme.onPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        FuriganaText(
+                          textColor: theme.colorScheme.onPrimary,
+                          boldText: true,
+                          fontSize: 24,
+                          furiTexts: [
+                            ...label.map(
+                              (l) => FuriText(
+                                text: l.text,
+                                furigana: l.furigana,
+                                boldText: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                     _ArrowCircle(
                       backgroundColor: theme.colorScheme.onPrimary,
@@ -81,39 +93,6 @@ class HeroMenuCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HeroFuriganaSlot extends StatelessWidget {
-  const _HeroFuriganaSlot({
-    required this.japanese,
-    required this.textColor,
-  });
-
-  final FuriText? japanese;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    if (japanese == null) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 6),
-        FuriganaText(
-          furiTexts: [
-            FuriText(
-              text: japanese!.text,
-              furigana: japanese!.furigana,
-            )
-          ],
-          textColor: textColor,
-          fontSize: 28,
-        ),
-      ],
     );
   }
 }
