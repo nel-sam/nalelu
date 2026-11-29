@@ -5,6 +5,7 @@ import 'package:nalelu/widgets/shared/furigana_text.dart';
 
 class WideMenuCard extends StatelessWidget {
   const WideMenuCard({
+    super.key,
     required this.transLabel,
     required this.label,
     required this.onTap,

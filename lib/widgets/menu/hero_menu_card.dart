@@ -35,7 +35,7 @@ class HeroMenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: borderRadius,
             border: Border.all(
-              color: theme.colorScheme.tertiary,
+              color: theme.colorScheme.outline,
               width: 2.0,
             ),
           ),
