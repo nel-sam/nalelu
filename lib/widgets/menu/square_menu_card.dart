@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 
@@ -77,7 +78,7 @@ class SquareMenuCard extends StatelessWidget {
                       style: TextStyle(
                         color: textColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: 23,
+                        fontSize: menuCardLabelFontSize,
                       ),
                     ),
                     FuriganaText(

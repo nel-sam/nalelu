@@ -1,10 +1,12 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 
 class HeroMenuCard extends StatelessWidget {
   const HeroMenuCard({
+    super.key,
     required this.transLabel,
     required this.label,
     required this.onTap,
@@ -61,7 +63,7 @@ class HeroMenuCard extends StatelessWidget {
                         Text(
                           transLabel,
                           style: TextStyle(
-                            fontSize: 34,
+                            fontSize: menuCardLabelFontSize + 4,
                             color: theme.colorScheme.onPrimary,
                             fontWeight: FontWeight.bold,
                           ),

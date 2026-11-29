@@ -6,6 +6,7 @@ const String appName = "nalelu";
 
 const countExerciseCount = 20;
 const jikanExerciseCount = 10;
+const menuCardLabelFontSize = 27.0;
 
 class NAIcons {
   static IconData numbers = Icons.widgets_outlined;
