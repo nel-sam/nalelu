@@ -52,6 +52,10 @@ class AuthService {
       //discoveryUrl: discoveryUrl,
     ));
 
+    // TODO: Fix logout. It is currently not properly handled and the
+    // user remains logged in for some reason
+    print(response); // TODO: remove
+
     await TokenStorage().clearTokens();
 
     return response;

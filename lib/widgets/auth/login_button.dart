@@ -40,11 +40,7 @@ class _LoginButtonState extends State<LoginButton>
     }
 
     final currentIdToken = authNotifier.state.idToken;
-
-    // TODO: Fix logout. It is currently not properly handled and the
-    // user remains logged in for some reason
-    final response = await authService.performLogout(currentIdToken);
-    print(response); // TODO: remove
+    await authService.performLogout(currentIdToken);
 
     await tokenStorage.clearTokens();
     authNotifier.logout();
