@@ -1,8 +1,11 @@
+import 'dart:core';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/services/auth/token_storage.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
+import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 
 class LoginButton extends StatefulWidget {
@@ -81,7 +84,14 @@ class _LoginButtonState extends State<LoginButton>
     }
   }
 
-  Widget _buildButton(AuthNotifier authNotifier) {
+  late final Future<({bool isLoggedIn})> _initFuture = _initialize();
+
+  Future<({bool isLoggedIn})> _initialize() async {
+    final result = await AuthService().verifyAuth();
+    return (isLoggedIn: result);
+  }
+
+  Widget _buildButton(AuthNotifier authNotifier, bool isLoggedIn) {
     final button = ElevatedButton(
       onPressed: isLoading
           ? null
@@ -128,11 +138,23 @@ class _LoginButtonState extends State<LoginButton>
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: ((context) => AuthNotifier()),
-      child: Consumer<AuthNotifier>(
-        builder: (context, authNotifier, child) => _buildButton(authNotifier),
-      ),
+    return FutureBuilder<({bool isLoggedIn})>(
+      future: _initFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const NSpinner();
+        }
+
+        isLoggedIn = snapshot.data?.isLoggedIn ?? false;
+
+        return ChangeNotifierProvider(
+          create: ((context) => AuthNotifier()),
+          child: Consumer<AuthNotifier>(
+            builder: (context, authNotifier, child) =>
+                _buildButton(authNotifier, isLoggedIn),
+          ),
+        );
+      },
     );
   }
 }

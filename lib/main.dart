@@ -7,7 +7,7 @@ import 'package:localization/localization.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/state/auth/auth_state.dart';
+import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/widgets/login_page.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
@@ -70,18 +70,13 @@ class NaleluApp extends StatelessWidget {
 }
 
 class _NaleluHomePageState extends State<NaleluHomePage> {
-  late final Future<({bool isFirstTime, AuthState? auth})> _initFuture =
+  late final Future<({bool isFirstTime, bool isLoggedIn})> _initFuture =
       _initialize();
 
-  Future<({bool isFirstTime, AuthState? auth})> _initialize() async {
+  Future<({bool isFirstTime, bool isLoggedIn})> _initialize() async {
     final isFirstTime = await getIsFirstTimeSetting();
-    final auth = await _restoreSession();
-    return (isFirstTime: isFirstTime, auth: auth);
-  }
-
-  Future<AuthState?> _restoreSession() async {
-    // Your token restoration logic
-    return null;
+    final isLoggedIn = await AuthService().verifyAuth();
+    return (isFirstTime: isFirstTime, isLoggedIn: isLoggedIn);
   }
 
   bool _showLoginBanner = false;
@@ -106,12 +101,16 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
       );
     }
 
-    return FutureBuilder<({bool isFirstTime, AuthState? auth})>(
+    return FutureBuilder<({bool isFirstTime, bool isLoggedIn})>(
       future: _initFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const NSpinner();
+          }
+
           final isFirstTime = snapshot.data!.isFirstTime;
-          final isLoggedIn = snapshot.data!.auth != null;
+          final isLoggedIn = snapshot.data!.isLoggedIn;
 
           if (isFirstTime) {
             return NKeyboardMessage(
@@ -131,10 +130,7 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
               },
             );
           } else if (!isLoggedIn) {
-            // TODO: The login page should only show on first load of the app
-            return LoginPage(
-              onSkip: _openMainMenu,
-            );
+            return LoginPage(onSkip: _openMainMenu);
           } else {
             return MainMenu();
           }

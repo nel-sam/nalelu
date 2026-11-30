@@ -94,7 +94,7 @@ Choose the simplest solution that satisfies the requirements.
 - I have a shared library nrs_flutter_lib that is owned by me and can be change but inform me before making any change to that code as it affects other apps that use the library.
 - If a change is needed to a component in nrs_flutter_lib, consider if it makes sense to create a new custom component in the local project instead and stop using the shared one.
 - One file per class/widget but related widgets should be in the same folder
-- Never hard code colors in individual widgets. We can Theme colors for that and if a new theme color is missing, ask first.
+- Never hard code colors in individual widgets. We can Theme colors for that and if a new theme color is missing, ask first. In this project we have nal_themes.dart which must contain any color of theme related configuration.
 
 ## Dart
 

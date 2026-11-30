@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:nalelu/services/auth/token_collection.dart';
+import 'package:nalelu/services/auth/token_storage.dart';
 
 class AuthService {
   final FlutterAppAuth appAuth = FlutterAppAuth();
@@ -49,6 +52,68 @@ class AuthService {
       //discoveryUrl: discoveryUrl,
     ));
 
+    await TokenStorage().clearTokens();
+
     return response;
+  }
+
+  Future<bool> verifyAuth() async {
+    try {
+      final tokens = await TokenStorage().getStoredTokens();
+
+      if (tokens == null) {
+        return false;
+      }
+
+      // Can't stay logged in without a valid refresh token
+      if (tokens.refreshToken.isEmpty) {
+        return false;
+      }
+
+      final isValid = _isTokenValid(tokens.accessToken);
+
+      if (!isValid) {
+        await performLogout(tokens.idToken);
+      }
+
+      return isValid;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Decodes JWT and checks if it's expired
+  /// Returns true if token is valid (not expired), false if expired or invalid
+  bool _isTokenValid(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return false;
+
+      // Decode the payload (second part of JWT)
+      final String payload = parts[1];
+
+      // Add padding if needed
+      final String normalized =
+          payload.replaceAll('-', '+').replaceAll('_', '/');
+
+      final int paddingNeeded = normalized.length % 4;
+      final String padded = paddingNeeded == 0
+          ? normalized
+          : normalized + ('=' * (4 - paddingNeeded));
+
+      final decoded = utf8.decode(base64.decode(padded));
+      final Map<String, dynamic> json = jsonDecode(decoded);
+
+      // Get exp claim (expiration time in seconds since epoch)
+      final int? exp = json['exp'] as int?;
+      if (exp == null) return false;
+
+      // Compare with current time
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final isTokenValid = now < exp;
+      return isTokenValid;
+    } catch (e) {
+      return false;
+    }
   }
 }
