@@ -23,75 +23,89 @@ class HeroMenuCard extends StatelessWidget {
     final theme = Theme.of(context);
     final borderRadius = BorderRadius.circular(28);
 
-    return Material(
-      color: theme.colorScheme.primary,
-      borderRadius: borderRadius,
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          height: 310,
-          decoration: BoxDecoration(borderRadius: borderRadius),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardHeight = (constraints.maxWidth * 0.78).clamp(210.0, 320.0);
+
+        return Material(
+          color: theme.colorScheme.primary,
+          borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              if (svgAssetPath != null)
-                Positioned.fill(
-                  child: SvgPicture.asset(
-                    svgAssetPath!,
-                    fit: BoxFit.fill,
-                  ),
-                ),
-              Positioned(
-                top: 20,
-                left: 22,
-                right: 20,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: InkWell(
+            borderRadius: borderRadius,
+            onTap: onTap,
+            child: ClipRRect(
+              borderRadius: borderRadius,
+              child: SizedBox(
+                width: double.infinity,
+                height: cardHeight,
+                child: Stack(
                   children: [
-                    Column(
-                      children: [
-                        Text(
-                          transLabel,
-                          style: TextStyle(
-                            fontSize: menuCardLabelFontSize + 4,
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: menuCardLetterSpacing,
-                          ),
+                    if (svgAssetPath != null)
+                      Positioned.fill(
+                        child: SvgPicture.asset(
+                          svgAssetPath!,
+                          fit: BoxFit.cover,
                         ),
-                        Transform.translate(
-                          offset: Offset(0, -6),
-                          child: FuriganaText(
-                            textColor: theme.colorScheme.onPrimary,
-                            boldText: true,
-                            fontSize: 24,
-                            furiTexts: [
-                              ...label.map(
-                                (l) => FuriText(
-                                  text: l.text,
-                                  furigana: l.furigana,
-                                  boldText: true,
+                      ),
+                    Positioned(
+                      top: 20,
+                      left: 22,
+                      right: 20,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  transLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: menuCardLabelFontSize + 4,
+                                    color: theme.colorScheme.onPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: menuCardLetterSpacing,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Transform.translate(
+                                  offset: const Offset(0, -6),
+                                  child: FuriganaText(
+                                    textColor: theme.colorScheme.onPrimary,
+                                    boldText: true,
+                                    fontSize: 24,
+                                    furiTexts: [
+                                      ...label.map(
+                                        (l) => FuriText(
+                                          text: l.text,
+                                          furigana: l.furigana,
+                                          boldText: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    _ArrowCircle(
-                      backgroundColor: theme.colorScheme.onPrimary,
-                      iconColor: theme.colorScheme.primary,
+                          const SizedBox(width: 12),
+                          _ArrowCircle(
+                            backgroundColor: theme.colorScheme.onPrimary,
+                            iconColor: theme.colorScheme.primary,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

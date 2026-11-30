@@ -19,7 +19,6 @@ class SquareMenuCard extends StatelessWidget {
   final VoidCallback onTap;
   final double? height;
   final String? watermarkChar;
-
   final bool isBoldMode;
 
   @override
@@ -33,80 +32,103 @@ class SquareMenuCard extends StatelessWidget {
         ? theme.colorScheme.onPrimary
         : theme.colorScheme.onSecondaryContainer;
     final watermarkColor = isBoldMode
-        ? theme.colorScheme.outlineVariant.withAlpha(60)
-        : theme.colorScheme.outlineVariant;
+        ? theme.colorScheme.outlineVariant.withAlpha(45)
+        : theme.colorScheme.outlineVariant.withAlpha(130);
 
     final borderRadius = BorderRadius.circular(26);
 
-    return Material(
-      color: backgroundColor,
-      borderRadius: borderRadius,
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          height: height ?? 162,
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 175;
+        final cardPadding = isCompact ? 12.0 : 18.0;
+        final watermarkSize = (constraints.maxWidth * 0.44).clamp(56.0, 108.0);
+        final labelFontSize = isCompact
+            ? (menuCardLabelFontSize - 3).clamp(14.0, menuCardLabelFontSize)
+            : menuCardLabelFontSize;
+
+        return Material(
+          color: backgroundColor,
+          borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              if (watermarkChar != null)
-                Positioned(
-                  top: -5,
-                  right: 6,
-                  child: IgnorePointer(
-                    child: Text(
-                      watermarkChar!,
-                      style: TextStyle(
-                        fontSize: 120,
-                        fontWeight: FontWeight.w900,
-                        height: 1.0,
-                        color: watermarkColor,
-                      ),
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
+          child: InkWell(
+            borderRadius: borderRadius,
+            onTap: onTap,
+            child: ClipRRect(
+              borderRadius: borderRadius,
+              child: SizedBox(
+                width: double.infinity,
+                height: height,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Text(
-                      transLabel,
-                      style: TextStyle(
-                        color: textColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: menuCardLabelFontSize,
-                        letterSpacing: menuCardLetterSpacing,
+                    if (watermarkChar != null)
+                      Positioned(
+                        top: -6,
+                        right: 4,
+                        child: IgnorePointer(
+                          child: Text(
+                            watermarkChar!,
+                            style: TextStyle(
+                              fontSize: watermarkSize,
+                              fontWeight: FontWeight.w900,
+                              height: 1.0,
+                              color: watermarkColor,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    Transform.translate(
-                      offset: Offset(0, -6),
-                      child: FuriganaText(
-                        furiTexts: [
-                          ...label.map(
-                            (l) => FuriText(
-                              text: l.text,
-                              furigana: l.furigana,
-                              boldText: true,
+                    Padding(
+                      padding: EdgeInsets.all(cardPadding),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                transLabel,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                  color: textColor,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: labelFontSize,
+                                  letterSpacing: menuCardLetterSpacing,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: FuriganaText(
+                              furiTexts: [
+                                ...label.map(
+                                  (l) => FuriText(
+                                    text: l.text,
+                                    furigana: l.furigana,
+                                    boldText: true,
+                                  ),
+                                ),
+                              ],
+                              textColor: textColor,
+                              fontSize: 24,
                             ),
                           ),
                         ],
-                        textColor: textColor,
-                        fontSize: 28,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

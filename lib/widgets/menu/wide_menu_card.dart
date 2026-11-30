@@ -23,6 +23,7 @@ class WideMenuCard extends StatelessWidget {
     return Material(
       color: theme.colorScheme.onPrimary,
       borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: borderRadius,
         onTap: onTap,
@@ -37,41 +38,57 @@ class WideMenuCard extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  children: [
-                    Text(
-                      transLabel,
-                      style: TextStyle(
-                        color: theme.colorScheme.onSecondaryContainer,
-                        fontWeight: FontWeight.bold,
-                        fontSize: menuCardLabelFontSize,
-                        letterSpacing: menuCardLetterSpacing,
-                      ),
-                    ),
-                    Transform.translate(
-                      offset: Offset(0, -6),
-                      child: FuriganaText(
-                        textColor: theme.colorScheme.onSecondary,
-                        boldText: true,
-                        fontSize: 24,
-                        furiTexts: [
-                          ...label.map(
-                            (l) => FuriText(
-                              text: l.text,
-                              furigana: l.furigana,
-                              boldText: true,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            transLabel,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.bold,
+                              fontSize: menuCardLabelFontSize,
+                              letterSpacing: menuCardLetterSpacing,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: FuriganaText(
+                          textColor: theme.colorScheme.onSecondary,
+                          boldText: true,
+                          fontSize: 24,
+                          furiTexts: [
+                            ...label.map(
+                              (l) => FuriText(
+                                text: l.text,
+                                furigana: l.furigana,
+                                boldText: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 12),
                 _WideArrowCircle(),
               ],
             ),
@@ -88,19 +105,20 @@ class _WideArrowCircle extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      width: 54,
-      height: 54,
+      width: 42,
+      height: 42,
       decoration: BoxDecoration(
-          color: theme.colorScheme.primaryContainer,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: theme.colorScheme.outlineVariant,
-            width: 1,
-          )),
+        color: theme.colorScheme.primaryContainer,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+          width: 1,
+        ),
+      ),
       child: Icon(
         Icons.arrow_forward,
         color: theme.colorScheme.onSecondaryContainer,
-        size: 22,
+        size: 18,
       ),
     );
   }
