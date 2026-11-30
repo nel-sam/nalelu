@@ -35,16 +35,17 @@ class SquareMenuCard extends StatelessWidget {
         ? theme.colorScheme.outlineVariant.withAlpha(45)
         : theme.colorScheme.outlineVariant.withAlpha(130);
 
-    final borderRadius = BorderRadius.circular(26);
-
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 175;
-        final cardPadding = isCompact ? 12.0 : 18.0;
-        final watermarkSize = (constraints.maxWidth * 0.44).clamp(56.0, 108.0);
-        final labelFontSize = isCompact
-            ? (menuCardLabelFontSize - 3).clamp(14.0, menuCardLabelFontSize)
-            : menuCardLabelFontSize;
+        final w = constraints.maxWidth;
+        final scale = (w / 180.0).clamp(0.85, 1.25);
+        final cardHeight = height ?? w;
+        final cardPadding = (18.0 * scale).clamp(12.0, 22.0);
+        final radius = (26.0 * scale).clamp(20.0, 30.0);
+        final watermarkSize = (w * 0.44).clamp(56.0, 112.0);
+        final labelFontSize = (menuCardLabelFontSize * scale).clamp(14.0, 24.0);
+        final furiSize = (24.0 * scale).clamp(18.0, 28.0);
+        final borderRadius = BorderRadius.circular(radius);
 
         return Material(
           color: backgroundColor,
@@ -57,14 +58,14 @@ class SquareMenuCard extends StatelessWidget {
               borderRadius: borderRadius,
               child: SizedBox(
                 width: double.infinity,
-                height: height,
+                height: cardHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     if (watermarkChar != null)
                       Positioned(
-                        top: -6,
-                        right: 4,
+                        top: -6 * scale,
+                        right: 4 * scale,
                         child: IgnorePointer(
                           child: Text(
                             watermarkChar!,
@@ -101,7 +102,7 @@ class SquareMenuCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4 * scale),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
@@ -116,7 +117,7 @@ class SquareMenuCard extends StatelessWidget {
                                 ),
                               ],
                               textColor: textColor,
-                              fontSize: 24,
+                              fontSize: furiSize,
                             ),
                           ),
                         ],
