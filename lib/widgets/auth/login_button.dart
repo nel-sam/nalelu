@@ -134,23 +134,23 @@ class _LoginButtonState extends State<LoginButton>
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<({bool isLoggedIn})>(
-      future: _initFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const NSpinner();
-        }
+    return ChangeNotifierProvider(
+      create: ((context) => AuthNotifier()),
+      child: Consumer<AuthNotifier>(
+        builder: (context, authNotifier, child) {
+          return FutureBuilder<({bool isLoggedIn})>(
+            future: _initFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const NSpinner();
+              }
 
-        isLoggedIn = snapshot.data?.isLoggedIn ?? false;
-
-        return ChangeNotifierProvider(
-          create: ((context) => AuthNotifier()),
-          child: Consumer<AuthNotifier>(
-            builder: (context, authNotifier, child) =>
-                _buildButton(authNotifier, isLoggedIn),
-          ),
-        );
-      },
+              isLoggedIn = snapshot.data?.isLoggedIn ?? false;
+              return _buildButton(authNotifier, isLoggedIn);
+            },
+          );
+        },
+      ),
     );
   }
 }

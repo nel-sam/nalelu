@@ -113,7 +113,7 @@ class AuthService {
       if (exp == null) return false;
 
       // Compare with current time
-      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final now = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
       final isTokenValid = now < exp;
       return isTokenValid;
     } catch (e) {
