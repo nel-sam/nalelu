@@ -67,14 +67,17 @@ class NaleluApp extends StatelessWidget {
       darkTheme: naleluDarkTheme,
       home: NaleluHomePage(),
       builder: (context, child) {
-        return Column(
-          children: [
-            Expanded(child: child ?? const SizedBox.shrink()),
-            const SafeArea(
-              top: false,
-              child: AdCard(),
-            ),
-          ],
+        return ColoredBox(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Column(
+            children: [
+              Expanded(child: child ?? const SizedBox.shrink()),
+              const SafeArea(
+                top: false,
+                child: AdCard(),
+              ),
+            ],
+          ),
         );
       },
     );
