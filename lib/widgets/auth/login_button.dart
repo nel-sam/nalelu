@@ -9,7 +9,9 @@ import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 
 class LoginButton extends StatefulWidget {
-  const LoginButton({super.key});
+  final Function()? onLogin;
+
+  const LoginButton({super.key, this.onLogin});
 
   @override
   State<LoginButton> createState() => _LoginButtonState();
@@ -39,8 +41,12 @@ class _LoginButtonState extends State<LoginButton>
       });
     }
 
-    final currentIdToken = authNotifier.state.idToken;
-    await authService.performLogout(currentIdToken);
+    // Reintroduce if we want the browser popup window to show and perform a
+    // "real" logout with the auth provider. For now, we just clear the local tokens and state.
+    // final currentIdToken = authNotifier.state.idToken;
+    // if (currentIdToken.isNotEmpty) {
+    //   await authService.performLogout(currentIdToken);
+    // }
 
     await tokenStorage.clearTokens();
     authNotifier.logout();
@@ -77,6 +83,10 @@ class _LoginButtonState extends State<LoginButton>
         isLoggedIn = true;
         isLoading = false;
       });
+    }
+
+    if (widget.onLogin != null) {
+      widget.onLogin!();
     }
   }
 

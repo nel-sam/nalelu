@@ -48,18 +48,26 @@ class AuthService {
   }
 
   Future<EndSessionResponse> performLogout(String currentIdToken) async {
-    final response = await appAuth.endSession(EndSessionRequest(
-      idTokenHint: currentIdToken,
-      //discoveryUrl: discoveryUrl,
-    ));
+    try {
+      final loginHint = _readStringClaim(currentIdToken, 'login_hint');
 
-    // TODO: Fix logout. It is currently not properly handled and the
-    // user remains logged in for some reason
-    print(response); // TODO: remove
+      final response = await appAuth.endSession(EndSessionRequest(
+        idTokenHint: currentIdToken,
+        discoveryUrl: discoveryUrl,
+        postLogoutRedirectUrl: redirectUrl,
+        additionalParameters:
+            loginHint.isEmpty ? null : {'logout_hint': loginHint},
+      ));
 
-    await TokenStorage().clearTokens();
+      await TokenStorage().clearTokens();
+      return response;
+    } on FlutterAppAuthUserCancelledException {
+      // No need to do anything when the user cancels
+    } catch (e) {
+      rethrow;
+    }
 
-    return response;
+    return EndSessionResponse(null);
   }
 
   Future<bool> verifyAuth() async {
@@ -78,7 +86,7 @@ class AuthService {
       final isValid = _isTokenValid(tokens.accessToken);
 
       if (!isValid) {
-        await performLogout(tokens.idToken);
+        await TokenStorage().clearTokens();
       }
 
       return isValid;
@@ -87,27 +95,41 @@ class AuthService {
     }
   }
 
+  String _readStringClaim(String token, String claimKey) {
+    try {
+      final json = _decodeToken(token);
+      final claim = json[claimKey].toString();
+      return claim;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Map<String, dynamic> _decodeToken(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) return <String, dynamic>{};
+
+    // Decode the payload (second part of JWT)
+    final String payload = parts[1];
+
+    // Add padding if needed
+    final String normalized = payload.replaceAll('-', '+').replaceAll('_', '/');
+
+    final int paddingNeeded = normalized.length % 4;
+    final String padded = paddingNeeded == 0
+        ? normalized
+        : normalized + ('=' * (4 - paddingNeeded));
+
+    final decoded = utf8.decode(base64.decode(padded));
+    final Map<String, dynamic> json = jsonDecode(decoded);
+    return json;
+  }
+
   /// Decodes JWT and checks if it's expired
   /// Returns true if token is valid (not expired), false if expired or invalid
   bool _isTokenValid(String token) {
     try {
-      final parts = token.split('.');
-      if (parts.length != 3) return false;
-
-      // Decode the payload (second part of JWT)
-      final String payload = parts[1];
-
-      // Add padding if needed
-      final String normalized =
-          payload.replaceAll('-', '+').replaceAll('_', '/');
-
-      final int paddingNeeded = normalized.length % 4;
-      final String padded = paddingNeeded == 0
-          ? normalized
-          : normalized + ('=' * (4 - paddingNeeded));
-
-      final decoded = utf8.decode(base64.decode(padded));
-      final Map<String, dynamic> json = jsonDecode(decoded);
+      final json = _decodeToken(token);
 
       // Get exp claim (expiration time in seconds since epoch)
       final int? exp = json['exp'] as int?;

@@ -834,5 +834,6 @@
   "logout": "Logout",
   "skip": "Skip",
   "login_banner_title": "Track your progress",
-  "login_banner_details": "Sign in to save your Japanese progress and get personalized tips from your Coach."
+  "login_banner_details": "Sign in to save your Japanese progress and get personalized tips from your Coach.",
+  "coach_login_suggestion": "Singing in means nalelu can keep track of your progress meaning the Coach can give you more personalized results."
 }

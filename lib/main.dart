@@ -142,7 +142,7 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
               },
             );
           } else if (!isLoggedIn) {
-            return LoginPage(onSkip: _openMainMenu);
+            return LoginPage(onSkip: _openMainMenu, onLogin: _openMainMenu);
           } else {
             return MainMenu();
           }

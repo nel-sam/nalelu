@@ -834,5 +834,6 @@
   "logout": "Cerrar sesión",
   "skip": "Omitir",
   "login_banner_title": "Haz un seguimiento de tu progreso",
-  "login_banner_details": "Inicia sesión para guardar tu progreso en japonés y recibir consejos personalizados de tu Coach"
+  "login_banner_details": "Inicia sesión para guardar tu progreso en japonés y recibir consejos personalizados de tu Coach",
+  "coach_login_suggestion": "Si inicias sesión, nalelu podrá realizar un seguimiento de tu progreso, lo que significa que el entrenador podrá ofrecerte resultados más personalizados."
 }

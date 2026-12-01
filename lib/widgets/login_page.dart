@@ -82,7 +82,7 @@ class LoginPage extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     const Spacer(),
-                    LoginButton(),
+                    LoginButton(onLogin: onLogin),
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: onSkip,

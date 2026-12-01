@@ -65,7 +65,9 @@ class _CoachState extends State<Coach> {
     }
 
     getCoachQuestionBank(jsonString).then((questions) {
-      final questionCount = 7 + (DateTime.now().millisecondsSinceEpoch % 5);
+      // TODO: set back to random count
+      final questionCount =
+          1; //7 + (DateTime.now().millisecondsSinceEpoch % 5);
       final selectedQuestions = questions.toList()..shuffle();
 
       setState(() {
