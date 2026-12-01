@@ -33,7 +33,7 @@ class SquareMenuCard extends StatelessWidget {
         : theme.colorScheme.onSecondaryContainer;
     final watermarkColor = isBoldMode
         ? theme.colorScheme.outlineVariant.withAlpha(45)
-        : theme.colorScheme.outlineVariant.withAlpha(130);
+        : theme.colorScheme.outlineVariant.withAlpha(190);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -42,8 +42,8 @@ class SquareMenuCard extends StatelessWidget {
         final cardHeight = height ?? w;
         final cardPadding = (18.0 * scale).clamp(12.0, 22.0);
         final radius = (26.0 * scale).clamp(20.0, 30.0);
-        final watermarkSize = (w * 0.44).clamp(56.0, 112.0);
-        final labelFontSize = (menuCardLabelFontSize * scale).clamp(14.0, 24.0);
+        final watermarkSize = (w * 0.6).clamp(56.0, 112.0);
+        final labelFontSize = (menuCardLabelFontSize * scale).clamp(14.0, 26.0);
         final furiSize = (24.0 * scale).clamp(18.0, 28.0);
         final borderRadius = BorderRadius.circular(radius);
 
