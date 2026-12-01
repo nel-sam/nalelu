@@ -1,34 +1,58 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-class AdCard extends StatelessWidget {
+class AdCard extends StatefulWidget {
   const AdCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    try {
-      var adBanner = BannerAd(
-        //adUnitId: 'ca-app-pub-3940256099942544/2934735716', // TEST AD ID
-        adUnitId: Platform.isIOS
-            ? 'ca-app-pub-8911581163547766/5899703445'
-            : 'ca-app-pub-8911581163547766/4146023671',
-        size: AdSize.banner,
-        request: AdRequest(),
-        listener: BannerAdListener(),
-      );
+  State<AdCard> createState() => _AdCardState();
+}
 
-      adBanner.load();
+class _AdCardState extends State<AdCard> {
+  BannerAd? _bannerAd;
 
-      return Container(
-        alignment: Alignment.center,
-        width: adBanner.size.width.toDouble(),
-        height: adBanner.size.height.toDouble(),
-        child: AdWidget(ad: adBanner),
-      );
-    } catch (e) {
-      return Container();
+  @override
+  void initState() {
+    super.initState();
+
+    final targetPlatform = defaultTargetPlatform;
+    if (kIsWeb ||
+        (targetPlatform != TargetPlatform.iOS &&
+            targetPlatform != TargetPlatform.android)) {
+      return;
     }
+
+    final bannerAd = BannerAd(
+      adUnitId: targetPlatform == TargetPlatform.iOS
+          ? 'ca-app-pub-8911581163547766/5899703445'
+          : 'ca-app-pub-8911581163547766/4146023671',
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(),
+    );
+    _bannerAd = bannerAd;
+    bannerAd.load();
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bannerAd = _bannerAd;
+    if (bannerAd == null) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      width: bannerAd.size.width.toDouble(),
+      height: bannerAd.size.height.toDouble(),
+      child: AdWidget(ad: bannerAd),
+    );
   }
 }
