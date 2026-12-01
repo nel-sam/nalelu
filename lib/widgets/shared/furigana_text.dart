@@ -60,7 +60,7 @@ class FuriganaText extends StatelessWidget {
                   ),
                 ),
                 Transform.translate(
-                  offset: const Offset(0, -8),
+                  offset: const Offset(0, -5),
                   child: Text(
                     i.text,
                     softWrap: true,

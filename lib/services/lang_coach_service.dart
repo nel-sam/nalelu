@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as Http;
 import 'package:nalelu/constants.dart';
+import 'package:nalelu/services/auth/token_storage.dart';
 import 'package:nalelu/services/coach_result.dart';
 
 class LangCoachException implements Exception {
@@ -28,9 +29,9 @@ class LangCoachService {
   // TODO: change this to just get a list of tested-abilities to include
   // in the questions
   Future getQuestions({String lang = 'jp'}) async {
-    return null;
     // final uri = Uri.parse('$baseUrl/api/questions/$lang');
-    // final decoded = await _send(() => client.get(uri, headers: _headers));
+    // final decoded =
+    //     await _send(() async => client.get(uri, headers: await _getHeaders()));
 
     // if (decoded is! List) {
     //   throw LangCoachException('GET $uri: expected a JSON array');
@@ -58,7 +59,7 @@ class LangCoachService {
     });
 
     final decoded = await _send(
-      () => client.post(uri, headers: _headers, body: body),
+      () async => client.post(uri, headers: await _getHeaders(), body: body),
       timeout: const Duration(seconds: 60),
     );
 
@@ -69,10 +70,21 @@ class LangCoachService {
     return CoachFeedback.fromJson(decoded);
   }
 
-  static const _headers = {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-  };
+  static Future<Map<String, String>> _getHeaders() async {
+    final tokenStorage = TokenStorage();
+    final tokens = await tokenStorage.getStoredTokens();
+
+    final headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    };
+
+    if (tokens != null && tokens.accessToken.isNotEmpty) {
+      headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+    }
+
+    return headers;
+  }
 
   /// Runs [request], enforces a timeout, checks for a 2xx status and decodes
   /// the UTF-8 JSON body. Every endpoint goes through here so connection

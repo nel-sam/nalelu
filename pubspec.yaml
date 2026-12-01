@@ -62,9 +62,9 @@ flutter_icons:
 
 # flutter clean && flutter pub get && flutter pub run flutter_native_splash:create
 flutter_native_splash:
-  color: "#ff2f00"
+  color: "##ff6347"
   image: assets/splash.png
-  color_dark: "#ff2f00"
+  color_dark: "##ff6347"
   android: true
   ios: true
 

@@ -70,9 +70,6 @@ class NaleluApp extends StatelessWidget {
 }
 
 class _NaleluHomePageState extends State<NaleluHomePage> {
-  late final Future<({bool isFirstTime, bool isLoggedIn})> _initFuture =
-      _initialize();
-
   Future<({bool isFirstTime, bool isLoggedIn})> _initialize() async {
     final isFirstTime = await getIsFirstTimeSetting();
     final isLoggedIn = await AuthService().verifyAuth();
@@ -102,7 +99,7 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
     }
 
     return FutureBuilder<({bool isFirstTime, bool isLoggedIn})>(
-      future: _initFuture,
+      future: _initialize(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.connectionState != ConnectionState.done) {

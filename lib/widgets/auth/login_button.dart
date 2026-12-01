@@ -80,8 +80,6 @@ class _LoginButtonState extends State<LoginButton>
     }
   }
 
-  late final Future<({bool isLoggedIn})> _initFuture = _initialize();
-
   Future<({bool isLoggedIn})> _initialize() async {
     final result = await AuthService().verifyAuth();
     return (isLoggedIn: result);
@@ -139,7 +137,7 @@ class _LoginButtonState extends State<LoginButton>
       child: Consumer<AuthNotifier>(
         builder: (context, authNotifier, child) {
           return FutureBuilder<({bool isLoggedIn})>(
-            future: _initFuture,
+            future: _initialize(),
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const NSpinner();
