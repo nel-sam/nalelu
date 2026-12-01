@@ -14,7 +14,6 @@ class NAIcons {
   static IconData verbs = Icons.nordic_walking_outlined;
 }
 
-
 // Override with: flutter run --dart-define=LANG_COACH_API_HOST=http://localhost:5030
 const String langCoachApiHost = String.fromEnvironment(
   'LANG_COACH_API_HOST',

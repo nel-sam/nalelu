@@ -8,11 +8,13 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/login_page.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,37 +51,40 @@ class NaleluApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: appName,
-      localizationsDelegates: [
-        LocalJsonLocalization.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: [
-        const Locale('en', 'US'),
-        const Locale('es', 'MX'),
-      ],
-      themeMode: ThemeMode.system,
-      theme: naleluLightTheme,
-      darkTheme: naleluDarkTheme,
-      home: NaleluHomePage(),
-      builder: (context, child) {
-        return ColoredBox(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: Column(
-            children: [
-              Expanded(child: child ?? const SizedBox.shrink()),
-              const SafeArea(
-                top: false,
-                child: AdCard(),
-              ),
-            ],
-          ),
-        );
-      },
+    return ChangeNotifierProvider(
+      create: (_) => ConfigNotifier()..load(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: appName,
+        localizationsDelegates: [
+          LocalJsonLocalization.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: [
+          const Locale('en', 'US'),
+          const Locale('es', 'MX'),
+        ],
+        themeMode: ThemeMode.system,
+        theme: naleluLightTheme,
+        darkTheme: naleluDarkTheme,
+        home: NaleluHomePage(),
+        builder: (context, child) {
+          return ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: Column(
+              children: [
+                Expanded(child: child ?? const SizedBox.shrink()),
+                const SafeArea(
+                  top: false,
+                  child: AdCard(),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -103,11 +108,18 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final config = context.watch<ConfigNotifier>().state;
+    if (!config.isLoaded) {
+      return const NSpinner();
+    }
+
+    final enableAuth = config.config.enableAuth;
+
     if (_enteredMainMenu) {
       return MainMenu();
     }
 
-    if (_showLoginBanner) {
+    if (_showLoginBanner && enableAuth) {
       return LoginPage(
         onSkip: _openMainMenu,
       );
@@ -141,7 +153,7 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
                 });
               },
             );
-          } else if (!isLoggedIn) {
+          } else if (!isLoggedIn && enableAuth) {
             return LoginPage(onSkip: _openMainMenu, onLogin: _openMainMenu);
           } else {
             return MainMenu();
