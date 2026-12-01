@@ -10,6 +10,7 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/widgets/login_page.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
+import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,6 +66,17 @@ class NaleluApp extends StatelessWidget {
       theme: naleluLightTheme,
       darkTheme: naleluDarkTheme,
       home: NaleluHomePage(),
+      builder: (context, child) {
+        return Column(
+          children: [
+            Expanded(child: child ?? const SizedBox.shrink()),
+            const SafeArea(
+              top: false,
+              child: AdCard(),
+            ),
+          ],
+        );
+      },
     );
   }
 }
