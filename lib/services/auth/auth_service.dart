@@ -22,6 +22,7 @@ class AuthService {
             'openid',
             'profile',
             'email',
+            'api://cb0e6c89-9f41-4246-961c-e3dc7e2a1580/access_as_user',
             'offline_access',
           ],
           promptValues: [

@@ -1,10 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart' show ThemeData, ColorScheme, Colors;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:localization/localization.dart' show LocalJsonLocalization;
 import 'package:material_ui/material_ui.dart'
-    show GlobalMaterialLocalizations, Theme;
+    show GlobalMaterialLocalizations, Theme, StatelessWidget, runApp, Widget, BuildContext, Brightness, Locale;
 
 import 'package:nalelu/nal_themes.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -49,7 +48,6 @@ class WidgetbookApp extends StatelessWidget {
             LocalJsonLocalization.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
           ],
         ),
       ],
