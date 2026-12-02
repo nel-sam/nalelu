@@ -35,6 +35,17 @@
       "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37",
     },
     {
+      "name": "nalelu - iPad Simulator",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ],
+      // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
+      "deviceId": "B32E8125-190C-4EF3-9A65-39AB93651A16",
+    },
+    {
       "name": "nalelu - Android Physical Device",
       "request": "launch",
       "type": "dart",
