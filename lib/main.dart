@@ -9,10 +9,10 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
+import 'package:nalelu/widgets/keyboard_message_page.dart';
 import 'package:nalelu/widgets/login_page.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
-import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,14 +137,10 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
           final isLoggedIn = snapshot.data!.isLoggedIn;
 
           if (isFirstTime) {
-            return NKeyboardMessage(
-              // TODO: these text items do not need to be params. Since we are using localization
-              // they can be localized inside the widget itself.
-              welcomeText: NA.t('welcome_to_nalelu'),
+            return KeyboardMessage(
               detailsText: NA.t('japanese_keyboard_needed'),
               instructionsButtonText: NA.t('instructions'),
               continueLinkText: NA.t('continue'),
-              imageUrl: 'assets/banners/slant_keyboard.png',
               onContinue: () async {
                 await setFirstTimeSetting();
                 if (!context.mounted) return;
