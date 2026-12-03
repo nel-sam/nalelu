@@ -461,7 +461,7 @@ class _KanjiTile extends StatelessWidget {
                   right: 1,
                   child: Icon(
                     Icons.check_circle,
-                    size: 18,
+                    size: 14,
                     color: status == KanjiProgressStatus.mastered
                         ? colorScheme.onPrimary
                         : colorScheme.primary,

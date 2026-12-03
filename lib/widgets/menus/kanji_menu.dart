@@ -174,17 +174,10 @@ class _KanjiPageHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Material(
-          color: colorScheme.onPrimary,
-          elevation: 2,
-          shadowColor: colorScheme.shadow,
-          shape: const CircleBorder(),
-          child: IconButton(
-            onPressed: onBack,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            icon: const Icon(Icons.arrow_back),
-            color: colorScheme.onSurface,
-          ),
+        IconButton(
+          icon: const Icon(Icons.arrow_back),
+          color: Theme.of(context).colorScheme.onSurface,
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
         const SizedBox(width: 14),
         Column(
@@ -403,7 +396,7 @@ class _LevelProgressCard extends StatelessWidget {
                 Text(
                   '${NA.t('kanji')} ${level.label} ${NA.t('kanji_progress')}',
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
+                    color: colorScheme.onSecondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -475,7 +468,7 @@ class _ProgressCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
+                color: Theme.of(context).colorScheme.onSecondary,
                 fontWeight: FontWeight.w500,
               ),
         ),
@@ -530,7 +523,7 @@ class _ChooseKanjiCard extends StatelessWidget {
                     Text(
                       NA.t('kanji_choose'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onSurface,
+                        color: colorScheme.onSecondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
