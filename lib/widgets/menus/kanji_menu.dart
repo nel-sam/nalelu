@@ -191,12 +191,6 @@ class _KanjiPageHeader extends StatelessWidget {
                     fontSize: 20,
                   ),
             ),
-            FuriganaText(
-              furiTexts: [FuriText(text: '漢字', furigana: 'かんじ')],
-              fontSize: 16,
-              textColor: colorScheme.primary,
-              boldText: true,
-            ),
           ],
         ),
       ],
