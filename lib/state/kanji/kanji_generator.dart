@@ -1,49 +1,29 @@
-import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
+import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/widgets/kanji.dart';
 
 class KanjiGenerator {
-  late List<Kanji> bank;
+  final List<KanjiStudyItem> bank;
 
-  KanjiGenerator(
-      bool isShuffled, ExerciseType kanjiType, List<Kanji> selectedKanjis) {
-    switch (kanjiType) {
-      case ExerciseType.kanjiN5:
-        bank = [...selectedKanjis];
-        break;
-      case ExerciseType.kanjiN4:
-        bank = [...selectedKanjis];
-        break;
-      case ExerciseType.doushi:
-        // TODO: refactor so this is not needed anymore
-        throw UnimplementedError();
-      case ExerciseType.count:
-        // TODO: refactor so this is not needed anymore
-        throw UnimplementedError();
-      case ExerciseType.age:
-        // TODO: refactor so this is not needed anymore
-        throw UnimplementedError();
-      case ExerciseType.jikan:
-        // TODO: refactor so this is not needed anymore
-        throw UnimplementedError();
-      case ExerciseType.manga:
-        // TODO: refactor so this is not needed anymore
-        throw UnimplementedError();
-    }
-    shufflePhrases();
-
-    if (isShuffled) {
-      bank.shuffle();
-    }
-  }
+  KanjiGenerator(List<KanjiStudyItem> selectedItems)
+      : bank = selectedItems.map(_shufflePhraseAnswers).toList();
 
   KanjiExerciseState createExercise(int index) {
-    return KanjiExerciseState(kanji: bank[index]);
+    final item = bank[index];
+    return KanjiExerciseState(level: item.level, kanji: item.kanji);
   }
 
-  void shufflePhrases() {
-    for (var kanji in bank) {
-      kanji.phraseAnswers.shuffle();
-    }
+  static KanjiStudyItem _shufflePhraseAnswers(KanjiStudyItem item) {
+    final phraseAnswers = [...item.kanji.phraseAnswers]..shuffle();
+    return KanjiStudyItem(
+      level: item.level,
+      kanji: Kanji(
+        translation: item.kanji.translation,
+        kanji: item.kanji.kanji,
+        onYomi: item.kanji.onYomi,
+        kunYomi: item.kanji.kunYomi,
+        phraseAnswers: phraseAnswers,
+      ),
+    );
   }
 }

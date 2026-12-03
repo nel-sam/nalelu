@@ -101,8 +101,19 @@ List<Kanji> kanjiN3Bank = [
             FuriText(text: 'い'),
           ],
           answer: 'みみ',
-        )
-        // TODO: One for onYomi
+        ),
+       // 耳目を集める
+        PhraseAnswer(
+          translation: NA.t('jimokuwoatsumeru'),
+          phraseParts: [
+            FuriText(text: '耳', furigana: '？', emphasize: true),
+            FuriText(text: '目', furigana: 'もく', emphasize: true),
+            FuriText(text: 'を'),
+            FuriText(text: '集', furigana: 'あつ'),
+            FuriText(text: 'める'),
+          ],
+          answer: 'じもく',
+        ),
       ]),
   Kanji(
       translation: NA.t('調'),

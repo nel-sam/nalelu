@@ -5,11 +5,11 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/doushi/doushi_generator.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/kanji/kanji_generator.dart';
+import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/manga/manga_generator.dart';
 import 'package:nalelu/state/suuji/age/age_generator.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_generator.dart';
-import 'package:nalelu/widgets/kanji.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import '../lang_data/doushi.dart';
 import '../lang_data/manga.dart';
@@ -24,7 +24,7 @@ class ExerciseNavNotifier extends ChangeNotifier {
 
   ExerciseNavNotifier(
       {required ExerciseType exerciseType,
-      List<Kanji>? selectedKanjis,
+      List<KanjiStudyItem>? kanjiStudyItems,
       List<Doushi>? selectedVerbs,
       int maxExerciseCount = 9999,
       bool shuffle = false}) {
@@ -56,15 +56,17 @@ class ExerciseNavNotifier extends ChangeNotifier {
             : mangaExerciseBank.length;
         createExercise = MangaGenerator(shuffle).createExercise;
         break;
-      case ExerciseType.kanjiN5:
-        _maxIndex = selectedKanjis!.length - 1;
-        createExercise = KanjiGenerator(shuffle, exerciseType, selectedKanjis)
-            .createExercise;
-        break;
-      case ExerciseType.kanjiN4:
-        _maxIndex = selectedKanjis!.length - 1;
-        createExercise = KanjiGenerator(shuffle, exerciseType, selectedKanjis)
-            .createExercise;
+      case ExerciseType.kanji:
+        final items = kanjiStudyItems;
+        if (items == null || items.isEmpty) {
+          throw ArgumentError.value(
+            kanjiStudyItems,
+            'kanjiStudyItems',
+            'A Kanji exercise requires at least one selected item.',
+          );
+        }
+        _maxIndex = items.length - 1;
+        createExercise = KanjiGenerator(items).createExercise;
         break;
     }
 
@@ -88,6 +90,7 @@ class ExerciseNavNotifier extends ChangeNotifier {
   }
 
   double getProgressPercentage() {
+    if (_maxIndex <= 0) return 0;
     return (_activeIndex / _maxIndex) * 100;
   }
 

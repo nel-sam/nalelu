@@ -3,22 +3,21 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/kanji/kanji_notifier.dart';
-import 'package:nalelu/widgets/kanji.dart';
+import 'package:nalelu/state/kanji/kanji_study_item.dart';
+import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/shared/nav_header_wrapper.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 import 'package:provider/provider.dart';
 
 class KanjiExercise extends StatelessWidget {
-  final List<Kanji> selectedKanjis;
+  final List<KanjiStudyItem> studyItems;
+  final KanjiStudyStore store;
 
-  final bool shuffle;
-  final ExerciseType exerciseType;
-
-  const KanjiExercise({super.key, 
-    required this.shuffle,
-    required this.exerciseType,
-    required this.selectedKanjis,
+  const KanjiExercise({
+    super.key,
+    required this.studyItems,
+    required this.store,
   });
 
   @override
@@ -36,9 +35,9 @@ class KanjiExercise extends StatelessWidget {
                 children: [
                   ChangeNotifierProvider<ExerciseNavNotifier>(
                     create: (context) => ExerciseNavNotifier(
-                        exerciseType: exerciseType,
-                        selectedKanjis: selectedKanjis,
-                        shuffle: shuffle),
+                      exerciseType: ExerciseType.kanji,
+                      kanjiStudyItems: studyItems,
+                    ),
                     child: Consumer<ExerciseNavNotifier>(
                       builder: (context, navNotifier, child) {
                         return Padding(
@@ -52,8 +51,17 @@ class KanjiExercise extends StatelessWidget {
                                     KanjiNotifier(navNotifier.getActive),
                                 child: Consumer<KanjiNotifier>(
                                   builder: (context, kanjiNotifier, child) {
+                                    final state = kanjiNotifier.getActive();
                                     return KanjiExerciseStateArea(
-                                      state: kanjiNotifier.getActive(),
+                                      key: ValueKey(
+                                        '${state.level.name}:${state.kanji.kanji}',
+                                      ),
+                                      state: state,
+                                      onCompleted: () =>
+                                          store.recordCompletedPractice(
+                                        state.level,
+                                        state.kanji.kanji,
+                                      ),
                                     );
                                   },
                                 ),

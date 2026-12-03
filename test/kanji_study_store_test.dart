@@ -1,0 +1,129 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nalelu/lang_data/N4.dart';
+import 'package:nalelu/lang_data/N5.dart';
+import 'package:nalelu/state/enums.dart';
+import 'package:nalelu/state/exercise_nav_notifier.dart';
+import 'package:nalelu/state/kanji/kanji_level.dart';
+import 'package:nalelu/state/kanji/kanji_study_item.dart';
+import 'package:nalelu/state/kanji/kanji_study_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('defaults to all N5 kanji selected and enables N5 only', () async {
+    final store = await KanjiStudyStore.load();
+
+    expect(store.enabledLevels, {KanjiLevel.n5});
+    expect(store.selectedCountFor(KanjiLevel.n5), kanjiN5Bank.length);
+    expect(store.selectedCountFor(KanjiLevel.n4), kanjiN4Bank.length);
+  });
+
+  test('persists level selection, per-kanji selection, and progress', () async {
+    var store = await KanjiStudyStore.load();
+    final n5Kanji = KanjiLevel.n5.bank.first.kanji;
+    final n4Kanji = KanjiLevel.n4.bank.first.kanji;
+
+    await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n4});
+    await store.setKanjiSelected(KanjiLevel.n5, n5Kanji, false);
+    await store.recordCompletedPractice(KanjiLevel.n4, n4Kanji);
+    await store.setEnabledLevels({KanjiLevel.n5});
+    await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n4});
+    store.dispose();
+
+    store = await KanjiStudyStore.load();
+    expect(store.isSelected(KanjiLevel.n5, n5Kanji), isFalse);
+    expect(store.isSelected(KanjiLevel.n4, n4Kanji), isTrue);
+    expect(
+      store.statusFor(KanjiLevel.n4, n4Kanji),
+      KanjiProgressStatus.learning,
+    );
+    store.dispose();
+  });
+
+  test('preserves an intentionally empty selection', () async {
+    var store = await KanjiStudyStore.load();
+    await store.setAllSelected(KanjiLevel.n5, false);
+    store.dispose();
+
+    store = await KanjiStudyStore.load();
+    expect(store.selectedCountFor(KanjiLevel.n5), 0);
+    expect(store.hasSelectedKanji, isFalse);
+    store.dispose();
+  });
+
+  test('orders reviews from enabled levels before new kanji by level',
+      () async {
+    final store = await KanjiStudyStore.load();
+    final n5Kanji = KanjiLevel.n5.bank.first.kanji;
+    final n4Kanji = KanjiLevel.n4.bank.first.kanji;
+    await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n4});
+    await store.recordCompletedPractice(KanjiLevel.n5, n5Kanji);
+    await store.recordCompletedPractice(KanjiLevel.n4, n4Kanji);
+
+    final items = store.createSessionItems();
+    final newItems = items
+        .where(
+          (item) =>
+              store.statusFor(item.level, item.kanji.kanji) ==
+              KanjiProgressStatus.newKanji,
+        )
+        .toList();
+    final firstNewIndex = items.indexWhere(
+      (item) =>
+          store.statusFor(item.level, item.kanji.kanji) ==
+          KanjiProgressStatus.newKanji,
+    );
+    final lastReviewIndex = items.lastIndexWhere(
+      (item) =>
+          store.statusFor(item.level, item.kanji.kanji) !=
+          KanjiProgressStatus.newKanji,
+    );
+    final firstN4NewIndex =
+        newItems.indexWhere((item) => item.level == KanjiLevel.n4);
+    final lastN5NewIndex =
+        newItems.lastIndexWhere((item) => item.level == KanjiLevel.n5);
+
+    expect(lastReviewIndex, lessThan(firstNewIndex));
+    expect(lastN5NewIndex, lessThan(firstN4NewIndex));
+    store.dispose();
+  });
+
+  test('marks kanji mastered after three completed practices', () async {
+    final store = await KanjiStudyStore.load();
+    final kanji = KanjiLevel.n5.bank.first.kanji;
+
+    await store.recordCompletedPractice(KanjiLevel.n5, kanji);
+    expect(
+      store.statusFor(KanjiLevel.n5, kanji),
+      KanjiProgressStatus.learning,
+    );
+    await store.recordCompletedPractice(KanjiLevel.n5, kanji);
+    await store.recordCompletedPractice(KanjiLevel.n5, kanji);
+
+    expect(
+      store.statusFor(KanjiLevel.n5, kanji),
+      KanjiProgressStatus.mastered,
+    );
+    store.dispose();
+  });
+
+  test('single-kanji sessions have a finite initial progress value', () {
+    final notifier = ExerciseNavNotifier(
+      exerciseType: ExerciseType.kanji,
+      kanjiStudyItems: [
+        KanjiStudyItem(
+          level: KanjiLevel.n5,
+          kanji: KanjiLevel.n5.bank.first,
+        ),
+      ],
+    );
+
+    expect(notifier.getProgressPercentage(), 0);
+    notifier.dispose();
+  });
+}
