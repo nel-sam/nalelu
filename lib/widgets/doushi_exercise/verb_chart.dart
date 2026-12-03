@@ -128,10 +128,7 @@ class VerbChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final titleFuriText = JWord(
-      kanjiWord: doushi.infinitive,
-      kanaWord: doushi.infinitiveFurigana,
-    ).toFuriTexts();
+    final titleFuriText = doushi.casual.present.toFuriTexts();
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
