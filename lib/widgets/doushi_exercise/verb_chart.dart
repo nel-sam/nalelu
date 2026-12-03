@@ -185,13 +185,7 @@ class VerbChart extends StatelessWidget {
                         FuriganaText(
                           fontSize: 26,
                           textColor: theme.colorScheme.secondary,
-                          furiTexts: [
-                            for (final item in titleFuriText)
-                              FuriText(
-                                text: item.text,
-                                furigana: item.furigana,
-                              ),
-                          ],
+                          furiTexts: titleFuriText,
                         ),
                         Transform.translate(
                           offset: const Offset(0, -5),
