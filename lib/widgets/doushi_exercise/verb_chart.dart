@@ -108,7 +108,7 @@ class _ChartConjugation extends StatelessWidget {
           const SizedBox(height: 2),
           FuriganaText(
             fontSize: 13,
-            textColor: theme.colorScheme.onSurface,
+            textColor: theme.colorScheme.primaryContainer,
             furiTexts: furiText,
           ),
         ],
@@ -128,12 +128,6 @@ class VerbChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final heroColor = theme.brightness == Brightness.dark
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onPrimaryContainer;
-    final heroBorderColor = theme.brightness == Brightness.dark
-        ? theme.colorScheme.secondary
-        : theme.colorScheme.primary;
     final titleFuriText = JWord(
       kanjiWord: doushi.infinitive,
       kanaWord: doushi.infinitiveFurigana,
@@ -162,15 +156,6 @@ class VerbChart extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Text(
-              '動詞',
-              style: TextStyle(
-                color: theme.colorScheme.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                height: 1,
-              ),
-            ),
           ],
         ),
       ),
@@ -184,11 +169,11 @@ class VerbChart extends StatelessWidget {
                   height: 116,
                   margin: const EdgeInsets.only(bottom: 18),
                   decoration: BoxDecoration(
-                    color: heroColor,
+                    color: theme.colorScheme.onSecondary,
                     borderRadius: BorderRadius.circular(30),
                     border: Border(
                       bottom: BorderSide(
-                        color: heroBorderColor,
+                        color: theme.colorScheme.primary,
                         width: 8,
                       ),
                     ),
@@ -213,7 +198,7 @@ class VerbChart extends StatelessWidget {
                           child: Text(
                             doushi.translation,
                             style: TextStyle(
-                              color: theme.colorScheme.onSecondary,
+                              color: theme.colorScheme.secondary,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
