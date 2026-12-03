@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
@@ -10,10 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
   final KanjiExerciseState state;
+  final Future<void> Function() onCompleted;
 
   const KanjiExerciseStateArea({
     super.key,
     required this.state,
+    required this.onCompleted,
   });
 
   @override
@@ -23,6 +27,7 @@ class KanjiExerciseStateArea extends StatefulWidget {
 class _KanjiExerciseStateArea extends State<KanjiExerciseStateArea> {
   bool showTranslations = true;
   bool showFurigana = true;
+  bool _completionWritePending = false;
 
   @override
   void initState() {
@@ -42,6 +47,34 @@ class _KanjiExerciseStateArea extends State<KanjiExerciseStateArea> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool('showTranslations', showTranslations);
     await prefs.setBool('showFurigana', showFurigana);
+  }
+
+  void _onCorrectAnswer() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {});
+
+      final isComplete = widget.state.kanji.phraseAnswers.every((answer) {
+        final key = answer.phraseParts.map((part) => part.text).join();
+        return widget.state.getUserInput(key) == answer.answer;
+      });
+
+      if (isComplete &&
+          !widget.state.completionRecorded &&
+          !_completionWritePending) {
+        _completionWritePending = true;
+        unawaited(_recordCompletion());
+      }
+    });
+  }
+
+  Future<void> _recordCompletion() async {
+    try {
+      await widget.onCompleted();
+      widget.state.completionRecorded = true;
+    } finally {
+      _completionWritePending = false;
+    }
   }
 
   @override
@@ -162,7 +195,8 @@ class _KanjiExerciseStateArea extends State<KanjiExerciseStateArea> {
                               showTranslations ? pa.translation : '',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurfaceVariant,
                                   fontSize: Theme.of(context)
                                       .textTheme
                                       .bodySmall!
@@ -179,10 +213,7 @@ class _KanjiExerciseStateArea extends State<KanjiExerciseStateArea> {
                             initialValue: widget.state.getUserInput(inputKey),
                             correctValues: [pa.answer],
                             onCorrect: () {
-                              WidgetsBinding.instance
-                                  .addPostFrameCallback((timeStamp) {
-                                setState(() {});
-                              });
+                              _onCorrectAnswer();
                             },
                           ),
                         ]),
