@@ -10,6 +10,7 @@ class FuriganaText extends StatelessWidget {
   final bool isCorrect;
   final String answer;
   final bool boldText;
+  final Color? correctColor;
 
   const FuriganaText({
     super.key,
@@ -20,10 +21,13 @@ class FuriganaText extends StatelessWidget {
     this.isCorrect = false,
     this.answer = '',
     this.boldText = false,
+    this.correctColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final successColor = correctColor ?? colorScheme.tertiary;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
@@ -54,8 +58,8 @@ class FuriganaText extends StatelessWidget {
                         i.emphasize ? FontWeight.bold : FontWeight.normal,
                     color: i.emphasize
                         ? isCorrect
-                            ? Colors.green
-                            : Theme.of(context).colorScheme.primary
+                            ? successColor
+                            : colorScheme.primary
                         : textColor,
                   ),
                 ),
@@ -72,8 +76,8 @@ class FuriganaText extends StatelessWidget {
                           : FontWeight.normal,
                       color: i.emphasize
                           ? isCorrect
-                              ? Colors.green
-                              : Theme.of(context).colorScheme.primary
+                              ? successColor
+                              : colorScheme.primary
                           : textColor,
                     ),
                   ),

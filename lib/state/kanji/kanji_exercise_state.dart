@@ -6,8 +6,11 @@ import 'package:nalelu/widgets/kanji.dart';
 class KanjiExerciseState {
   HashMap<String, String> userInput = HashMap<String, String>();
   final KanjiLevel level;
-  bool completionRecorded = false;
+  final Set<String> hintedAnswerKeys = {};
+  bool completionHandled = false;
   Kanji kanji;
+
+  bool get usedHint => hintedAnswerKeys.isNotEmpty;
 
   KanjiExerciseState({
     required this.level,
