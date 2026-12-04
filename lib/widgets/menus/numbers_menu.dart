@@ -39,23 +39,17 @@ class NumbersMenu extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 8),
-                    Material(
-                      color: colorScheme.onPrimary,
-                      elevation: 2,
-                      shadowColor: colorScheme.shadow,
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        constraints: const BoxConstraints.tightFor(
-                          width: 48,
-                          height: 48,
-                        ),
-                        padding: EdgeInsets.zero,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        tooltip:
-                            MaterialLocalizations.of(context).backButtonTooltip,
-                        icon: const Icon(Icons.arrow_back),
-                        color: colorScheme.onSurface,
+                    IconButton(
+                      constraints: const BoxConstraints.tightFor(
+                        width: 48,
+                        height: 48,
                       ),
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
+                      icon: const Icon(Icons.arrow_back),
+                      color: colorScheme.onSurface,
                     ),
                     const SizedBox(height: 18),
                     Text(

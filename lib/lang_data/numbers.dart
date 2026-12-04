@@ -18,9 +18,9 @@ final List<NareNumber> nativeNumberBank = [
   NareNumber(digit: 4, written: 'よっつ', kanji: '四つ'),
   NareNumber(digit: 5, written: 'いつつ', kanji: '五つ'),
   NareNumber(digit: 6, written: 'むっつ', kanji: '六つ'),
-  NareNumber(digit: 7, written: 'ななつ', kanji: '八つ'),
-  NareNumber(digit: 8, written: 'やっつ', kanji: '五つ'),
-  NareNumber(digit: 9, written: 'ここのつ', kanji: '八つ'),
+  NareNumber(digit: 7, written: 'ななつ', kanji: '七つ'),
+  NareNumber(digit: 8, written: 'やっつ', kanji: '八つ'),
+  NareNumber(digit: 9, written: 'ここのつ', kanji: '九つ'),
   NareNumber(digit: 10, written: 'とう', kanji: '十')
 ];
 
