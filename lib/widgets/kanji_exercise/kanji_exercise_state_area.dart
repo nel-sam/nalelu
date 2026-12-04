@@ -272,9 +272,9 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(20),
           child: Container(
-            constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
@@ -288,6 +288,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
               style: TextStyle(
                 color: isSelected ? colorScheme.onPrimary : colorScheme.primary,
                 fontWeight: FontWeight.w800,
+                fontSize: 12,
               ),
             ),
           ),
