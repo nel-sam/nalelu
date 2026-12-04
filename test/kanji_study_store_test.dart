@@ -124,6 +124,9 @@ void main() {
     );
 
     expect(notifier.getProgressPercentage(), 0);
+    expect(notifier.currentIndex, 0);
+    expect(notifier.itemCount, 1);
+    expect(notifier.isLast, isTrue);
     notifier.dispose();
   });
 }

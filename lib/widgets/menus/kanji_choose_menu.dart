@@ -4,7 +4,7 @@ import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 
-enum _KanjiFilter { all, review, newKanji, mastered }
+enum _KanjiFilter { all, learning, newKanji, mastered }
 
 class KanjiChooseMenu extends StatefulWidget {
   const KanjiChooseMenu({
@@ -174,8 +174,8 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
           const SizedBox(width: 8),
           _filterChip(
             context,
-            filter: _KanjiFilter.review,
-            label: NA.t('kanji_filter_review'),
+            filter: _KanjiFilter.learning,
+            label: NA.t('kanji_filter_learning'),
           ),
           const SizedBox(width: 8),
           _filterChip(
@@ -225,7 +225,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
       final status = widget.store.statusFor(level, item.kanji);
       return switch (_filter) {
         _KanjiFilter.all => true,
-        _KanjiFilter.review => status != KanjiProgressStatus.newKanji,
+        _KanjiFilter.learning => status == KanjiProgressStatus.learning,
         _KanjiFilter.newKanji => status == KanjiProgressStatus.newKanji,
         _KanjiFilter.mastered => status == KanjiProgressStatus.mastered,
       };

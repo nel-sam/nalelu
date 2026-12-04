@@ -1,9 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/themes.dart';
 
+@immutable
+class NaleluThemeColors extends ThemeExtension<NaleluThemeColors> {
+  const NaleluThemeColors({
+    required this.kanjiStar,
+    required this.hintedCorrect,
+    required this.onHintedCorrect,
+  });
+
+  final Color kanjiStar;
+  final Color hintedCorrect;
+  final Color onHintedCorrect;
+
+  @override
+  NaleluThemeColors copyWith({
+    Color? kanjiStar,
+    Color? hintedCorrect,
+    Color? onHintedCorrect,
+  }) =>
+      NaleluThemeColors(
+        kanjiStar: kanjiStar ?? this.kanjiStar,
+        hintedCorrect: hintedCorrect ?? this.hintedCorrect,
+        onHintedCorrect: onHintedCorrect ?? this.onHintedCorrect,
+      );
+
+  @override
+  NaleluThemeColors lerp(covariant NaleluThemeColors? other, double t) {
+    if (other == null) return this;
+    return NaleluThemeColors(
+      kanjiStar: Color.lerp(kanjiStar, other.kanjiStar, t)!,
+      hintedCorrect: Color.lerp(hintedCorrect, other.hintedCorrect, t)!,
+      onHintedCorrect: Color.lerp(onHintedCorrect, other.onHintedCorrect, t)!,
+    );
+  }
+}
+
 const _vermilion = Color(0xFFD63A10);
 const _orange = Color(0xFFF2602A);
 const _brightOrange = Color(0xFFFF8A3D);
+const _kanjiStar = Color(0xFFFFC42F);
+const _hintedCorrect = Color(0xFF996000);
 const _brownRed = Color(0xFF8A2A0A);
 const _cream = Color(0xFFFFF5EB);
 const _peach = Color(0xFFFFDCC2);
@@ -42,6 +79,13 @@ final naleluLightTheme = ThemeData(
   ),
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeLight,
+  extensions: const [
+    NaleluThemeColors(
+      kanjiStar: _kanjiStar,
+      hintedCorrect: _hintedCorrect,
+      onHintedCorrect: Colors.white,
+    ),
+  ],
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStatePropertyAll(Colors.white),
     trackColor: WidgetStateProperty.resolveWith(
@@ -80,6 +124,13 @@ final naleluDarkTheme = ThemeData(
   ),
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeDark,
+  extensions: const [
+    NaleluThemeColors(
+      kanjiStar: _kanjiStar,
+      hintedCorrect: _hintedCorrect,
+      onHintedCorrect: Colors.white,
+    ),
+  ],
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStatePropertyAll(Colors.white),
     trackColor: WidgetStateProperty.resolveWith(

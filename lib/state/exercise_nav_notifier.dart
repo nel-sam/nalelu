@@ -89,6 +89,12 @@ class ExerciseNavNotifier extends ChangeNotifier {
     return _states[_activeIndex];
   }
 
+  int get currentIndex => _activeIndex;
+
+  int get itemCount => _maxIndex + 1;
+
+  bool get isLast => _activeIndex >= _maxIndex;
+
   double getProgressPercentage() {
     if (_maxIndex <= 0) return 0;
     return (_activeIndex / _maxIndex) * 100;

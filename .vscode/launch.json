@@ -67,7 +67,17 @@
       "deviceId": "00008101-000554541168001E"
     },
     {
-      "name": "nalelu - Widgetbook (chrome)",
+      "name": "nalelu - chrome",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ],
+      "deviceId": "chrome"
+    },
+    {
+      "name": "Widgetbook (chrome)",
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
