@@ -619,7 +619,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   widget.isLastKanji
-                      ? Text(NA.t('finish'))
+                      ? Text(NA.t('kanji_finish'))
                       : Text(NA.t('next')),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward, size: 20),
