@@ -1,0 +1,66 @@
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:localization/localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/state/kanji/kanji_level.dart';
+import 'package:nalelu/state/kanji/kanji_study_store.dart';
+import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets(
+    'Learning filter includes one or two completions, but excludes new and mastered kanji',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final store = await KanjiStudyStore.load();
+      addTearDown(store.dispose);
+
+      final kanji = KanjiLevel.n5.bank;
+      final newKanji = kanji[0].kanji;
+      final learnedOnce = kanji[1].kanji;
+      final learnedTwice = kanji[2].kanji;
+      final masteredKanji = kanji[3].kanji;
+
+      await store.recordCompletedPractice(KanjiLevel.n5, learnedOnce);
+      await store.recordCompletedPractice(KanjiLevel.n5, learnedTwice);
+      await store.recordCompletedPractice(KanjiLevel.n5, learnedTwice);
+      for (var practice = 0; practice < 3; practice++) {
+        await store.recordCompletedPractice(KanjiLevel.n5, masteredKanji);
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: naleluLightTheme,
+          localizationsDelegates: [
+            LocalJsonLocalization.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en', 'US')],
+          home: KanjiChooseMenu(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Learning'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(learnedOnce), findsOneWidget);
+      expect(find.text(learnedTwice), findsOneWidget);
+      expect(find.text(newKanji), findsNothing);
+      expect(find.text(masteredKanji), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
