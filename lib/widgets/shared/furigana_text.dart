@@ -50,9 +50,6 @@ class FuriganaText extends StatelessWidget {
                       : '',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    letterSpacing: 4 - i.furigana.length < 0
-                        ? 0
-                        : (4 - i.furigana.length).toDouble(),
                     fontSize: fontSize * 0.5,
                     fontWeight:
                         i.emphasize ? FontWeight.bold : FontWeight.normal,
