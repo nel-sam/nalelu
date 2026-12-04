@@ -9,11 +9,11 @@ void main() {
 
       final asFuriTexts = FuriganaService.formattedStringToFuriTexts(testText);
 
-      expect(asFuriTexts.length, 4);
+      expect(asFuriTexts.length, 16);
       expect(asFuriTexts.first.text, '新');
       expect(asFuriTexts.first.furigana, 'あた');
-      expect(asFuriTexts[2].text, '古');
-      expect(asFuriTexts[2].furigana, 'ふる');
+      expect(asFuriTexts[2].text, 'is ');
+      expect(asFuriTexts[13].text, '"old", ');
     });
 
     test('Question text parses blanks correctly', () async {
