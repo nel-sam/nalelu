@@ -414,7 +414,8 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
               const SizedBox(height: 4),
               _buildReading(context, 'ON', widget.state.kanji.onYomi),
               const SizedBox(height: 6),
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     NA.t('kanji_mastery'),
@@ -424,18 +425,23 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                     ),
                   ),
                   const SizedBox(width: 7),
-                  for (var index = 0; index < 3; index++)
-                    Container(
-                      width: 18,
-                      height: 8,
-                      margin: const EdgeInsets.only(right: 5),
-                      decoration: BoxDecoration(
-                        color: index < _masteryCount
-                            ? colorScheme.primary
-                            : colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                    ),
+                  Wrap(
+                    spacing: 3,
+                    runSpacing: 3,
+                    children: [
+                      for (var index = 0; index < 3; index++)
+                        Container(
+                          width: 14,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: index < _masteryCount
+                                ? colorScheme.primary
+                                : colorScheme.outlineVariant,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -600,7 +606,9 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           Expanded(
             flex: 2,
             child: FilledButton(
-              onPressed: widget.onNext,
+              onPressed: widget.isLastKanji
+                  ? Navigator.of(context).maybePop
+                  : widget.onNext,
               style: FilledButton.styleFrom(
                 backgroundColor: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
@@ -609,7 +617,9 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(NA.t('next')),
+                  widget.isLastKanji
+                      ? Text(NA.t('finish'))
+                      : Text(NA.t('next')),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward, size: 20),
                 ],
