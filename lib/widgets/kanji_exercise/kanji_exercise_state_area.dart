@@ -546,6 +546,11 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   Widget _buildActions(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final clearButtonStyle = FilledButton.styleFrom(
+      backgroundColor: colorScheme.secondaryContainer,
+      foregroundColor: colorScheme.onSecondaryContainer,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
@@ -570,15 +575,25 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: _clearAnswers,
-              icon: const Icon(Icons.refresh),
-              label: Text(NA.t('clear')),
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.secondaryContainer,
-                foregroundColor: colorScheme.onSecondaryContainer,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 112) {
+                  return Tooltip(
+                    message: NA.t('clear'),
+                    child: FilledButton.tonal(
+                      onPressed: _clearAnswers,
+                      style: clearButtonStyle,
+                      child: const Icon(Icons.refresh),
+                    ),
+                  );
+                }
+                return FilledButton.tonalIcon(
+                  onPressed: _clearAnswers,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(NA.t('clear')),
+                  style: clearButtonStyle,
+                );
+              },
             ),
           ),
           const SizedBox(width: 10),

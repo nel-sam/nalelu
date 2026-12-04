@@ -85,6 +85,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(KanjiAnswerEntry), findsNWidgets(2));
+    expect(find.text('Clear'), findsNothing);
+    expect(find.byTooltip('Clear'), findsOneWidget);
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
     await tester.enterText(fields.at(0), 'いち');
