@@ -68,17 +68,6 @@ class NumbersMenu extends StatelessWidget {
                         letterSpacing: -1,
                       ),
                     ),
-                    FuriganaText(
-                      furiTexts: [
-                        FuriText(
-                          text: '数字',
-                          furigana: 'すうじ',
-                          boldText: true,
-                        ),
-                      ],
-                      fontSize: 20,
-                      textColor: colorScheme.primary,
-                    ),
                     const SizedBox(height: 22),
                     Row(
                       children: [
