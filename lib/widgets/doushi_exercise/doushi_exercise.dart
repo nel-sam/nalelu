@@ -12,11 +12,11 @@ import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:provider/provider.dart';
 
-class DoushiExerciseLevel extends StatelessWidget {
+class DoushiExercise extends StatelessWidget {
   final bool verbShuffle;
   final List<Doushi> selectedVerbs;
 
-  const DoushiExerciseLevel(
+  const DoushiExercise(
       {super.key, required this.verbShuffle, required this.selectedVerbs});
   //
 

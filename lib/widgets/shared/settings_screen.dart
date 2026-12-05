@@ -291,7 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         SizedBox(height: 20),
         NAMenuButton(
-          destination: DoushiExerciseLevel(
+          destination: DoushiExercise(
               selectedVerbs: selectedVerbs, verbShuffle: verbShuffle),
           label: NA.t('start'),
           translabel: [
