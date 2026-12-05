@@ -4,26 +4,22 @@ import 'package:nalelu/furi_text.dart';
 class NumberBlock extends StatelessWidget {
   final int digit;
   final List<FuriText> furiTexts;
-  final bool isSino;
+  final Color tileColor;
+  final Color digitColor;
+  final Color textColor;
 
   const NumberBlock({
     super.key,
     required this.digit,
     required this.furiTexts,
-    required this.isSino,
+    required this.tileColor,
+    required this.digitColor,
+    required this.textColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final sinoTileColor = colorScheme.brightness == Brightness.light
-        ? colorScheme.onSecondary
-        : colorScheme.onSurfaceVariant;
-    final sinoTextColor = colorScheme.brightness == Brightness.light
-        ? colorScheme.surface
-        : colorScheme.onSurface;
-    final tileColor = isSino ? sinoTileColor : colorScheme.primary;
-    final textColor = isSino ? sinoTextColor : colorScheme.onPrimary;
 
     return Padding(
       padding: const EdgeInsets.all(4),
@@ -48,7 +44,7 @@ class NumberBlock extends StatelessWidget {
                 Text(
                   digit.toString(),
                   style: TextStyle(
-                    color: isSino ? colorScheme.secondary : textColor,
+                    color: digitColor,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),

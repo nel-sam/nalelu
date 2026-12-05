@@ -18,9 +18,6 @@ class _NumberChartState extends State<NumberChart> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final indicatorColor = colorScheme.brightness == Brightness.light
-        ? colorScheme.onSecondary
-        : colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: Nrs.NrsAppBar(title: NA.t('numberChart'), context: context),
@@ -41,7 +38,7 @@ class _NumberChartState extends State<NumberChart> {
             child: _NumberSectionHeader(
               title: NA.t('sinoNumbers'),
               expanded: _sinoExpanded,
-              color: indicatorColor,
+              color: colorScheme.onSecondary,
               onPressed: () {
                 setState(() => _sinoExpanded = !_sinoExpanded);
               },
