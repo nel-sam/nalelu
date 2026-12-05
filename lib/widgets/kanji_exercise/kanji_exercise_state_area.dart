@@ -6,8 +6,8 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
+import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -145,6 +145,12 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     final sheetColor = widget.state.usedHint
         ? Theme.of(context).colorScheme.secondaryContainer
         : Theme.of(context).colorScheme.tertiaryContainer;
+    final masteryMessage = widget.state.usedHint
+        ? NA.t('hint_used_mastery_unchanged')
+        : NA.t(
+            'kanji_mastery_message',
+            inserts: [_masteryCount.toString()],
+          );
     final shouldContinue = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
@@ -158,9 +164,10 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
         reverseDuration:
             reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
       ),
-      builder: (context) => KanjiRewardSheet(
-        masteryCount: _masteryCount,
-        isLastKanji: widget.isLastKanji,
+      builder: (context) => ExerciseRewardSheet(
+        message: masteryMessage,
+        actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
+        onContinue: () => Navigator.of(context).pop(true),
         reduceMotion: reduceMotion,
         usedHint: widget.state.usedHint,
       ),
@@ -598,26 +605,29 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           const SizedBox(width: 10),
           Expanded(
             flex: 2,
-            child: FilledButton(
-              onPressed: !hasEnteredAnswer
-                  ? null
-                  : widget.isLastKanji
-                      ? Navigator.of(context).maybePop
-                      : widget.onNext,
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  widget.isLastKanji
-                      ? Text(NA.t('kanji_finish'))
-                      : Text(NA.t('next')),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 20),
-                ],
+            child: Opacity(
+              opacity: hasEnteredAnswer ? 1 : 0.45,
+              child: FilledButton(
+                onPressed: !hasEnteredAnswer
+                    ? null
+                    : widget.isLastKanji
+                        ? Navigator.of(context).maybePop
+                        : widget.onNext,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    widget.isLastKanji
+                        ? Text(NA.t('kanji_finish'))
+                        : Text(NA.t('next')),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
               ),
             ),
           ),

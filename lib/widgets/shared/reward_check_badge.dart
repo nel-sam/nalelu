@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-class KanjiCheckBadge extends StatefulWidget {
-  const KanjiCheckBadge({
+class RewardCheckBadge extends StatefulWidget {
+  const RewardCheckBadge({
     super.key,
     required this.size,
     required this.reduceMotion,
@@ -19,10 +19,10 @@ class KanjiCheckBadge extends StatefulWidget {
   final Color? checkColor;
 
   @override
-  State<KanjiCheckBadge> createState() => _KanjiCheckBadgeState();
+  State<RewardCheckBadge> createState() => _RewardCheckBadgeState();
 }
 
-class _KanjiCheckBadgeState extends State<KanjiCheckBadge>
+class _RewardCheckBadgeState extends State<RewardCheckBadge>
     with TickerProviderStateMixin {
   late final AnimationController _badgeController;
   late final AnimationController _checkController;
@@ -53,7 +53,7 @@ class _KanjiCheckBadgeState extends State<KanjiCheckBadge>
   }
 
   @override
-  void didUpdateWidget(KanjiCheckBadge oldWidget) {
+  void didUpdateWidget(RewardCheckBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.reduceMotion && !oldWidget.reduceMotion) {
       _badgeTimer?.cancel();

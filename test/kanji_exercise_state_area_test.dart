@@ -9,10 +9,10 @@ import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_check_badge.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
+import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/reward_check_badge.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -117,15 +117,15 @@ void main() {
     await tester.pump();
 
     expect(completedCount, 0);
-    expect(find.byType(KanjiRewardSheet), findsNothing);
+    expect(find.byType(ExerciseRewardSheet), findsNothing);
 
     await tester.enterText(fields.at(1), 'に');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
 
     expect(completedCount, 1);
-    expect(find.byType(KanjiRewardSheet), findsOneWidget);
-    expect(find.text('Nice one!'), findsOneWidget);
+    expect(find.byType(ExerciseRewardSheet), findsOneWidget);
+    expect(find.text('Nice!'), findsOneWidget);
     expect(find.text('Finish session'), findsOneWidget);
 
     await tester.tap(find.text('Finish session'));
@@ -208,20 +208,27 @@ void main() {
     expect(completionCalls, 0);
     expect(state.usedHint, isTrue);
     expect(state.completionHandled, isTrue);
-    expect(find.byType(KanjiRewardSheet), findsOneWidget);
+    expect(find.byType(ExerciseRewardSheet), findsOneWidget);
     expect(
-        tester.widget<KanjiRewardSheet>(find.byType(KanjiRewardSheet)).usedHint,
-        isTrue);
+      find.text('You used a hint, so your mastery score is unchanged.'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<ExerciseRewardSheet>(find.byType(ExerciseRewardSheet))
+          .usedHint,
+      isTrue,
+    );
     expect(find.byIcon(Icons.star), findsNothing);
 
     final entryFinder = find.byType(KanjiAnswerEntry);
     expect(tester.widget<KanjiAnswerEntry>(entryFinder).usedHint, isTrue);
     final badgeFinder = find.descendant(
       of: entryFinder,
-      matching: find.byType(KanjiCheckBadge),
+      matching: find.byType(RewardCheckBadge),
     );
     expect(
-      tester.widget<KanjiCheckBadge>(badgeFinder).badgeColor,
+      tester.widget<RewardCheckBadge>(badgeFinder).badgeColor,
       hintedCorrectColor,
     );
     expect(

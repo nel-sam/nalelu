@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_check_badge.dart';
+import 'package:nalelu/widgets/shared/reward_check_badge.dart';
 
 void main() {
   testWidgets('shows one progress dot per kana and fills them as typed',
@@ -55,7 +55,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あいう');
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.byType(KanjiCheckBadge), findsOneWidget);
+    expect(find.byType(RewardCheckBadge), findsOneWidget);
     expect(_dotColor(tester, 0), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 1), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 2), theme.colorScheme.tertiary);
@@ -81,10 +81,10 @@ void main() {
       ),
     );
 
-    expect(find.byType(KanjiCheckBadge), findsOneWidget);
+    expect(find.byType(RewardCheckBadge), findsOneWidget);
     final scaleTransition = tester.widget<ScaleTransition>(
       find.descendant(
-        of: find.byType(KanjiCheckBadge),
+        of: find.byType(RewardCheckBadge),
         matching: find.byType(ScaleTransition),
       ),
     );
