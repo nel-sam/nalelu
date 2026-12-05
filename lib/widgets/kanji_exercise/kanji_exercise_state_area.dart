@@ -101,6 +101,11 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             widget.state.getUserInput(_inputKey(answer)) == answer.answer,
       );
 
+  bool get _hasEnteredAnswer => widget.state.kanji.phraseAnswers.any(
+        (answer) =>
+            widget.state.getUserInput(_inputKey(answer)).trim().isNotEmpty,
+      );
+
   void _onAnswerChanged(String key, String value, String expectedAnswer) {
     setState(() => widget.state.updateUserInput(key, value));
     if (value == expectedAnswer) {
@@ -536,6 +541,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   Widget _buildActions(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final hasEnteredAnswer = _hasEnteredAnswer;
     final clearButtonStyle = FilledButton.styleFrom(
       backgroundColor: colorScheme.secondaryContainer,
       foregroundColor: colorScheme.onSecondaryContainer,
@@ -565,34 +571,39 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth < 112) {
-                  return Tooltip(
-                    message: NA.t('clear'),
-                    child: FilledButton.tonal(
-                      onPressed: _clearAnswers,
-                      style: clearButtonStyle,
-                      child: const Icon(Icons.refresh),
-                    ),
+            child: Opacity(
+              opacity: hasEnteredAnswer ? 1 : 0.45,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 112) {
+                    return Tooltip(
+                      message: NA.t('clear'),
+                      child: FilledButton.tonal(
+                        onPressed: hasEnteredAnswer ? _clearAnswers : null,
+                        style: clearButtonStyle,
+                        child: const Icon(Icons.refresh),
+                      ),
+                    );
+                  }
+                  return FilledButton.tonalIcon(
+                    onPressed: hasEnteredAnswer ? _clearAnswers : null,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(NA.t('clear')),
+                    style: clearButtonStyle,
                   );
-                }
-                return FilledButton.tonalIcon(
-                  onPressed: _clearAnswers,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(NA.t('clear')),
-                  style: clearButtonStyle,
-                );
-              },
+                },
+              ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             flex: 2,
             child: FilledButton(
-              onPressed: widget.isLastKanji
-                  ? Navigator.of(context).maybePop
-                  : widget.onNext,
+              onPressed: !hasEnteredAnswer
+                  ? null
+                  : widget.isLastKanji
+                      ? Navigator.of(context).maybePop
+                      : widget.onNext,
               style: FilledButton.styleFrom(
                 backgroundColor: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,

@@ -72,9 +72,10 @@
       "type": "dart",
       "flutterMode": "debug",
       "toolArgs": [
-        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030",
+        "--web-port=5173"
       ],
-      "deviceId": "chrome"
+      "deviceId": "chrome",
     },
     {
       "name": "Widgetbook (chrome)",

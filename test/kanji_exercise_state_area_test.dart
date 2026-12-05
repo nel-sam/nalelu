@@ -73,7 +73,7 @@ void main() {
               isLastKanji: true,
               onCompleted: () async => ++completedCount,
               onPrevious: () {},
-              onClear: () {},
+              onClear: state.clear,
               onNext: () {},
               onNextKanji: () => nextKanjiSelected = true,
             ),
@@ -89,6 +89,30 @@ void main() {
     expect(find.byTooltip('Clear'), findsOneWidget);
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
+
+    void expectActionButtonsEnabled(bool enabled) {
+      final buttonFinder = find.byType(FilledButton);
+      final buttons = tester.widgetList<FilledButton>(buttonFinder);
+      expect(buttons, hasLength(2));
+      expect(buttons.every((button) => button.onPressed != null), enabled);
+      for (var index = 0; index < buttons.length; index++) {
+        final opacity = tester
+            .element(buttonFinder.at(index))
+            .findAncestorWidgetOfExactType<Opacity>();
+        expect(opacity?.opacity, enabled ? 1 : 0.45);
+      }
+    }
+
+    expectActionButtonsEnabled(false);
+    await tester.enterText(fields.at(0), 'い');
+    await tester.pump();
+    expectActionButtonsEnabled(true);
+
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pump();
+    expect(tester.widget<TextField>(fields.at(0)).controller!.text, isEmpty);
+    expectActionButtonsEnabled(false);
+
     await tester.enterText(fields.at(0), 'いち');
     await tester.pump();
 
