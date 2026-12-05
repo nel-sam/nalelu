@@ -74,6 +74,7 @@ class UniversalTextInput extends StatefulWidget {
     this.trailingBuilder,
     this.showMaxLength = true,
     this.readOnly = false,
+    this.autofocus = false,
     this.style,
     this.decoration,
     this.correctColor,
@@ -115,6 +116,9 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Prevents editing and hint application.
   final bool readOnly;
+
+  /// Requests focus when this field is created.
+  final bool autofocus;
   final TextStyle? style;
   final InputDecoration? decoration;
 
@@ -307,6 +311,7 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
           child: TextField(
             controller: _controller,
             focusNode: _focusNode,
+            autofocus: widget.autofocus,
             onChanged: _handleChanged,
             autocorrect: false,
             enableSuggestions: false,
