@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-
-import 'kanji_check_badge.dart';
+import 'package:nalelu/widgets/shared/reward_check_badge.dart';
 
 class KanjiRewardSheet extends StatefulWidget {
   const KanjiRewardSheet({
@@ -87,7 +86,7 @@ class _KanjiRewardSheetState extends State<KanjiRewardSheet> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  KanjiCheckBadge(
+                  RewardCheckBadge(
                     size: 52,
                     reduceMotion: widget.reduceMotion,
                     badgeColor: badgeColor,
