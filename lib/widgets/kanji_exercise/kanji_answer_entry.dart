@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'kanji_check_badge.dart';
 import '../shared/na_universal_text_input_wrapper.dart';
+import '../shared/reward_check_badge.dart';
 import '../shared/universal_text_input.dart';
 
 class KanjiAnswerEntry extends StatefulWidget {
@@ -89,7 +89,7 @@ class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
           if (inputStatus == UniversalTextInputStatus.correct) {
             return Padding(
               padding: const EdgeInsets.only(left: 8),
-              child: KanjiCheckBadge(
+              child: RewardCheckBadge(
                 size: 32,
                 reduceMotion: MediaQuery.of(context).disableAnimations,
                 badgeColor: correctColor,

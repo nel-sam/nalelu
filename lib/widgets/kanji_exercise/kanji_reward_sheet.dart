@@ -102,7 +102,7 @@ class _KanjiRewardSheetState extends State<KanjiRewardSheet> {
                       visible: _showNiceOne,
                       duration: contentDuration,
                       child: Text(
-                        NA.t('kanji_nice_one'),
+                        NA.t('kanji_nice'),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: sheetTextColor,
                           fontWeight: FontWeight.w800,
