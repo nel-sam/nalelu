@@ -53,6 +53,7 @@ void main() {
     if (storedCountsJson == null) fail('No Doushi progress was saved.');
     final savedCounts = jsonDecode(storedCountsJson);
     expect(savedCounts, {'会う': 1});
+    expect(preferences.getStringList('doushiSeenVerbs'), ['会う']);
     expect(find.byType(ExerciseRewardSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

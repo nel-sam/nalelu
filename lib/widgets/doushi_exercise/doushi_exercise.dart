@@ -7,7 +7,6 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
 import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
@@ -75,6 +74,7 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                       state: state,
                       masteryCount: store.completedPracticeCount(infinitive),
                       isLastVerb: navNotifier.isLast,
+                      onSeen: () => store.markSeen(infinitive),
                       onCompleted: () =>
                           store.recordCompletedPractice(infinitive),
                       onPrevious: navNotifier.setPrevious,

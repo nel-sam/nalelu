@@ -1,35 +1,51 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/reward_check_badge.dart';
 
 class DoushiAnswerCell extends StatelessWidget {
   const DoushiAnswerCell({
     super.key,
     required this.answer,
-    required this.isCorrect,
+    required this.isSolved,
+    required this.isHinted,
     required this.isSelected,
     required this.reduceMotion,
     required this.onTap,
   });
 
   final String answer;
-  final bool isCorrect;
+  final bool isSolved;
+  final bool isHinted;
   final bool isSelected;
   final bool reduceMotion;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final cellColor = isCorrect
-        ? colorScheme.tertiaryContainer
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final themeColors = theme.extension<NaleluThemeColors>();
+    final correctColor = isHinted
+        ? themeColors?.hintedCorrect ?? colorScheme.secondary
+        : colorScheme.tertiary;
+    final correctCheckColor = isHinted
+        ? themeColors?.onHintedCorrect ?? colorScheme.onSecondary
+        : colorScheme.onTertiary;
+    final cellColor = isSolved
+        ? isHinted
+            ? colorScheme.secondaryContainer
+            : colorScheme.tertiaryContainer
         : colorScheme.surfaceContainerLow;
-    final borderColor = isCorrect
-        ? colorScheme.tertiary
+    final borderColor = isSolved
+        ? correctColor
         : isSelected
             ? colorScheme.secondary
             : colorScheme.outlineVariant;
-    final textColor =
-        isCorrect ? colorScheme.onTertiaryContainer : colorScheme.secondary;
+    final textColor = isSolved
+        ? isHinted
+            ? correctColor
+            : colorScheme.onTertiaryContainer
+        : colorScheme.secondary;
 
     return SizedBox(
       height: 44,
@@ -53,7 +69,7 @@ class DoushiAnswerCell extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  isCorrect ? answer : '?',
+                  isSolved ? answer : '?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -63,13 +79,15 @@ class DoushiAnswerCell extends StatelessWidget {
                   ),
                 ),
               ),
-              if (isCorrect)
+              if (isSolved)
                 Positioned(
                   top: -5,
                   right: -5,
                   child: RewardCheckBadge(
                     size: 18,
                     reduceMotion: reduceMotion,
+                    badgeColor: correctColor,
+                    checkColor: correctCheckColor,
                   ),
                 ),
             ],

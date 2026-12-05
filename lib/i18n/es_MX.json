@@ -215,6 +215,7 @@
   "hint": "Pista",
   "doushi_complete_message": "Completaste las %s conjugaciones de %s. Sigue practicando para dominarlo.",
   "doushi_mastered_message": "¡Dominaste las %s conjugaciones de %s!",
+  "doushi_imperfect_message": "Completaste todas las conjugaciones, pero algunas respuestas necesitaron corrección. Tu dominio no cambió.",
   "doushi_progress_load_error": "No se pudo cargar tu progreso. Inténtalo de nuevo.",
   "doushi_progress_save_error": "No se pudo guardar tu progreso. Inténtalo de nuevo.",
   "doushi_settings_error": "No se pudieron guardar tus preferencias.",

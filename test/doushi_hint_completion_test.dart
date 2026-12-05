@@ -41,6 +41,7 @@ void main() {
               state: state,
               masteryCount: 0,
               isLastVerb: true,
+              onSeen: () async {},
               onCompleted: () async => ++completedCount,
               onPrevious: () {},
               onClear: state.clear,

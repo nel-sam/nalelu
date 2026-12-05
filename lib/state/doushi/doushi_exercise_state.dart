@@ -13,10 +13,12 @@ class DoushiExerciseState {
   final Doushi doushi;
   final Map<String, String> userInput = {};
   final Set<String> hintedFormKeys = {};
+  final Set<String> incorrectFormKeys = {};
   String activeFormKey = 'present_positive';
   bool completionHandled = false;
 
   bool get usedHint => hintedFormKeys.isNotEmpty;
+  bool get hadIncorrectAnswer => incorrectFormKeys.isNotEmpty;
 
   List<DoushiPracticeForm> get forms {
     final forms = <DoushiPracticeForm>[];
@@ -94,9 +96,14 @@ class DoushiExerciseState {
     userInput[key] = newValue;
   }
 
+  void markIncorrectAnswer(String key) {
+    incorrectFormKeys.add(key);
+  }
+
   void clear() {
     userInput.clear();
     hintedFormKeys.clear();
+    incorrectFormKeys.clear();
     activeFormKey = 'present_positive';
     completionHandled = false;
   }

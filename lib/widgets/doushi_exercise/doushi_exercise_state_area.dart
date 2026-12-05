@@ -19,6 +19,7 @@ class DoushiExerciseStateArea extends StatefulWidget {
     required this.state,
     required this.masteryCount,
     required this.isLastVerb,
+    required this.onSeen,
     required this.onCompleted,
     required this.onPrevious,
     required this.onClear,
@@ -28,6 +29,7 @@ class DoushiExerciseStateArea extends StatefulWidget {
   final DoushiExerciseState state;
   final int masteryCount;
   final bool isLastVerb;
+  final Future<void> Function() onSeen;
   final Future<int> Function() onCompleted;
   final VoidCallback onPrevious;
   final VoidCallback onClear;
@@ -60,6 +62,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     super.initState();
     _masteryCount = widget.masteryCount.clamp(0, 3);
     unawaited(_loadSettings());
+    unawaited(_markSeen());
   }
 
   @override
@@ -69,6 +72,15 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       _masteryCount = widget.masteryCount.clamp(0, 3);
       _autofocusActiveForm = false;
       _completionWritePending = false;
+      unawaited(_markSeen());
+    }
+  }
+
+  Future<void> _markSeen() async {
+    try {
+      await widget.onSeen();
+    } on Exception {
+      if (mounted) _showSaveError();
     }
   }
 
@@ -155,6 +167,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
     setState(() {
       widget.state.updateUserInput(form.key, value);
+      if (status == UniversalTextInputStatus.incorrect) {
+        widget.state.markIncorrectAnswer(form.key);
+      }
       if (status == UniversalTextInputStatus.correct) {
         final nextForm = _nextUnsolvedForm(form.key);
         if (nextForm != null) {
@@ -196,9 +211,12 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
   Future<void> _recordCompletion() async {
     late int completedPracticeCount;
+    final isPerfectRun =
+        !widget.state.usedHint && !widget.state.hadIncorrectAnswer;
     try {
-      completedPracticeCount =
-          widget.state.usedHint ? _masteryCount : await widget.onCompleted();
+      completedPracticeCount = isPerfectRun && _masteryCount < 3
+          ? await widget.onCompleted()
+          : _masteryCount;
     } on Exception {
       _completionWritePending = false;
       if (mounted) _showSaveError();
@@ -216,15 +234,17 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final message = widget.state.usedHint
         ? NA.t('hint_used_mastery_unchanged')
-        : NA.t(
-            completedPracticeCount >= 3
-                ? 'doushi_mastered_message'
-                : 'doushi_complete_message',
-            inserts: [
-              _forms.length.toString(),
-              widget.state.doushi.infinitive,
-            ],
-          );
+        : widget.state.hadIncorrectAnswer
+            ? NA.t('doushi_imperfect_message')
+            : NA.t(
+                completedPracticeCount >= 3
+                    ? 'doushi_mastered_message'
+                    : 'doushi_complete_message',
+                inserts: [
+                  _forms.length.toString(),
+                  widget.state.doushi.infinitive,
+                ],
+              );
     final shouldContinue = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
@@ -629,7 +649,8 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     return DoushiAnswerCell(
       key: ValueKey('doushi-cell-${form.key}'),
       answer: form.answer.kanaWord,
-      isCorrect: _isCorrect(form),
+      isSolved: _isCorrect(form),
+      isHinted: widget.state.hintedFormKeys.contains(form.key),
       isSelected: widget.state.activeFormKey == form.key,
       reduceMotion: MediaQuery.of(context).disableAnimations,
       onTap: () => _selectForm(form),

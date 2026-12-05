@@ -89,6 +89,7 @@ Future<void> _pumpExercise(
             state: state,
             masteryCount: 0,
             isLastVerb: true,
+            onSeen: () async {},
             onCompleted: onCompleted ?? () async => 1,
             onPrevious: () {},
             onClear: state.clear,

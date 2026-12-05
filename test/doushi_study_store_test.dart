@@ -21,6 +21,37 @@ void main() {
     expect(store.completedPracticeCount('話す'), 0);
   });
 
+  test('tracks seen verbs and caps perfect runs at three', () async {
+    var store = await DoushiStudyStore.load();
+
+    expect(store.statusFor('会う'), DoushiProgressStatus.newVerb);
+    await store.markSeen('会う');
+    expect(store.statusFor('会う'), DoushiProgressStatus.learning);
+
+    expect(await store.recordCompletedPractice('会う'), 1);
+    expect(await store.recordCompletedPractice('会う'), 2);
+    expect(await store.recordCompletedPractice('会う'), 3);
+    expect(await store.recordCompletedPractice('会う'), 3);
+    expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
+
+    store = await DoushiStudyStore.load();
+    expect(store.completedPracticeCount('会う'), 3);
+    expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
+    expect(store.statusFor('話す'), DoushiProgressStatus.newVerb);
+  });
+
+  test('caps previously stored mastery and treats it as seen', () async {
+    SharedPreferences.setMockInitialValues({
+      'doushiCompletionCounts': '{"会う":5}',
+    });
+
+    final store = await DoushiStudyStore.load();
+
+    expect(store.completedPracticeCount('会う'), 3);
+    expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
+    expect(await store.recordCompletedPractice('会う'), 3);
+  });
+
   test('rejects invalid saved completion counts', () async {
     SharedPreferences.setMockInitialValues({
       'doushiCompletionCounts': '{"会う":-1}',

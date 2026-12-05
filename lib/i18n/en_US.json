@@ -215,6 +215,7 @@
   "hint": "Hint",
   "doushi_complete_message": "All %s conjugations of %s are complete. Keep practicing to master it.",
   "doushi_mastered_message": "You have mastered all %s conjugations of %s!",
+  "doushi_imperfect_message": "You completed all conjugations, but some answers needed correction. Mastery is unchanged.",
   "doushi_progress_load_error": "Could not load your verb progress. Please retry.",
   "doushi_progress_save_error": "Could not save your verb progress. Please try again.",
   "doushi_settings_error": "Could not save your exercise preferences.",
