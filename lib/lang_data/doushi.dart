@@ -5,6 +5,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '可愛がる',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'かわいがる',
     root: '可愛が',
     translation: NA.t('kawaigaru'),
@@ -22,6 +23,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '驚く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'おどろく',
     root: '驚か',
     translation: NA.t('odoroku'),
@@ -39,6 +41,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '泣く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'なく',
     root: '泣',
     translation: NA.t('naku'),
@@ -56,6 +59,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '怒る',
+    verbEndingType: VerbEndingType.oru,
     infinitiveFurigana: 'おこる',
     root: '怒',
     translation: NA.t('okoru'),
@@ -73,6 +77,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '笑う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'わらう',
     root: '笑わ',
     translation: NA.t('warau'),
@@ -90,6 +95,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '怖がる',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'こわがる',
     root: '怖が',
     translation: NA.t('kowagaru'),
@@ -107,6 +113,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '惚れる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'ほれる',
     root: '惚れ',
     translation: NA.t('horeru'),
@@ -124,6 +131,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '慌てる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'あわてる',
     root: '慌て',
     translation: NA.t('awateru'),
@@ -141,6 +149,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '慰める',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'なぐさめる',
     root: '慰め',
     translation: NA.t('nagusameru'),
@@ -158,6 +167,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '思う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'おもう',
     root: '思',
     translation: NA.t('omou'),
@@ -175,6 +185,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '考える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'かんがえる',
     root: '考え',
     translation: NA.t('kangaeru'),
@@ -192,6 +203,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '褒める',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'ほめる',
     root: '褒め',
     translation: NA.t('homeru'),
@@ -209,6 +221,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '支える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'ささえる',
     root: '支え',
     translation: NA.t('sasaeru'),
@@ -226,6 +239,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '忘れる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'わすれる',
     root: '忘れ',
     translation: NA.t('wasureru'),
@@ -243,6 +257,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '覚える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'おぼえる',
     root: '覚え',
     translation: NA.t('oboeru'),
@@ -260,6 +275,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '疲れる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'つかれる',
     root: '疲れ',
     translation: NA.t('tsukareru'),
@@ -277,6 +293,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '信じる',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'しんじる',
     root: '信じ',
     translation: NA.t('shinjiru'),
@@ -294,6 +311,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '間違える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'まちがえる',
     root: '間違え',
     translation: NA.t('machigaeru'),
@@ -311,6 +329,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '知る',
+    verbEndingType: VerbEndingType.iruGodan,
     infinitiveFurigana: 'しる',
     root: '知',
     translation: NA.t('shiru'),
@@ -328,6 +347,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '苦しむ',
+    verbEndingType: VerbEndingType.mu,
     infinitiveFurigana: 'くるしむ',
     root: '苦し',
     translation: NA.t('kurushimu'),
@@ -345,6 +365,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '痛む',
+    verbEndingType: VerbEndingType.mu,
     infinitiveFurigana: 'いたむ',
     root: '痛',
     translation: NA.t('itamu'),
@@ -362,6 +383,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '登る',
+    verbEndingType: VerbEndingType.oru,
     infinitiveFurigana: 'のぼる',
     root: '登',
     translation: NA.t('noboru'),
@@ -379,6 +401,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '座る',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'すわる',
     root: '座',
     translation: NA.t('suwaru'),
@@ -396,6 +419,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '飛ぶ',
+    verbEndingType: VerbEndingType.bu,
     infinitiveFurigana: 'とぶ',
     root: '飛',
     translation: NA.t('tobu'),
@@ -413,6 +437,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '来る',
+    verbEndingType: VerbEndingType.kuru,
     infinitiveFurigana: 'くる',
     root: '来',
     translation: NA.t('kuru'),
@@ -430,6 +455,7 @@ var doushiBank = [
   Doushi(
       isIrregular: false,
       infinitive: '通う',
+      verbEndingType: VerbEndingType.u,
       infinitiveFurigana: 'かよう',
       root: '通',
       translation: NA.t('kayou'),
@@ -446,6 +472,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '踊る',
+    verbEndingType: VerbEndingType.oru,
     infinitiveFurigana: 'おどる',
     root: '踊',
     translation: NA.t('odoru'),
@@ -463,6 +490,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '抱く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'だく',
     root: '抱',
     translation: NA.t('daku'),
@@ -480,6 +508,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '働く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'はたらく',
     root: '働',
     translation: NA.t('hataraku'),
@@ -497,6 +526,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '泳ぐ',
+    verbEndingType: VerbEndingType.gu,
     infinitiveFurigana: 'およぐ',
     root: '泳',
     translation: NA.t('oyogu'),
@@ -514,6 +544,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '消す',
+    verbEndingType: VerbEndingType.su,
     infinitiveFurigana: 'けす',
     root: '消し',
     translation: NA.t('kesu'),
@@ -531,6 +562,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '動く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'うごく',
     root: '動き',
     translation: NA.t('ugoku'),
@@ -548,6 +580,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '次ぐ',
+    verbEndingType: VerbEndingType.gu,
     infinitiveFurigana: 'つぐ',
     root: '次ぎ',
     translation: NA.t('tsugu'),
@@ -565,6 +598,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '見せる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'みせる',
     root: '見せ',
     translation: NA.t('miseru'),
@@ -582,6 +616,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '起きる',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'おきる',
     root: '起き',
     translation: NA.t('okiru'),
@@ -599,6 +634,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '降りる',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'おりる',
     root: '降り',
     translation: NA.t('oriru'),
@@ -616,6 +652,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '逃げる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'にげる',
     root: '逃げ',
     translation: NA.t('nigeru'),
@@ -633,6 +670,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '倒れる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'たおれる',
     root: '倒れ',
     translation: NA.t('taoreru'),
@@ -650,6 +688,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '急ぐ',
+    verbEndingType: VerbEndingType.gu,
     infinitiveFurigana: 'いそぐ',
     root: '急ぎ',
     translation: NA.t('isogu'),
@@ -667,6 +706,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: 'あげる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'あげる',
     root: 'あげ',
     translation: NA.t('ageru'),
@@ -683,6 +723,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: 'もらう',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'もらう',
     root: 'もら',
     translation: NA.t('morau'),
@@ -699,6 +740,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '終わる',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'おわる',
     root: '終わり',
     translation: NA.t('owaru'),
@@ -716,6 +758,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '買う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'かう',
     root: '買',
     translation: NA.t('kau'),
@@ -733,6 +776,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '返す',
+    verbEndingType: VerbEndingType.su,
     infinitiveFurigana: 'かえす',
     root: '返す',
     translation: NA.t('kaesu'),
@@ -750,6 +794,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '代わる',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'かわる',
     root: '代わる',
     translation: NA.t('kawaru'),
@@ -767,6 +812,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '押す',
+    verbEndingType: VerbEndingType.su,
     infinitiveFurigana: 'おす',
     root: '押す',
     translation: NA.t('osu'),
@@ -784,6 +830,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '引く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'ひく',
     root: '引く',
     translation: NA.t('hiku'),
@@ -801,6 +848,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '手伝う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'てつだう',
     root: '手伝',
     translation: NA.t('tetsudau'),
@@ -818,6 +866,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '教える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'おしえる',
     root: '教え',
     translation: NA.t('oshieru'),
@@ -835,6 +884,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '頼む',
+    verbEndingType: VerbEndingType.mu,
     infinitiveFurigana: 'たのむ',
     root: '頼も',
     translation: NA.t('tanomu'),
@@ -852,6 +902,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '歌う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'うた',
     root: '歌い',
     translation: NA.t('utau'),
@@ -869,6 +920,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '喋る',
+    verbEndingType: VerbEndingType.eruGodan,
     infinitiveFurigana: 'しゃべ',
     root: 'しゃべる',
     translation: NA.t('shaberu'),
@@ -886,6 +938,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '答える',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'こたえ',
     root: '答え',
     translation: NA.t('kotaeru'),
@@ -903,6 +956,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '掃除する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'そうじする',
     root: 'そうじ',
     translation: NA.t('soujisuru'),
@@ -920,6 +974,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '散歩する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'さんぽする',
     root: 'さんぽ',
     translation: NA.t('sanposuru'),
@@ -937,6 +992,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '料理する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'りょうりする',
     root: '料理',
     translation: NA.t('ryourisuru'),
@@ -954,6 +1010,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '練習する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'れんしゅうする',
     root: '練習',
     translation: NA.t('renshuusuru'),
@@ -971,6 +1028,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '結婚する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'けっこんする',
     root: '結婚',
     translation: NA.t('kekkonsuru'),
@@ -988,6 +1046,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '勉強する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'べんきょう',
     root: '勉強',
     translation: NA.t('benkyousuru'),
@@ -1005,6 +1064,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '宿題する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'しゅくだい',
     root: '宿題',
     translation: NA.t('shukudaisuru'),
@@ -1022,6 +1082,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '復習する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'ふくしゅう',
     root: '復習',
     translation: NA.t('fukushuusuru'),
@@ -1039,6 +1100,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '電話する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'でんわ',
     root: '電話し',
     translation: NA.t('denwasuru'),
@@ -1056,6 +1118,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '遊ぶ',
+    verbEndingType: VerbEndingType.bu,
     infinitiveFurigana: 'あそ',
     root: '遊び',
     translation: NA.t('asobu'),
@@ -1073,6 +1136,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '開ける',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'あける',
     root: '開け',
     translation: NA.t('akeru'),
@@ -1090,6 +1154,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '出る',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'でる',
     root: '出',
     translation: NA.t('deru'),
@@ -1107,6 +1172,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '届く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'とどく',
     root: '届',
     translation: NA.t('todokeru'),
@@ -1124,6 +1190,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '焼く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'やく',
     root: '焼き',
     translation: NA.t('yaku'),
@@ -1141,6 +1208,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '混ぜる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'まぜる',
     root: '混ぜ',
     translation: NA.t('mazeru'),
@@ -1158,6 +1226,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '磨く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'みがく',
     root: '磨き',
     translation: NA.t('migaku'),
@@ -1175,6 +1244,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '触る',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'さわる',
     root: '触り',
     translation: NA.t('sawaru'),
@@ -1192,6 +1262,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '着る',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'きる',
     root: '着',
     translation: NA.t('kiru_wear'),
@@ -1209,6 +1280,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '切る',
+    verbEndingType: VerbEndingType.iruGodan,
     infinitiveFurigana: 'きる',
     root: '切り',
     translation: NA.t('kiru'),
@@ -1226,6 +1298,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '寝る',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'ねる',
     root: '寝',
     translation: NA.t('neru'),
@@ -1243,6 +1316,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '浴びる',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'あびる',
     root: '浴び',
     translation: NA.t('abiru'),
@@ -1260,6 +1334,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '住む',
+    verbEndingType: VerbEndingType.mu,
     infinitiveFurigana: 'すむ',
     root: '住み',
     translation: NA.t('sumu'),
@@ -1277,6 +1352,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '洗う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'あらう',
     root: '洗い',
     translation: NA.t('arau'),
@@ -1294,6 +1370,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '付ける',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'つける',
     root: '付け',
     translation: NA.t('tsukeru'),
@@ -1311,6 +1388,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '飲む',
+    verbEndingType: VerbEndingType.mu,
     infinitiveFurigana: 'の',
     root: '飲み',
     translation: NA.t('nomu'),
@@ -1328,6 +1406,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '帰る',
+    verbEndingType: VerbEndingType.eruGodan,
     infinitiveFurigana: 'かえ',
     root: '帰り',
     translation: NA.t('kaeru'),
@@ -1345,6 +1424,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '使う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'つか',
     root: '使い',
     translation: NA.t('tsukau'),
@@ -1362,6 +1442,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '学ぶ',
+    verbEndingType: VerbEndingType.bu,
     infinitiveFurigana: 'まな',
     root: '学び',
     translation: NA.t('manabu'),
@@ -1379,6 +1460,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '受ける',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'うける',
     root: '受け',
     translation: NA.t('ukeru'),
@@ -1396,6 +1478,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '作る',
+    verbEndingType: VerbEndingType.uru,
     infinitiveFurigana: 'つくる',
     root: '作',
     translation: NA.t('tsukuru'),
@@ -1413,6 +1496,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '着く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'つく',
     root: '着',
     translation: NA.t('tsuku'),
@@ -1430,6 +1514,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '会う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'あう',
     root: '会い',
     translation: NA.t('au'),
@@ -1447,6 +1532,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '呼ぶ',
+    verbEndingType: VerbEndingType.bu,
     infinitiveFurigana: 'よぶ',
     root: '呼び',
     translation: NA.t('yobu'),
@@ -1464,6 +1550,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '置く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'おく',
     root: '置き',
     translation: NA.t('oku'),
@@ -1481,6 +1568,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '言う',
+    verbEndingType: VerbEndingType.u,
     infinitiveFurigana: 'いう',
     root: '言い',
     translation: NA.t('iu'),
@@ -1498,6 +1586,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '送る',
+    verbEndingType: VerbEndingType.uru,
     infinitiveFurigana: 'おくる',
     root: '送り',
     translation: NA.t('okuru'),
@@ -1515,6 +1604,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '待つ',
+    verbEndingType: VerbEndingType.tsu,
     infinitiveFurigana: 'まつ',
     root: '待ち',
     translation: NA.t('matsu'),
@@ -1532,6 +1622,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '食べる',
+    verbEndingType: VerbEndingType.eru,
     infinitiveFurigana: 'たべる',
     root: '食べ',
     translation: NA.t('taberu'),
@@ -1549,6 +1640,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '行く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'いく',
     root: '行き',
     translation: NA.t('iku'),
@@ -1566,6 +1658,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '持つ',
+    verbEndingType: VerbEndingType.tsu,
     infinitiveFurigana: 'も',
     root: '持ち',
     translation: NA.t('motsu'),
@@ -1583,6 +1676,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '聞く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'き',
     root: '聞き',
     translation: NA.t('kiku'),
@@ -1600,6 +1694,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '見る',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'み',
     root: '見',
     translation: NA.t('miru'),
@@ -1617,6 +1712,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '入る',
+    verbEndingType: VerbEndingType.iruGodan,
     infinitiveFurigana: 'はい',
     root: '入り',
     translation: NA.t('hairu'),
@@ -1634,6 +1730,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '成る',
+    verbEndingType: VerbEndingType.aru,
     infinitiveFurigana: 'なる',
     root: 'なり',
     translation: NA.t('naru'),
@@ -1651,6 +1748,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '走る',
+    verbEndingType: VerbEndingType.iruGodan,
     infinitiveFurigana: 'はし',
     root: '走り',
     translation: NA.t('hashiru'),
@@ -1668,6 +1766,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: 'する',
+    verbEndingType: VerbEndingType.suru,
     infinitiveFurigana: 'する',
     root: '',
     translation: NA.t('suru'),
@@ -1684,6 +1783,7 @@ var doushiBank = [
   Doushi(
     isIrregular: true,
     infinitive: '歩く',
+    verbEndingType: VerbEndingType.ku,
     infinitiveFurigana: 'ある',
     root: '歩き',
     translation: NA.t('aruku'),
@@ -1701,6 +1801,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '居る',
+    verbEndingType: VerbEndingType.iru,
     infinitiveFurigana: 'い',
     root: '居',
     translation: NA.t('iru_to_be'),
@@ -1717,6 +1818,7 @@ var doushiBank = [
   Doushi(
     isIrregular: false,
     infinitive: '要る',
+    verbEndingType: VerbEndingType.iruGodan,
     infinitiveFurigana: 'い',
     root: '要り',
     translation: NA.t('iru_need'),
@@ -1733,6 +1835,7 @@ var doushiBank = [
   Doushi(
       isIrregular: false,
       infinitive: '話す',
+      verbEndingType: VerbEndingType.su,
       infinitiveFurigana: 'はなす',
       root: '話し',
       translation: NA.t('hanasu'),
@@ -1749,6 +1852,7 @@ var doushiBank = [
   Doushi(
       isIrregular: false,
       infinitive: '読む',
+      verbEndingType: VerbEndingType.mu,
       infinitiveFurigana: 'よむ',
       root: '読み',
       translation: NA.t('yomu'),
@@ -1765,6 +1869,7 @@ var doushiBank = [
   Doushi(
       isIrregular: false,
       infinitive: '書く',
+      verbEndingType: VerbEndingType.ku,
       infinitiveFurigana: 'かく',
       root: '書き',
       translation: NA.t('kaku'),
@@ -1780,10 +1885,31 @@ var doushiBank = [
           negativeTeForm: (JWord(kanaWord: "かかないで", kanjiWord: "書かないで")))),
 ];
 
+enum VerbEndingType {
+  u,
+  aru,
+  uru,
+  oru,
+  tsu,
+  ku,
+  su,
+  bu,
+  mu,
+  gu,
+  iru,
+  eru,
+  // Godan exceptions to the usual ichidan iru/eru pattern.
+  iruGodan,
+  eruGodan,
+  suru,
+  kuru,
+}
+
 class Doushi {
   final String infinitive;
   final String infinitiveFurigana;
   final String root;
+  final VerbEndingType verbEndingType;
 
   final DoushiConj casual;
   final bool isIrregular;
@@ -1796,25 +1922,23 @@ class Doushi {
     required this.casual,
     required this.translation,
     required this.isIrregular,
+    required this.verbEndingType,
   });
 
-  Map<String, dynamic> toJson() => {
-        'infinitive': infinitive,
-        'infinitiveFurigana': infinitiveFurigana,
-        'root': root,
-        'casual': casual.toJson(),
-        'isIrregular': isIrregular,
-        'translation': translation,
-      };
+  Map<String, dynamic> toJson() => {'infinitive': infinitive};
 
-  factory Doushi.fromJson(Map<String, dynamic> json) => Doushi(
-        infinitive: json['infinitive'],
-        infinitiveFurigana: json['infinitiveFurigana'],
-        root: json['root'],
-        casual: DoushiConj.fromJson(json['casual']),
-        isIrregular: json['isIrregular'],
-        translation: json['translation'],
-      );
+  factory Doushi.fromJson(Map<String, dynamic> json) {
+    final infinitive = json['infinitive'];
+    if (infinitive is! String) {
+      throw const FormatException('"infinitive" must be a string');
+    }
+
+    return doushiBank.firstWhere(
+      (verb) => verb.infinitive == infinitive,
+      orElse: () =>
+          throw FormatException('Unknown verb infinitive: $infinitive'),
+    );
+  }
 }
 
 class DoushiConj {
