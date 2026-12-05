@@ -17,8 +17,6 @@ class _NumberChartState extends State<NumberChart> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: Nrs.NrsAppBar(title: NA.t('numberChart'), context: context),
       body: CustomScrollView(
@@ -26,8 +24,8 @@ class _NumberChartState extends State<NumberChart> {
           SliverToBoxAdapter(
             child: _NumberSectionHeader(
               title: NA.t('nativeNumbers'),
+              section: _NumberChartSection.native,
               expanded: _nativeExpanded,
-              color: Theme.of(context).colorScheme.primary,
               onPressed: () {
                 setState(() => _nativeExpanded = !_nativeExpanded);
               },
@@ -37,8 +35,8 @@ class _NumberChartState extends State<NumberChart> {
           SliverToBoxAdapter(
             child: _NumberSectionHeader(
               title: NA.t('sinoNumbers'),
+              section: _NumberChartSection.sino,
               expanded: _sinoExpanded,
-              color: colorScheme.onSecondary,
               onPressed: () {
                 setState(() => _sinoExpanded = !_sinoExpanded);
               },
@@ -58,22 +56,28 @@ class _NumberChartState extends State<NumberChart> {
   }
 }
 
+enum _NumberChartSection { native, sino }
+
 class _NumberSectionHeader extends StatelessWidget {
   const _NumberSectionHeader({
     required this.title,
+    required this.section,
     required this.expanded,
-    required this.color,
     required this.onPressed,
   });
 
   final String title;
+  final _NumberChartSection section;
   final bool expanded;
-  final Color color;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final indicatorColor = switch (section) {
+      _NumberChartSection.native => colorScheme.primary,
+      _NumberChartSection.sino => colorScheme.onSecondary,
+    };
 
     return Semantics(
       button: true,
@@ -94,7 +98,7 @@ class _NumberSectionHeader extends StatelessWidget {
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: color,
+                      color: indicatorColor,
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
