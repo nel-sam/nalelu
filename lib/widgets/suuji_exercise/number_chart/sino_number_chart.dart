@@ -4,7 +4,12 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_block.dart';
 
 class SinoNumberChart extends StatelessWidget {
-  const SinoNumberChart({super.key});
+  const SinoNumberChart({
+    super.key,
+    this.fillAvailableSpace = false,
+  });
+
+  final bool fillAvailableSpace;
 
   @override
   Widget build(BuildContext context) {
@@ -22,36 +27,52 @@ class SinoNumberChart extends StatelessWidget {
                 horizontalPadding * 2 -
                 crossAxisSpacing * (columns - 1)) /
             columns;
-        final viewportHeight = tileSize * visibleRows +
-            mainAxisSpacing * (visibleRows - 1) +
-            verticalPadding * 2;
+        final calculatedRows = fillAvailableSpace
+            ? ((constraints.maxHeight - verticalPadding + mainAxisSpacing) /
+                    (tileSize + mainAxisSpacing))
+                .floor()
+            : visibleRows;
+        final availableRows = calculatedRows < 1 ? 1 : calculatedRows;
+        final rows = fillAvailableSpace ? availableRows : visibleRows;
+        final viewportHeight =
+            verticalPadding + tileSize * rows + mainAxisSpacing * (rows - 1);
+        final chartHeight =
+            fillAvailableSpace ? constraints.maxHeight : viewportHeight;
 
         return SizedBox(
-          height: viewportHeight,
-          child: GridView.builder(
-            padding: const EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: verticalPadding,
+          height: chartHeight,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: viewportHeight,
+              width: constraints.maxWidth,
+              child: GridView.builder(
+                padding: const EdgeInsets.only(
+                  left: horizontalPadding,
+                  top: verticalPadding,
+                  right: horizontalPadding,
+                ),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: crossAxisSpacing,
+                  mainAxisSpacing: mainAxisSpacing,
+                  childAspectRatio: 1,
+                ),
+                itemCount: 101,
+                itemBuilder: (context, index) {
+                  final number = NA.getSinoNumber(index);
+                  return NumberBlock(
+                    digit: number.digit,
+                    furiTexts: [
+                      FuriText(text: number.kanji, furigana: number.written),
+                    ],
+                    tileColor: colorScheme.onSecondary,
+                    digitColor: colorScheme.secondary,
+                    textColor: colorScheme.onPrimary,
+                  );
+                },
+              ),
             ),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: crossAxisSpacing,
-              mainAxisSpacing: mainAxisSpacing,
-              childAspectRatio: 1,
-            ),
-            itemCount: 101,
-            itemBuilder: (context, index) {
-              final number = NA.getSinoNumber(index);
-              return NumberBlock(
-                digit: number.digit,
-                furiTexts: [
-                  FuriText(text: number.kanji, furigana: number.written),
-                ],
-                tileColor: colorScheme.onSecondary,
-                digitColor: colorScheme.secondary,
-                textColor: colorScheme.onPrimary,
-              );
-            },
           ),
         );
       },

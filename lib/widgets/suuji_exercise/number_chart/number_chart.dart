@@ -44,7 +44,14 @@ class _NumberChartState extends State<NumberChart> {
               },
             ),
           ),
-          if (_sinoExpanded) const SliverToBoxAdapter(child: SinoNumberChart()),
+          if (_sinoExpanded)
+            if (_nativeExpanded)
+              const SliverToBoxAdapter(child: SinoNumberChart())
+            else
+              const SliverFillRemaining(
+                hasScrollBody: true,
+                child: SinoNumberChart(fillAvailableSpace: true),
+              ),
         ],
       ),
     );

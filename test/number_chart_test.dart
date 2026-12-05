@@ -56,8 +56,18 @@ void main() {
       );
       final sinoGrid = find.byType(GridView);
       final sinoTileSize = tester.getSize(find.byType(NumberBlock).last);
-      expect(tester.getSize(sinoGrid).height,
-          closeTo(sinoTileSize.height * 3 + 24, 1));
+      final sinoGridWidget = tester.widget<GridView>(sinoGrid);
+      final gridPadding = sinoGridWidget.padding! as EdgeInsets;
+      final sinoGridHeight = tester.getSize(sinoGrid).height;
+      final wholeVisibleRows =
+          (sinoGridHeight - gridPadding.top + 4) / (sinoTileSize.height + 4);
+      expect(wholeVisibleRows, closeTo(wholeVisibleRows.roundToDouble(), 0.01));
+      expect(sinoGridHeight, greaterThan(sinoTileSize.height * 3));
+      expect(
+        tester.getBottomRight(find.byType(Scaffold)).dy -
+            tester.getBottomRight(sinoGrid).dy,
+        lessThan(sinoTileSize.height + 4),
+      );
 
       await tester.drag(sinoGrid, const Offset(0, -10000));
       await tester.pumpAndSettle();
