@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+const masteryThreshold = 3;
+
 const ageExerciseCount = 10;
 const mangeExerciseCount = 10;
 const String appName = "nalelu";

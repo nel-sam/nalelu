@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:nalelu/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum DoushiProgressStatus { newVerb, learning, mastered }
@@ -43,7 +44,7 @@ class DoushiStudyStore {
 
   DoushiProgressStatus statusFor(String infinitive) {
     final count = completedPracticeCount(infinitive);
-    if (count >= 3) return DoushiProgressStatus.mastered;
+    if (count >= masteryThreshold) return DoushiProgressStatus.mastered;
     if (count > 0 || _seenVerbs.contains(infinitive)) {
       return DoushiProgressStatus.learning;
     }
@@ -67,7 +68,7 @@ class DoushiStudyStore {
 
   Future<int> recordCompletedPractice(String infinitive) async {
     final currentCount = completedPracticeCount(infinitive);
-    if (currentCount >= 3) return 3;
+    if (currentCount >= masteryThreshold) return masteryThreshold;
 
     final nextCount = currentCount + 1;
     final nextCounts = Map<String, int>.of(_completedPractices)
