@@ -24,26 +24,30 @@ class _NumberChartState extends State<NumberChart> {
 
     return Scaffold(
       appBar: Nrs.NrsAppBar(title: NA.t('numberChart'), context: context),
-      body: Column(
-        children: [
-          _NumberSectionHeader(
-            title: NA.t('nativeNumbers'),
-            expanded: _nativeExpanded,
-            color: Theme.of(context).colorScheme.primary,
-            onPressed: () {
-              setState(() => _nativeExpanded = !_nativeExpanded);
-            },
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: _NumberSectionHeader(
+              title: NA.t('nativeNumbers'),
+              expanded: _nativeExpanded,
+              color: Theme.of(context).colorScheme.primary,
+              onPressed: () {
+                setState(() => _nativeExpanded = !_nativeExpanded);
+              },
+            ),
           ),
-          if (_nativeExpanded) const Expanded(child: NativeNumberChart()),
-          _NumberSectionHeader(
-            title: NA.t('sinoNumbers'),
-            expanded: _sinoExpanded,
-            color: indicatorColor,
-            onPressed: () {
-              setState(() => _sinoExpanded = !_sinoExpanded);
-            },
+          if (_nativeExpanded) const NativeNumberChart(),
+          SliverToBoxAdapter(
+            child: _NumberSectionHeader(
+              title: NA.t('sinoNumbers'),
+              expanded: _sinoExpanded,
+              color: indicatorColor,
+              onPressed: () {
+                setState(() => _sinoExpanded = !_sinoExpanded);
+              },
+            ),
           ),
-          if (_sinoExpanded) const Expanded(child: SinoNumberChart()),
+          if (_sinoExpanded) const SinoNumberChart(),
         ],
       ),
     );

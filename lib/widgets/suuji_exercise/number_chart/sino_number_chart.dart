@@ -7,25 +7,26 @@ class SinoNumberChart extends StatelessWidget {
   const SinoNumberChart({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      primary: false,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-        childAspectRatio: 1,
-      ),
-      itemCount: 101,
-      itemBuilder: (context, index) {
-        final number = NA.getSinoNumber(index);
-        return NumberBlock(
-          digit: number.digit,
-          furiTexts: [FuriText(text: number.kanji, furigana: number.written)],
-          isSino: true,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
+            childAspectRatio: 1,
+          ),
+          itemCount: 101,
+          itemBuilder: (context, index) {
+            final number = NA.getSinoNumber(index);
+            return NumberBlock(
+              digit: number.digit,
+              furiTexts: [
+                FuriText(text: number.kanji, furigana: number.written)
+              ],
+              isSino: true,
+            );
+          },
+        ),
+      );
 }

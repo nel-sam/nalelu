@@ -33,22 +33,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(GridView), findsNWidgets(2));
+      expect(find.byType(CustomScrollView), findsOneWidget);
       expect(tester.getSize(find.byType(NumberBlock).first).width,
           tester.getSize(find.byType(NumberBlock).first).height);
 
       final nativeHeader = find.bySemanticsLabel('Native Numbers');
+      final sinoHeader = find.bySemanticsLabel('Sino-Japanese Numbers');
+      final lastNativeTile = find.byType(NumberBlock).at(9);
+      expect(
+        tester.getTopLeft(sinoHeader).dy -
+            tester.getBottomRight(lastNativeTile).dy,
+        lessThan(64),
+      );
+
       await tester.tap(nativeHeader);
       await tester.pumpAndSettle();
 
-      expect(find.byType(GridView), findsOneWidget);
-      await tester.drag(find.byType(GridView), const Offset(0, -10000));
+      expect(
+        tester.getTopLeft(sinoHeader).dy -
+            tester.getBottomRight(nativeHeader).dy,
+        lessThan(64),
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -10000));
       await tester.pumpAndSettle();
       expect(find.text('100'), findsOneWidget);
 
-      await tester.tap(find.text('Sino-Japanese Numbers'));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 10000));
       await tester.pumpAndSettle();
-      expect(find.byType(GridView), findsNothing);
+      await tester.tap(sinoHeader);
+      await tester.pumpAndSettle();
+      expect(find.byType(NumberBlock), findsNothing);
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },

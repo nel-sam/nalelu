@@ -7,25 +7,26 @@ class NativeNumberChart extends StatelessWidget {
   const NativeNumberChart({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      primary: false,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-        childAspectRatio: 1,
-      ),
-      itemCount: nativeNumberBank.length - 1,
-      itemBuilder: (context, index) {
-        final number = nativeNumberBank[index + 1];
-        return NumberBlock(
-          digit: number.digit,
-          furiTexts: [FuriText(text: number.kanji, furigana: number.written)],
-          isSino: false,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
+            childAspectRatio: 1,
+          ),
+          itemCount: nativeNumberBank.length - 1,
+          itemBuilder: (context, index) {
+            final number = nativeNumberBank[index + 1];
+            return NumberBlock(
+              digit: number.digit,
+              furiTexts: [
+                FuriText(text: number.kanji, furigana: number.written)
+              ],
+              isSino: false,
+            );
+          },
+        ),
+      );
 }
