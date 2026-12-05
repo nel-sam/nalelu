@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/universal_text_input.dart';
+
+void main() {
+  test('classifies empty, correct-prefix, incorrect, and correct answers', () {
+    const answers = ['東京', 'とうきょう'];
+
+    expect(
+      universalTextInputStatus(value: '', correctValues: answers),
+      UniversalTextInputStatus.empty,
+    );
+    expect(
+      universalTextInputStatus(value: '東', correctValues: answers),
+      UniversalTextInputStatus.correctPrefix,
+    );
+    expect(
+      universalTextInputStatus(value: '東西', correctValues: answers),
+      UniversalTextInputStatus.incorrect,
+    );
+    expect(
+      universalTextInputStatus(value: 'とうきょう', correctValues: answers),
+      UniversalTextInputStatus.correct,
+    );
+  });
+
+  testWidgets('hints advance through the first correct value', (tester) async {
+    var value = '';
+    var hintUses = 0;
+    var correctCallbacks = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => UniversalTextInput(
+              value: value,
+              correctValues: const ['東京', 'とうきょう'],
+              hintLabel: 'Hint',
+              onHintUsed: () => hintUses++,
+              onCorrect: () => correctCallbacks++,
+              onChanged: (nextValue) => setState(() => value = nextValue),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pump();
+    expect(value, '東');
+    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
+    expect(hintUses, 1);
+    expect(
+      universalTextInputStatus(
+        value: value,
+        correctValues: const ['東京', 'とうきょう'],
+      ),
+      UniversalTextInputStatus.correctPrefix,
+    );
+
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pump();
+
+    expect(value, '東京');
+    expect(hintUses, 2);
+    expect(correctCallbacks, 1);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+  });
+}

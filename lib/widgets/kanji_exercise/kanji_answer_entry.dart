@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'kanji_check_badge.dart';
+import '../shared/na_universal_text_input_wrapper.dart';
+import '../shared/universal_text_input.dart';
 
 class KanjiAnswerEntry extends StatefulWidget {
   const KanjiAnswerEntry({
@@ -8,7 +10,7 @@ class KanjiAnswerEntry extends StatefulWidget {
     required this.answer,
     required this.value,
     required this.onChanged,
-    required this.onHint,
+    required this.onHintUsed,
     required this.hintLabel,
     this.usedHint = false,
     this.hintedCorrectColor,
@@ -18,7 +20,7 @@ class KanjiAnswerEntry extends StatefulWidget {
   final String answer;
   final String value;
   final ValueChanged<String> onChanged;
-  final VoidCallback onHint;
+  final VoidCallback onHintUsed;
   final String hintLabel;
   final bool usedHint;
   final Color? hintedCorrectColor;
@@ -29,39 +31,16 @@ class KanjiAnswerEntry extends StatefulWidget {
 }
 
 class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
-  late final TextEditingController _controller;
-
-  bool get _isCorrect => widget.value == widget.answer;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.value);
-  }
-
-  @override
-  void didUpdateWidget(KanjiAnswerEntry oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) {
-      _controller.value = TextEditingValue(
-        text: widget.value,
-        selection: TextSelection.collapsed(offset: widget.value.length),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final correctPrefix =
-        widget.value.isNotEmpty && widget.answer.startsWith(widget.value);
+    final status = universalTextInputStatus(
+      value: widget.value,
+      correctValues: [widget.answer],
+    );
+    final isCorrect = status == UniversalTextInputStatus.correct;
+    final correctPrefix = status == UniversalTextInputStatus.correctPrefix;
     final expectedKanaCount = widget.answer.runes.length;
     final enteredKanaCount = widget.value.runes.length;
     final correctColor = widget.usedHint
@@ -80,78 +59,76 @@ class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
       key: const ValueKey('kanji-answer-entry'),
       constraints: const BoxConstraints(minHeight: 52),
       decoration: BoxDecoration(
-        color: _isCorrect ? correctBackground : colorScheme.surface,
+        color: isCorrect ? correctBackground : colorScheme.surface,
         border: Border.all(
           color:
-              _isCorrect || correctPrefix ? correctColor : colorScheme.primary,
+              isCorrect || correctPrefix ? correctColor : colorScheme.primary,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: _isCorrect
-                ? KanjiCheckBadge(
-                    size: 32,
-                    reduceMotion: MediaQuery.of(context).disableAnimations,
-                    badgeColor: correctColor,
-                    checkColor: badgeCheckColor,
-                  )
-                : Tooltip(
-                    message: widget.hintLabel,
-                    child: IconButton(
-                      onPressed: widget.onHint,
-                      icon: Container(
-                        key: const ValueKey('kanji-hint-button-circle'),
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                      constraints: const BoxConstraints.tightFor(
-                        width: 40,
-                        height: 40,
-                      ),
-                      padding: EdgeInsets.zero,
-                    ),
-                  ),
-          ),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              onChanged: widget.onChanged,
-              autocorrect: false,
-              enableSuggestions: false,
-              readOnly: _isCorrect,
-              maxLength: expectedKanaCount,
-              cursorColor: widget.usedHint && correctPrefix
-                  ? correctColor
-                  : colorScheme.primary,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: _isCorrect || correctPrefix
-                    ? correctColor
-                    : colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
+      child: NaUniversalTextInputWrapper(
+        value: widget.value,
+        correctValues: [widget.answer],
+        onChanged: widget.onChanged,
+        onHintUsed: widget.onHintUsed,
+        hintLabel: widget.hintLabel,
+        showMaxLength: false,
+        showHintString: false,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        decoration: const InputDecoration(
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(horizontal: 6),
+          isDense: true,
+        ),
+        correctColor: correctColor,
+        colorCursorOnCorrectPrefix: widget.usedHint,
+        leadingBuilder: (context, inputStatus, applyHint) {
+          if (inputStatus == UniversalTextInputStatus.correct) {
+            return Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: KanjiCheckBadge(
+                size: 32,
+                reduceMotion: MediaQuery.of(context).disableAnimations,
+                badgeColor: correctColor,
+                checkColor: badgeCheckColor,
               ),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 6),
-                counterText: '',
-                isDense: true,
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Tooltip(
+              message: widget.hintLabel,
+              child: IconButton(
+                onPressed: applyHint,
+                icon: Container(
+                  key: const ValueKey('kanji-hint-button-circle'),
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                padding: EdgeInsets.zero,
               ),
             ),
-          ),
-          Padding(
+          );
+        },
+        trailingBuilder: (context, inputStatus) {
+          return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: ExcludeSemantics(
               child: Wrap(
@@ -164,7 +141,7 @@ class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
                       width: 7,
                       height: 7,
                       decoration: BoxDecoration(
-                        color: _isCorrect
+                        color: inputStatus == UniversalTextInputStatus.correct
                             ? correctColor
                             : index < enteredKanaCount
                                 ? enteredDotColor
@@ -175,8 +152,8 @@ class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
                 ],
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

@@ -22,6 +22,7 @@ Before adding a package, ask:
 ## Widgets
 
 - Prefer small, focused widgets.
+- Prefer ease of understanding and reading for maximum customization in Widgets (i.e. don't go crazy with the parameters)
 - Extract widgets for readability.
 - Avoid deeply nested build methods.
 - Favor clear and explicit layouts.

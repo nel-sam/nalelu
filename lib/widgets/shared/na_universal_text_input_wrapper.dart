@@ -1,0 +1,64 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/universal_text_input.dart';
+
+class NaUniversalTextInputWrapper extends StatelessWidget {
+  const NaUniversalTextInputWrapper({
+    super.key,
+    required this.value,
+    required this.correctValues,
+    required this.onChanged,
+    this.onHintUsed,
+    this.onCorrect,
+    this.hintLabel,
+    this.showHintString = true,
+    this.leadingBuilder,
+    this.trailingBuilder,
+    this.showMaxLength = true,
+    this.readOnly = false,
+    this.style,
+    this.decoration,
+    this.correctColor,
+    this.colorCursorOnCorrectPrefix = true,
+  });
+
+  final String value;
+  final List<String> correctValues;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onHintUsed;
+  final VoidCallback? onCorrect;
+  final String? hintLabel;
+  final bool showHintString;
+  final UniversalInputAccessoryBuilder? leadingBuilder;
+  final Widget Function(
+    BuildContext context,
+    UniversalTextInputStatus status,
+  )? trailingBuilder;
+  final bool showMaxLength;
+  final bool readOnly;
+  final TextStyle? style;
+  final InputDecoration? decoration;
+  final Color? correctColor;
+  final bool colorCursorOnCorrectPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return UniversalTextInput(
+      value: value,
+      correctValues: correctValues,
+      onChanged: onChanged,
+      onHintUsed: onHintUsed,
+      onCorrect: onCorrect,
+      hintLabel: hintLabel,
+      showHintString: showHintString,
+      leadingBuilder: leadingBuilder,
+      trailingBuilder: trailingBuilder,
+      showMaxLength: showMaxLength,
+      readOnly: readOnly,
+      style: style ?? theme.textTheme.bodyMedium,
+      decoration: decoration,
+      correctColor: correctColor ?? theme.colorScheme.tertiary,
+      colorCursorOnCorrectPrefix: colorCursorOnCorrectPrefix,
+    );
+  }
+}

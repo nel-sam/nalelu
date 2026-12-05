@@ -165,10 +165,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final initialEntry = tester.widget<KanjiAnswerEntry>(
-      find.byType(KanjiAnswerEntry),
-    );
-    initialEntry.onHint();
+    await tester.tap(find.byKey(const ValueKey('kanji-hint-button-circle')));
     await tester.pump();
     expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text, 'い');

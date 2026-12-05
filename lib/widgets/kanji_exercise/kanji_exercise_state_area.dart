@@ -114,23 +114,6 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     }
   }
 
-  void _applyHint(String key, String answer) {
-    widget.state.hintedAnswerKeys.add(key);
-    final currentRunes = widget.state.getUserInput(key).runes.toList();
-    final answerRunes = answer.runes.toList();
-    final prefix = currentRunes.length <= answerRunes.length &&
-        widget.state.getUserInput(key) ==
-            String.fromCharCodes(
-              answerRunes.take(currentRunes.length),
-            );
-    final nextLength = prefix ? currentRunes.length + 1 : 1;
-    _onAnswerChanged(
-      key,
-      String.fromCharCodes(answerRunes.take(nextLength)),
-      answer,
-    );
-  }
-
   void _clearAnswers() {
     widget.onClear();
     setState(() {});
@@ -543,7 +526,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             onHintedCorrectColor: themeColors?.onHintedCorrect,
             onChanged: (newValue) =>
                 _onAnswerChanged(key, newValue, answer.answer),
-            onHint: () => _applyHint(key, answer.answer),
+            onHintUsed: () => widget.state.hintedAnswerKeys.add(key),
           ),
         ],
       ),
