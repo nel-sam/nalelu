@@ -8,6 +8,7 @@ import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -231,64 +232,20 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             ),
           ),
         ),
-        _buildToggle(
-          context,
+        ExerciseHeaderToggle(
           label: 'EN',
           tooltip: NA.t('translation'),
           isSelected: _showTranslations,
           onPressed: () => _setShowTranslations(!_showTranslations),
         ),
         const SizedBox(width: 8),
-        _buildToggle(
-          context,
+        ExerciseHeaderToggle(
           label: 'ふ',
           tooltip: NA.t('showfurigana'),
           isSelected: _showFurigana,
           onPressed: () => _setShowFurigana(!_showFurigana),
         ),
       ],
-    );
-  }
-
-  Widget _buildToggle(
-    BuildContext context, {
-    required String label,
-    required String tooltip,
-    required bool isSelected,
-    required VoidCallback onPressed,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: isSelected ? colorScheme.primary : colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant,
-              ),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? colorScheme.onPrimary : colorScheme.primary,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
