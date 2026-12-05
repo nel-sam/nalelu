@@ -1883,6 +1883,25 @@ var doushiBank = [
               JWord(kanaWord: 'かいていない', kanjiWord: '書いていない'),
           teForm: JWord(kanaWord: "かいて", kanjiWord: "書いて"),
           negativeTeForm: (JWord(kanaWord: "かかないで", kanjiWord: "書かないで")))),
+  Doushi(
+    isIrregular: false,
+    infinitive: '死ぬ',
+    verbEndingType: VerbEndingType.nu,
+    infinitiveFurigana: 'し',
+    root: '死に',
+    translation: NA.t('shinu'),
+    casual: DoushiConj(
+      present: JWord(kanaWord: 'しぬ', kanjiWord: '死ぬ'),
+      pastSimple: JWord(kanaWord: 'しんだ', kanjiWord: '死んだ'),
+      negative: JWord(kanaWord: 'しなない', kanjiWord: '死なない'),
+      negativePast: JWord(kanaWord: 'しななかった', kanjiWord: '死ななかった'),
+      presentProgressive: JWord(kanaWord: 'しんでいる', kanjiWord: '死んでいる'),
+      negativePresentProgressive:
+          JWord(kanaWord: 'しんでいない', kanjiWord: '死んでいない'),
+      teForm: JWord(kanaWord: 'しんで', kanjiWord: '死んで'),
+      negativeTeForm: JWord(kanaWord: 'しなないで', kanjiWord: '死なないで'),
+    ),
+  ),
 ];
 
 enum VerbEndingType {
@@ -1898,6 +1917,7 @@ enum VerbEndingType {
   gu,
   iru,
   eru,
+  nu,
   // Godan exceptions to the usual ichidan iru/eru pattern.
   iruGodan,
   eruGodan,
