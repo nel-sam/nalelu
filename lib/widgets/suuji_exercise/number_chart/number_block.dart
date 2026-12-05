@@ -18,7 +18,7 @@ class NumberBlock extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final sinoTileColor = colorScheme.brightness == Brightness.light
         ? colorScheme.onSecondary
-        : colorScheme.surfaceContainerLow;
+        : colorScheme.onSurfaceVariant;
     final sinoTextColor = colorScheme.brightness == Brightness.light
         ? colorScheme.surface
         : colorScheme.onSurface;
@@ -40,46 +40,49 @@ class NumberBlock extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                digit.toString(),
-                style: TextStyle(
-                  color: isSino ? colorScheme.secondary : textColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  digit.toString(),
+                  style: TextStyle(
+                    color: isSino ? colorScheme.secondary : textColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              for (final furiText in furiTexts)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      furiText.furigana,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 9,
-                        fontWeight: furiText.emphasize
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                for (final furiText in furiTexts)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        furiText.furigana,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 9,
+                          fontWeight: furiText.emphasize
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
                       ),
-                    ),
-                    Text(
-                      furiText.text,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 22,
-                        fontWeight: furiText.emphasize || furiText.boldText
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                      Text(
+                        furiText.text,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 22,
+                          fontWeight: furiText.emphasize || furiText.boldText
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-            ],
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

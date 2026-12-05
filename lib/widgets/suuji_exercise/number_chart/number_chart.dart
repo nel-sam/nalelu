@@ -20,7 +20,7 @@ class _NumberChartState extends State<NumberChart> {
     final colorScheme = Theme.of(context).colorScheme;
     final indicatorColor = colorScheme.brightness == Brightness.light
         ? colorScheme.onSecondary
-        : colorScheme.surfaceContainerLow;
+        : colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: Nrs.NrsAppBar(title: NA.t('numberChart'), context: context),

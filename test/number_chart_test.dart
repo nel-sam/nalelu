@@ -13,7 +13,7 @@ void main() {
   testWidgets(
     'number chart sections start expanded and retain the full Sino-Japanese range',
     (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
