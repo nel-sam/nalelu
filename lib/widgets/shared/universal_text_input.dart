@@ -78,6 +78,7 @@ class UniversalTextInput extends StatefulWidget {
     this.decoration,
     this.correctColor,
     this.colorCursorOnCorrectPrefix = true,
+    this.neutralizeIncorrect = false,
   });
 
   /// Current answer value. The parent owns the value and updates it via
@@ -124,6 +125,9 @@ class UniversalTextInput extends StatefulWidget {
   /// Uses [correctColor] for the cursor while the answer is a correct prefix.
   final bool colorCursorOnCorrectPrefix;
 
+  /// Treats nonmatching input as an editable prefix instead of an error.
+  final bool neutralizeIncorrect;
+
   @override
   State<UniversalTextInput> createState() => _UniversalTextInputState();
 }
@@ -132,10 +136,19 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
 
-  UniversalTextInputStatus get _status => universalTextInputStatus(
-        value: widget.value,
-        correctValues: widget.correctValues,
-      );
+  UniversalTextInputStatus get _status => _displayStatus(widget.value);
+
+  UniversalTextInputStatus _displayStatus(String value) {
+    final status = universalTextInputStatus(
+      value: value,
+      correctValues: widget.correctValues,
+    );
+    if (widget.neutralizeIncorrect &&
+        status == UniversalTextInputStatus.incorrect) {
+      return UniversalTextInputStatus.correctPrefix;
+    }
+    return status;
+  }
 
   int? get _effectiveMaxLength {
     final length = widget.correctValues.fold<int>(
@@ -176,14 +189,8 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
   }
 
   void _handleChanged(String value) {
-    final previousStatus = universalTextInputStatus(
-      value: widget.value,
-      correctValues: widget.correctValues,
-    );
-    final nextStatus = universalTextInputStatus(
-      value: value,
-      correctValues: widget.correctValues,
-    );
+    final previousStatus = _displayStatus(widget.value);
+    final nextStatus = _displayStatus(value);
 
     widget.onChanged(value);
     if (nextStatus == UniversalTextInputStatus.correct &&
