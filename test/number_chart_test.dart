@@ -54,12 +54,15 @@ void main() {
             tester.getBottomRight(nativeHeader).dy,
         lessThan(64),
       );
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -10000));
+      final sinoGrid = find.byType(GridView);
+      final sinoTileSize = tester.getSize(find.byType(NumberBlock).last);
+      expect(tester.getSize(sinoGrid).height,
+          closeTo(sinoTileSize.height * 3 + 24, 1));
+
+      await tester.drag(sinoGrid, const Offset(0, -10000));
       await tester.pumpAndSettle();
       expect(find.text('100'), findsOneWidget);
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 10000));
-      await tester.pumpAndSettle();
       await tester.tap(sinoHeader);
       await tester.pumpAndSettle();
       expect(find.byType(NumberBlock), findsNothing);
