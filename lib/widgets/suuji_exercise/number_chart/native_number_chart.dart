@@ -8,19 +8,24 @@ class NativeNumberChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: GridView.extent(
-        primary: false,
-        padding: const EdgeInsets.all(16),
-        crossAxisSpacing: 3,
-        mainAxisSpacing: 3,
-        maxCrossAxisExtent: 130.0,
-        children: <Widget>[
-          ...nativeNumberBank.getRange(1, 11).map((e) => NumberBlock(
-              digit: e.digit,
-              furiTexts: [FuriText(text: e.kanji, furigana: e.written)]))
-        ],
+    return GridView.builder(
+      primary: false,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        crossAxisSpacing: 4,
+        mainAxisSpacing: 4,
+        childAspectRatio: 1,
       ),
+      itemCount: nativeNumberBank.length - 1,
+      itemBuilder: (context, index) {
+        final number = nativeNumberBank[index + 1];
+        return NumberBlock(
+          digit: number.digit,
+          furiTexts: [FuriText(text: number.kanji, furigana: number.written)],
+          isSino: false,
+        );
+      },
     );
   }
 }
