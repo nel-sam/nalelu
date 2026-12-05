@@ -6,8 +6,9 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
+import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -101,6 +102,11 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             widget.state.getUserInput(_inputKey(answer)) == answer.answer,
       );
 
+  bool get _hasEnteredAnswer => widget.state.kanji.phraseAnswers.any(
+        (answer) =>
+            widget.state.getUserInput(_inputKey(answer)).trim().isNotEmpty,
+      );
+
   void _onAnswerChanged(String key, String value, String expectedAnswer) {
     setState(() => widget.state.updateUserInput(key, value));
     if (value == expectedAnswer) {
@@ -140,6 +146,12 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     final sheetColor = widget.state.usedHint
         ? Theme.of(context).colorScheme.secondaryContainer
         : Theme.of(context).colorScheme.tertiaryContainer;
+    final masteryMessage = widget.state.usedHint
+        ? NA.t('hint_used_mastery_unchanged')
+        : NA.t(
+            'kanji_mastery_message',
+            inserts: [_masteryCount.toString()],
+          );
     final shouldContinue = await showModalBottomSheet<bool>(
       context: context,
       useSafeArea: true,
@@ -153,9 +165,10 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
         reverseDuration:
             reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
       ),
-      builder: (context) => KanjiRewardSheet(
-        masteryCount: _masteryCount,
-        isLastKanji: widget.isLastKanji,
+      builder: (context) => ExerciseRewardSheet(
+        message: masteryMessage,
+        actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
+        onContinue: () => Navigator.of(context).pop(true),
         reduceMotion: reduceMotion,
         usedHint: widget.state.usedHint,
       ),
@@ -219,64 +232,20 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             ),
           ),
         ),
-        _buildToggle(
-          context,
+        ExerciseHeaderToggle(
           label: 'EN',
           tooltip: NA.t('translation'),
           isSelected: _showTranslations,
           onPressed: () => _setShowTranslations(!_showTranslations),
         ),
         const SizedBox(width: 8),
-        _buildToggle(
-          context,
+        ExerciseHeaderToggle(
           label: 'ふ',
           tooltip: NA.t('showfurigana'),
           isSelected: _showFurigana,
           onPressed: () => _setShowFurigana(!_showFurigana),
         ),
       ],
-    );
-  }
-
-  Widget _buildToggle(
-    BuildContext context, {
-    required String label,
-    required String tooltip,
-    required bool isSelected,
-    required VoidCallback onPressed,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: isSelected ? colorScheme.primary : colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant,
-              ),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? colorScheme.onPrimary : colorScheme.primary,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -536,6 +505,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   Widget _buildActions(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final hasEnteredAnswer = _hasEnteredAnswer;
     final clearButtonStyle = FilledButton.styleFrom(
       backgroundColor: colorScheme.secondaryContainer,
       foregroundColor: colorScheme.onSecondaryContainer,
@@ -565,48 +535,56 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth < 112) {
-                  return Tooltip(
-                    message: NA.t('clear'),
-                    child: FilledButton.tonal(
-                      onPressed: _clearAnswers,
-                      style: clearButtonStyle,
-                      child: const Icon(Icons.refresh),
-                    ),
+            child: Opacity(
+              opacity: hasEnteredAnswer ? 1 : 0.45,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 112) {
+                    return Tooltip(
+                      message: NA.t('clear'),
+                      child: FilledButton.tonal(
+                        onPressed: hasEnteredAnswer ? _clearAnswers : null,
+                        style: clearButtonStyle,
+                        child: const Icon(Icons.refresh),
+                      ),
+                    );
+                  }
+                  return FilledButton.tonalIcon(
+                    onPressed: hasEnteredAnswer ? _clearAnswers : null,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(NA.t('clear')),
+                    style: clearButtonStyle,
                   );
-                }
-                return FilledButton.tonalIcon(
-                  onPressed: _clearAnswers,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(NA.t('clear')),
-                  style: clearButtonStyle,
-                );
-              },
+                },
+              ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             flex: 2,
-            child: FilledButton(
-              onPressed: widget.isLastKanji
-                  ? Navigator.of(context).maybePop
-                  : widget.onNext,
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  widget.isLastKanji
-                      ? Text(NA.t('kanji_finish'))
-                      : Text(NA.t('next')),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 20),
-                ],
+            child: Opacity(
+              opacity: hasEnteredAnswer ? 1 : 0.45,
+              child: FilledButton(
+                onPressed: !hasEnteredAnswer
+                    ? null
+                    : widget.isLastKanji
+                        ? Navigator.of(context).maybePop
+                        : widget.onNext,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    widget.isLastKanji
+                        ? Text(NA.t('kanji_finish'))
+                        : Text(NA.t('next')),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
               ),
             ),
           ),
