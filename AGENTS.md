@@ -57,6 +57,7 @@ Before adding a package, ask:
 - Extract widgets for readability.
 - Avoid deeply nested build methods.
 - Favor clear and explicit layouts.
+- AdCard() is provided by a parent Widget in main.dart, do not add AdCard() to any new Widgets.
 
 Prefer:
 
