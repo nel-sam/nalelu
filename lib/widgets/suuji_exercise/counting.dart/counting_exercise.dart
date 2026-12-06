@@ -11,12 +11,9 @@ import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 
 class CountingExercise extends StatefulWidget {
-  const CountingExercise({
-    super.key,
-    required this.numberOfCountingExercises,
-  });
+  const CountingExercise({super.key});
 
-  final int numberOfCountingExercises;
+  static const itemCount = 12;
 
   @override
   State<CountingExercise> createState() => _CountingExerciseState();
@@ -32,7 +29,7 @@ class _CountingExerciseState extends State<CountingExercise> {
   void initState() {
     super.initState();
     _session = CountExerciseSession(
-      itemCount: widget.numberOfCountingExercises + 1,
+      itemCount: CountingExercise.itemCount,
     );
     unawaited(_loadSession());
   }

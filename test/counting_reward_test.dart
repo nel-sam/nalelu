@@ -5,8 +5,8 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_answer_entry.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
+import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -25,15 +25,18 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
-        home: const CountingExercise(numberOfCountingExercises: 9),
+        home: const CountingExercise(),
       ),
     );
     await tester.pumpAndSettle();
 
-    final answer = tester.widget<CountingAnswerEntry>(
-      find.byType(CountingAnswerEntry),
+    final answer = tester.widget<CountingExerciseStateArea>(
+      find.byType(CountingExerciseStateArea),
     );
-    await tester.enterText(find.byType(TextField), answer.answer);
+    await tester.enterText(
+      find.byType(TextField),
+      answer.state.expectedAnswer,
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(ExerciseRewardSheet), findsOneWidget);
@@ -48,6 +51,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('2 / 10'), findsOneWidget);
+    expect(find.text('2 / 12'), findsOneWidget);
   });
 }

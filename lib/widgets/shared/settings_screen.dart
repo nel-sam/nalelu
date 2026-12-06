@@ -7,7 +7,6 @@ import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
 import 'package:nalelu/widgets/manga_exercise/manga_exercise.dart';
 import 'package:nalelu/widgets/shared/na_menu_button.dart';
 import 'package:nalelu/widgets/suuji_exercise/age/age_exercise.dart';
-import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -18,12 +17,11 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.exerciseType});
 
   @override
-  _SettingsScreenState createState() => _SettingsScreenState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
   int numberOfAgeExercises = 10;
-  int numberOfCountingExercises = 10;
   int numberOfJikanExercises = 10;
   bool selectAllVerbs = true;
   bool verbShuffle = true;
@@ -55,7 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         settings = doushiSettings();
         break;
       case ExerciseType.count:
-        settings = countingSettings();
+        settings = const SizedBox.shrink();
         break;
       case ExerciseType.age:
         settings = ageSettings();
@@ -77,8 +75,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
       numberOfAgeExercises = prefs.getInt('numberOfAgeExercises') ?? 10;
-      numberOfCountingExercises =
-          prefs.getInt('numberOfCountingExercises') ?? 10;
       numberOfJikanExercises = prefs.getInt('numberOfJikanExercises') ?? 10;
       selectAllVerbs = prefs.getBool('selectAllVerbs') ?? true;
       verbShuffle = prefs.getBool('verbShuffle') ?? true;
@@ -97,7 +93,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void saveSettings() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setInt('numberOfAgeExercises', numberOfAgeExercises);
-    await prefs.setInt('numberOfCountingExercises', numberOfCountingExercises);
     await prefs.setInt('numberOfJikanExercises', numberOfJikanExercises);
     await prefs.setBool('selectAllVerbs', selectAllVerbs);
     await prefs.setBool('verbShuffle', verbShuffle);
@@ -398,71 +393,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
-  }
-
-  Widget countingSettings() {
-    return ListView(children: [
-      ListTile(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              NA.t('iwanttodo'),
-              style: TextStyle(
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: DropdownButton<int>(
-                value: numberOfCountingExercises,
-                onChanged: (value) {
-                  setState(() {
-                    numberOfCountingExercises = value!;
-                  });
-                  saveSettings();
-                },
-                items: [
-                  DropdownMenuItem<int>(
-                    value: 10,
-                    child: Text(
-                      NA.t('10'),
-                      style: TextStyle(
-                          fontSize:
-                              Theme.of(context).textTheme.bodyMedium!.fontSize!,
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
-                  ),
-                  DropdownMenuItem<int>(
-                    value: 25,
-                    child: Text(
-                      NA.t('25'),
-                      style: TextStyle(
-                          fontSize:
-                              Theme.of(context).textTheme.bodyMedium!.fontSize!,
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
-                  ),
-                ].toList(),
-              ),
-            ),
-            Text(
-              NA.t('exercises'),
-              style: TextStyle(
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!,
-              ),
-            ),
-          ],
-        ),
-      ),
-      SizedBox(height: 20),
-      NAMenuButton(
-        destination: CountingExercise(
-          numberOfCountingExercises: numberOfCountingExercises - 1,
-        ),
-        label: NA.t('start'),
-        translabel: [FuriText(text: '始', furigana: 'はじ'), FuriText(text: 'める')],
-      ),
-    ]);
   }
 
   Widget jikanSettings() {

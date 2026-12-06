@@ -77,6 +77,7 @@ class UniversalTextInput extends StatefulWidget {
     this.style,
     this.decoration,
     this.correctColor,
+    this.correctPrefixColor,
     this.colorCursorOnCorrectPrefix = true,
     this.neutralizeIncorrect = false,
   });
@@ -119,8 +120,11 @@ class UniversalTextInput extends StatefulWidget {
   final TextStyle? style;
   final InputDecoration? decoration;
 
-  /// Color used for correct and correct-prefix feedback.
+  /// Color used for complete correct answers.
   final Color? correctColor;
+
+  /// Optional color used for matching prefixes without a complete answer.
+  final Color? correctPrefixColor;
 
   /// Uses [correctColor] for the cursor while the answer is a correct prefix.
   final bool colorCursorOnCorrectPrefix;
@@ -276,8 +280,10 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     final colorScheme = theme.colorScheme;
     final status = _status;
     final correctColor = widget.correctColor ?? colorScheme.tertiary;
-    final isCorrectOrPrefix = status == UniversalTextInputStatus.correct ||
-        status == UniversalTextInputStatus.correctPrefix;
+    final correctPrefixColor = widget.correctPrefixColor ?? correctColor;
+    final isCorrect = status == UniversalTextInputStatus.correct;
+    final isCorrectPrefix = status == UniversalTextInputStatus.correctPrefix;
+    final isCorrectOrPrefix = isCorrect || isCorrectPrefix;
     final borderColor = switch (status) {
       UniversalTextInputStatus.empty => colorScheme.outlineVariant,
       UniversalTextInputStatus.correctPrefix ||
@@ -322,10 +328,16 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
                 widget.readOnly || status == UniversalTextInputStatus.correct,
             maxLength: _effectiveMaxLength,
             cursorColor: widget.colorCursorOnCorrectPrefix && isCorrectOrPrefix
-                ? correctColor
+                ? isCorrectPrefix
+                    ? correctPrefixColor
+                    : correctColor
                 : colorScheme.primary,
             style: (widget.style ?? theme.textTheme.bodyMedium)?.copyWith(
-              color: isCorrectOrPrefix ? correctColor : colorScheme.onSurface,
+              color: isCorrect
+                  ? correctColor
+                  : isCorrectPrefix
+                      ? correctPrefixColor
+                      : colorScheme.onSurface,
             ),
             decoration: decoration,
           ),

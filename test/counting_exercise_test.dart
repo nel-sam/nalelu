@@ -9,8 +9,8 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/reward_check_badge.dart';
-import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_answer_entry.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -67,7 +67,7 @@ void main() {
     expect(CountGenerator.getNumberOfBooksAnswerList(13).first, 'じゅうさんさつ');
   });
 
-  testWidgets('shows one dot per kana and gold feedback for a correct prefix',
+  testWidgets('matches Kanji green feedback for a correct prefix',
       (tester) async {
     final theme = naleluLightTheme;
     await tester.pumpWidget(
@@ -75,15 +75,7 @@ void main() {
         theme: theme,
         home: Scaffold(
           body: Center(
-            child: CountingAnswerEntry(
-              answer: 'あいう',
-              correctAnswers: const ['あいう'],
-              value: 'あ',
-              hintLabel: 'Hint',
-              usedHint: false,
-              onChanged: (_) {},
-              onHintUsed: () {},
-            ),
+            child: _answerEntry(value: 'あ'),
           ),
         ),
       ),
@@ -92,10 +84,17 @@ void main() {
     expect(find.byKey(const ValueKey('counting-answer-dot-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('counting-answer-dot-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('counting-answer-dot-2')), findsOneWidget);
-    expect(_entryBorderColor(tester),
-        theme.extension<NaleluThemeColors>()!.hintedCorrect);
-    expect(_dotColor(tester, 0),
-        theme.extension<NaleluThemeColors>()!.hintedCorrect);
+    expect(_entryBorderColor(tester), theme.colorScheme.tertiary);
+    expect(_dotColor(tester, 0), theme.colorScheme.primary);
+    expect(find.byType(NaUniversalTextInputWrapper), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).style!.color,
+      theme.colorScheme.tertiary,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).cursorColor,
+      theme.colorScheme.primary,
+    );
     expect(_dotColor(tester, 1), theme.colorScheme.outlineVariant);
   });
 
@@ -105,15 +104,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CountingAnswerEntry(
-            answer: 'あいう',
-            correctAnswers: const ['あいう'],
-            value: '',
-            hintLabel: 'Hint',
-            usedHint: false,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _answerEntry(value: ''),
         ),
       ),
     );
@@ -135,15 +126,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CountingAnswerEntry(
-            answer: 'あいう',
-            correctAnswers: const ['あいう'],
-            value: 'お',
-            hintLabel: 'Hint',
-            usedHint: false,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _answerEntry(value: 'お'),
         ),
       ),
     );
@@ -163,15 +146,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CountingAnswerEntry(
-            answer: 'あいう',
-            correctAnswers: const ['あいう'],
-            value: 'あいう',
-            hintLabel: 'Hint',
-            usedHint: false,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _answerEntry(value: 'あいう'),
         ),
       ),
     );
@@ -189,15 +164,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CountingAnswerEntry(
-            answer: 'あいう',
-            correctAnswers: const ['あいう'],
-            value: 'お',
-            hintLabel: 'Hint',
-            usedHint: true,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _answerEntry(value: 'お', usedHint: true),
         ),
       ),
     );
@@ -219,15 +186,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CountingAnswerEntry(
-            answer: 'あいう',
-            correctAnswers: const ['あいう'],
-            value: 'あいう',
-            hintLabel: 'Hint',
-            usedHint: true,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _answerEntry(value: 'あいう', usedHint: true),
         ),
       ),
     );
@@ -249,15 +208,7 @@ void main() {
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: Scaffold(
-            body: CountingAnswerEntry(
-              answer: 'あ',
-              correctAnswers: const ['あ'],
-              value: '',
-              hintLabel: 'Hint',
-              usedHint: false,
-              onChanged: (_) {},
-              onHintUsed: () {},
-            ),
+            body: _answerEntry(value: '', answer: 'あ'),
           ),
         ),
       ),
@@ -348,4 +299,32 @@ Color _entryBorderColor(WidgetTester tester) {
     find.byKey(const ValueKey('counting-answer-entry')),
   );
   return (entry.decoration! as BoxDecoration).border!.top.color;
+}
+
+Widget _answerEntry({
+  required String value,
+  String answer = 'あいう',
+  bool usedHint = false,
+}) {
+  final state = CountExerciseState(
+    icon: Icons.pets,
+    categoryKey: 'small_animals',
+    label: 'Small animals',
+    count: 1,
+    correctAnswers: [answer],
+    counter: '匹',
+    isSino: true,
+  )
+    ..userInput = value
+    ..usedHint = usedHint;
+
+  return CountingExerciseStateArea(
+    state: state,
+    canGoPrevious: false,
+    onPrevious: () {},
+    onClear: () {},
+    onNext: () {},
+    onAnswerChanged: (_) {},
+    onHintUsed: () {},
+  );
 }

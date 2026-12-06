@@ -18,6 +18,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.style,
     this.decoration,
     this.correctColor,
+    this.correctPrefixColor,
     this.colorCursorOnCorrectPrefix = true,
     this.neutralizeIncorrect = false,
   });
@@ -39,6 +40,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final TextStyle? style;
   final InputDecoration? decoration;
   final Color? correctColor;
+  final Color? correctPrefixColor;
   final bool colorCursorOnCorrectPrefix;
   final bool neutralizeIncorrect;
 
@@ -60,6 +62,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       style: style ?? theme.textTheme.bodyMedium,
       decoration: decoration,
       correctColor: correctColor ?? theme.colorScheme.tertiary,
+      correctPrefixColor: correctPrefixColor,
       colorCursorOnCorrectPrefix: colorCursorOnCorrectPrefix,
       neutralizeIncorrect: neutralizeIncorrect,
     );
