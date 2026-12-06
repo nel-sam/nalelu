@@ -45,8 +45,7 @@ void main() {
     );
   });
 
-  test('the choose-screen defaults match regular ku, gu, bu and mu verbs',
-      () async {
+  test('the choose-screen defaults match every verb', () async {
     final store = await DoushiStudyStore.load();
     final plan = DoushiSessionBuilder().createPlan(
       store,
@@ -54,20 +53,11 @@ void main() {
       random: Random(1),
     );
 
-    expect(plan.matchingCount, 28);
+    expect(plan.matchingCount, doushiBank.length);
     expect(plan.verbs, hasLength(plan.matchingCount));
     expect(
-      plan.verbs.every(
-        (verb) =>
-            !verb.isIrregular &&
-            {
-              VerbEndingType.ku,
-              VerbEndingType.gu,
-              VerbEndingType.bu,
-              VerbEndingType.mu,
-            }.contains(verb.verbEndingType),
-      ),
-      isTrue,
+      plan.verbs.map((verb) => verb.infinitive).toSet(),
+      doushiBank.map((verb) => verb.infinitive).toSet(),
     );
   });
 

@@ -21,13 +21,8 @@ class DoushiSessionFilters {
       );
 
   factory DoushiSessionFilters.chooseDefaults() => DoushiSessionFilters(
-        types: {DoushiVerbType.regular},
-        endings: {
-          VerbEndingType.ku,
-          VerbEndingType.gu,
-          VerbEndingType.bu,
-          VerbEndingType.mu,
-        },
+        types: DoushiVerbType.values.toSet(),
+        endings: VerbEndingType.values.toSet(),
       );
 
   final Set<DoushiVerbType> types;

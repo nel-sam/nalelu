@@ -33,32 +33,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    const defaultEndings = {
-      VerbEndingType.ku,
-      VerbEndingType.gu,
-      VerbEndingType.bu,
-      VerbEndingType.mu,
-    };
     final visibleMatchingVerbs = doushiBank
-        .where(
-          (verb) =>
-              !verb.isIrregular && defaultEndings.contains(verb.verbEndingType),
-        )
         .where((verb) => find.text(verb.infinitive).evaluate().isNotEmpty)
         .toList();
-    expect(find.text('28 verbs match'), findsOneWidget);
+    expect(find.text('${doushiBank.length} verbs match'), findsOneWidget);
     expect(visibleMatchingVerbs, hasLength(20));
-    expect(find.text('+8'), findsOneWidget);
+    expect(find.text('+${doushiBank.length - 20}'), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const ValueKey('doushi-overflow-button')),
+    final overflowButton = find.byKey(
+      const ValueKey('doushi-overflow-button'),
     );
+    await tester.ensureVisible(overflowButton);
+    await tester.tap(overflowButton);
     await tester.pumpAndSettle();
     expect(find.text('More verbs'), findsOneWidget);
-    for (final verb in doushiBank.where(
-      (verb) =>
-          !verb.isIrregular && defaultEndings.contains(verb.verbEndingType),
-    )) {
+    for (final verb in doushiBank) {
       expect(find.text(verb.infinitive), findsWidgets);
     }
     await tester.pageBack();
@@ -74,16 +63,11 @@ void main() {
             find.widgetWithText(ChoiceChip, 'Regular'),
           )
           .selected,
-      isTrue,
+      isFalse,
     );
 
     await tester.tap(find.text('Irregular').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Regular').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Irregular').first);
-    await tester.pumpAndSettle();
-
     expect(
       tester
           .widget<ChoiceChip>(
