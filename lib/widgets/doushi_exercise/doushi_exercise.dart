@@ -17,10 +17,12 @@ class DoushiExercise extends StatefulWidget {
     super.key,
     required this.verbShuffle,
     required this.selectedVerbs,
+    this.store,
   });
 
   final bool verbShuffle;
   final List<Doushi> selectedVerbs;
+  final DoushiStudyStore? store;
 
   @override
   State<DoushiExercise> createState() => _DoushiExerciseState();
@@ -32,7 +34,9 @@ class _DoushiExerciseState extends State<DoushiExercise> {
   @override
   void initState() {
     super.initState();
-    _studyStoreFuture = DoushiStudyStore.load();
+    final store = widget.store;
+    _studyStoreFuture =
+        store == null ? DoushiStudyStore.load() : Future.value(store);
   }
 
   void _retryLoadingProgress() {

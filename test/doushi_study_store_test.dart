@@ -40,6 +40,21 @@ void main() {
     expect(store.statusFor('話す'), DoushiProgressStatus.newVerb);
   });
 
+  test('notifies listeners when progress changes', () async {
+    final store = await DoushiStudyStore.load();
+    var notifications = 0;
+    void onChanged() => notifications++;
+    store.addListener(onChanged);
+
+    await store.markSeen('会う');
+    expect(notifications, 1);
+
+    await store.recordCompletedPractice('会う');
+    expect(notifications, 2);
+
+    store.removeListener(onChanged);
+  });
+
   test('updates and persists last-seen dates while review dates stay unset',
       () async {
     final firstSeen = DateTime.utc(2024, 1, 1);

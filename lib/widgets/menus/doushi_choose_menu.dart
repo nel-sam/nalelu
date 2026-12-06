@@ -3,9 +3,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/doushi/doushi_session_builder.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
-import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
-import 'package:nalelu/widgets/shared/settings_screen.dart';
 
 class DoushiChooseMenu extends StatefulWidget {
   const DoushiChooseMenu({
@@ -97,15 +95,6 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
                       ),
                       const SizedBox(height: 12),
                       _buildPreviewCard(context),
-                      // TODO: Reintroduce once we have redesigned the individual picker
-                      // Center(
-                      //   child: TextButton.icon(
-                      //     onPressed: () => _openIndividualPicker(context),
-                      //     icon: const Icon(Icons.format_list_bulleted),
-                      //     label: Text(NA.t('doushi_pick_individually')),
-                      //   ),
-                      // ),
-                      // const SizedBox(height: 4),
                     ],
                   ),
                 ),
@@ -498,42 +487,23 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
     _updateFilters(DoushiSessionFilters.chooseDefaults());
   }
 
-  Future<void> _openIndividualPicker(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const SettingsScreen(
-          exerciseType: ExerciseType.doushi,
-        ),
-      ),
-    );
-    await _refreshProgress();
-  }
-
   Future<void> _startSession(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DoushiExercise(
           selectedVerbs: List.of(_plan.verbs),
           verbShuffle: false,
+          store: _store,
         ),
       ),
     );
-    await _refreshProgress();
+    _refreshProgress();
   }
 
-  Future<void> _refreshProgress() async {
-    try {
-      final store = await DoushiStudyStore.load();
-      if (!mounted) return;
-      setState(() {
-        _store = store;
-        _plan = _sessionBuilder.createPlan(_store, filters: _filters);
-      });
-    } on Exception {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(NA.t('doushi_progress_load_error'))),
-      );
-    }
+  void _refreshProgress() {
+    if (!mounted) return;
+    setState(() {
+      _plan = _sessionBuilder.createPlan(_store, filters: _filters);
+    });
   }
 }

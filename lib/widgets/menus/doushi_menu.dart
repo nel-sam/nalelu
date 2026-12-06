@@ -7,7 +7,12 @@ import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
 import 'package:nalelu/widgets/menus/doushi_choose_menu.dart';
 
 class DoushiMenu extends StatefulWidget {
-  const DoushiMenu({super.key});
+  const DoushiMenu({
+    super.key,
+    this.store,
+  });
+
+  final DoushiStudyStore? store;
 
   @override
   State<DoushiMenu> createState() => _DoushiMenuState();
@@ -24,7 +29,7 @@ class _DoushiMenuState extends State<DoushiMenu> {
   }
 
   Future<_DoushiMenuData> _loadData() async {
-    final store = await DoushiStudyStore.load();
+    final store = widget.store ?? await DoushiStudyStore.load();
     return _DoushiMenuData(
       store: store,
       plan: _sessionBuilder.createPlan(store),
@@ -77,6 +82,13 @@ class _DoushiMenuState extends State<DoushiMenu> {
   }
 
   Widget _buildPage(BuildContext context, _DoushiMenuData data) {
+    return AnimatedBuilder(
+      animation: data.store,
+      builder: (context, _) => _buildPageContent(context, data),
+    );
+  }
+
+  Widget _buildPageContent(BuildContext context, _DoushiMenuData data) {
     final colorScheme = Theme.of(context).colorScheme;
     final statuses = {
       for (final verb in doushiBank)
@@ -114,7 +126,11 @@ class _DoushiMenuState extends State<DoushiMenu> {
                 newCount: sessionNewCount,
                 onStart: data.plan.verbs.isEmpty
                     ? null
-                    : () => _startSession(context, data.plan.verbs),
+                    : () => _startSession(
+                          context,
+                          data.store,
+                          data.plan.verbs,
+                        ),
               ),
               const SizedBox(height: 14),
               _VerbProgressCard(
@@ -134,16 +150,20 @@ class _DoushiMenuState extends State<DoushiMenu> {
     );
   }
 
-  Future<void> _startSession(BuildContext context, List<Doushi> verbs) async {
+  Future<void> _startSession(
+    BuildContext context,
+    DoushiStudyStore store,
+    List<Doushi> verbs,
+  ) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DoushiExercise(
           selectedVerbs: List.of(verbs),
           verbShuffle: false,
+          store: store,
         ),
       ),
     );
-    if (mounted) setState(() => _dataFuture = _loadData());
   }
 
   Future<void> _openChooseMenu(
@@ -155,7 +175,6 @@ class _DoushiMenuState extends State<DoushiMenu> {
         builder: (_) => DoushiChooseMenu(store: store),
       ),
     );
-    if (mounted) setState(() => _dataFuture = _loadData());
   }
 }
 

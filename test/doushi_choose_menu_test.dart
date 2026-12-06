@@ -46,7 +46,7 @@ void main() {
     await tester.ensureVisible(overflowButton);
     await tester.tap(overflowButton);
     await tester.pumpAndSettle();
-    expect(find.text('More verbs'), findsOneWidget);
+    expect(find.text('All verbs'), findsOneWidget);
     for (final verb in doushiBank) {
       expect(find.text(verb.infinitive), findsWidgets);
     }

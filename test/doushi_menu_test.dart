@@ -5,6 +5,7 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
 import 'package:nalelu/widgets/menus/doushi_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +19,7 @@ void main() {
 
   testWidgets('starts the exact first verb shown in the session preview',
       (tester) async {
+    final store = await DoushiStudyStore.load();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -31,7 +33,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
-        home: const DoushiMenu(),
+        home: DoushiMenu(store: store),
       ),
     );
     await tester.pumpAndSettle();
@@ -57,5 +59,10 @@ void main() {
       find.byType(DoushiExerciseStateArea),
     );
     expect(exercise.state.doushi.infinitive, previewVerbs.first);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(store.statusFor(exercise.state.doushi.infinitive),
+        DoushiProgressStatus.learning);
+    expect(find.text('1 learning'), findsOneWidget);
   });
 }

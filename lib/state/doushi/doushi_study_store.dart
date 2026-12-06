@@ -1,11 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:nalelu/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum DoushiProgressStatus { newVerb, learning, mastered }
 
-class DoushiStudyStore {
+class DoushiStudyStore extends ChangeNotifier {
   DoushiStudyStore._({
     required SharedPreferences preferences,
     required Map<String, int> completedPractices,
@@ -95,6 +96,7 @@ class DoushiStudyStore {
     }
 
     _lastSeenAt[infinitive] = timestamp;
+    notifyListeners();
   }
 
   Future<int> recordCompletedPractice(String infinitive) async {
@@ -113,6 +115,7 @@ class DoushiStudyStore {
     }
 
     _completedPractices[infinitive] = nextCount;
+    notifyListeners();
     return nextCount;
   }
 
