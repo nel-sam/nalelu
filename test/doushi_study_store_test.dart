@@ -40,6 +40,22 @@ void main() {
     expect(store.statusFor('話す'), DoushiProgressStatus.newVerb);
   });
 
+  test('updates and persists last-seen dates while review dates stay unset',
+      () async {
+    final firstSeen = DateTime.utc(2024, 1, 1);
+    final lastSeen = DateTime.utc(2024, 1, 2);
+    var store = await DoushiStudyStore.load();
+
+    await store.markSeen('会う', seenAt: firstSeen);
+    await store.markSeen('会う', seenAt: lastSeen);
+    expect(store.lastSeenAtFor('会う'), lastSeen);
+    expect(store.nextReviewAtFor('会う'), isNull);
+
+    store = await DoushiStudyStore.load();
+    expect(store.lastSeenAtFor('会う'), lastSeen);
+    expect(store.nextReviewAtFor('会う'), isNull);
+  });
+
   test('caps previously stored mastery and treats it as seen', () async {
     SharedPreferences.setMockInitialValues({
       'doushiCompletionCounts': '{"会う":5}',

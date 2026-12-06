@@ -2,16 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
+import 'package:nalelu/widgets/menus/doushi_menu.dart';
 import 'package:nalelu/widgets/menus/kanji_menu.dart';
 import 'package:nalelu/widgets/menus/numbers_menu.dart';
 import 'package:nalelu/widgets/menu/hero_menu_card.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
-import 'package:nalelu/widgets/shared/settings_screen.dart';
 import 'package:provider/provider.dart';
 
 class MainMenu extends StatelessWidget {
@@ -72,9 +71,7 @@ class MainMenu extends StatelessWidget {
                                 isBoldMode: true,
                                 onTap: () => _open(
                                   context,
-                                  SettingsScreen(
-                                    exerciseType: ExerciseType.doushi,
-                                  ),
+                                  const DoushiMenu(),
                                 ),
                               ),
                             ),
