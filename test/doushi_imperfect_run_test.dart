@@ -16,8 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('a corrected wrong form does not earn perfect-run mastery',
-      (tester) async {
+  testWidgets('leaving a wrong answer marks the run imperfect', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -55,7 +54,16 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'え');
     await tester.pump();
+    expect(state.hadIncorrectAnswer, isFalse);
+
+    await tester
+        .tap(find.byKey(const ValueKey('doushi-cell-present_negative')));
+    await tester.pump();
     expect(state.hadIncorrectAnswer, isTrue);
+
+    await tester
+        .tap(find.byKey(const ValueKey('doushi-cell-present_positive')));
+    await tester.pump();
 
     await tester.enterText(find.byType(TextField), 'あう');
     await tester.pump();
@@ -64,8 +72,17 @@ void main() {
 
     expect(completedCount, 0);
     expect(
+      List.generate(3, (index) {
+        final segment = tester.widget<Container>(
+          find.byKey(ValueKey('doushi-mastery-$index')),
+        );
+        return (segment.decoration! as BoxDecoration).color;
+      }),
+      List.filled(3, naleluLightTheme.colorScheme.outlineVariant),
+    );
+    expect(
       find.text(
-        'You completed all forms, but some answers needed correction. '
+        'You completed all conjugations, but some answers needed correction. '
         'Mastery is unchanged.',
       ),
       findsOneWidget,

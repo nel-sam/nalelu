@@ -29,8 +29,11 @@ UniversalTextInputStatus universalTextInputStatus({
   }
   if (answers
       .any((answer) => answer.toLowerCase().startsWith(normalizedValue))) {
+    print('Correct: ' + normalizedValue); // TODO: remove
     return UniversalTextInputStatus.correctPrefix;
   }
+
+  print('Wrong: ' + normalizedValue); // TODO: remove
   return UniversalTextInputStatus.incorrect;
 }
 
@@ -75,6 +78,7 @@ class UniversalTextInput extends StatefulWidget {
     this.showMaxLength = true,
     this.readOnly = false,
     this.autofocus = false,
+    this.showIncorrect = true,
     this.style,
     this.decoration,
     this.correctColor,
@@ -119,6 +123,10 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Requests focus when this field is created.
   final bool autofocus;
+
+  /// Shows non-matching input as incorrect instead of a provisional prefix.
+  final bool showIncorrect;
+
   final TextStyle? style;
   final InputDecoration? decoration;
 
@@ -136,10 +144,18 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
 
-  UniversalTextInputStatus get _status => universalTextInputStatus(
-        value: widget.value,
-        correctValues: widget.correctValues,
-      );
+  UniversalTextInputStatus _statusFor(String value) {
+    final status = universalTextInputStatus(
+      value: value,
+      correctValues: widget.correctValues,
+    );
+    if (!widget.showIncorrect && status == UniversalTextInputStatus.incorrect) {
+      return UniversalTextInputStatus.correctPrefix;
+    }
+    return status;
+  }
+
+  UniversalTextInputStatus get _status => _statusFor(widget.value);
 
   int? get _effectiveMaxLength {
     final length = widget.correctValues.fold<int>(

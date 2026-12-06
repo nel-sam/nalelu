@@ -142,20 +142,43 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       ) ==
       UniversalTextInputStatus.correct;
 
-  UniversalTextInputStatus _statusFor(DoushiPracticeForm form) =>
-      universalTextInputStatus(
-        value: widget.state.getUserInput(form.key),
-        correctValues: _correctValues(form),
-      );
+  UniversalTextInputStatus _statusFor(DoushiPracticeForm form) {
+    final status = universalTextInputStatus(
+      value: widget.state.getUserInput(form.key),
+      correctValues: _correctValues(form),
+    );
+    if (status == UniversalTextInputStatus.incorrect &&
+        !widget.state.incorrectFormKeys.contains(form.key)) {
+      return UniversalTextInputStatus.correctPrefix;
+    }
+    return status;
+  }
 
   void _selectForm(DoushiPracticeForm form) {
     final isCorrect = _isCorrect(form);
-    if (isCorrect) FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
+      if (widget.state.activeFormKey != form.key) {
+        _recordIncorrectIfLeavingActiveForm();
+      }
       widget.state.activeFormKey = form.key;
       _autofocusActiveForm = !isCorrect;
     });
+    if (isCorrect) FocusManager.instance.primaryFocus?.unfocus();
     _tryRecordCompletion();
+  }
+
+  void _recordIncorrectIfLeavingActiveForm({bool includeEmpty = false}) {
+    if (widget.state.completionHandled) return;
+
+    for (final form in _forms) {
+      if (form.key == widget.state.activeFormKey) {
+        final value = widget.state.getUserInput(form.key);
+        if (!_isCorrect(form) && (includeEmpty || value.isNotEmpty)) {
+          widget.state.markIncorrectAnswer(form.key);
+        }
+        return;
+      }
+    }
   }
 
   void _onAnswerChanged(DoushiPracticeForm form, String value) {
@@ -167,9 +190,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
     setState(() {
       widget.state.updateUserInput(form.key, value);
-      if (status == UniversalTextInputStatus.incorrect) {
-        widget.state.markIncorrectAnswer(form.key);
-      }
       if (status == UniversalTextInputStatus.correct) {
         final nextForm = _nextUnsolvedForm(form.key);
         if (nextForm != null) {
@@ -355,7 +375,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       constraints: const BoxConstraints(minHeight: 122),
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
+        color: colorScheme.onSecondary,
         borderRadius: BorderRadius.circular(28),
         border: Border(
           bottom: BorderSide(color: colorScheme.primary, width: 7),
@@ -395,6 +415,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
               const SizedBox(width: 8),
               for (var index = 0; index < 3; index++)
                 Container(
+                  key: ValueKey('doushi-mastery-$index'),
                   width: 18,
                   height: 7,
                   margin: const EdgeInsets.only(right: 4),
@@ -473,6 +494,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             showMaxLength: false,
             readOnly: widget.state.completionHandled,
             autofocus: _autofocusActiveForm,
+            showIncorrect: widget.state.incorrectFormKeys.contains(form.key),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -723,8 +745,11 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             flex: 2,
             child: FilledButton(
               onPressed: () {
+                setState(() {
+                  _recordIncorrectIfLeavingActiveForm(includeEmpty: true);
+                  _autofocusActiveForm = false;
+                });
                 FocusManager.instance.primaryFocus?.unfocus();
-                _autofocusActiveForm = false;
                 widget.onNextVerb();
               },
               style: FilledButton.styleFrom(
