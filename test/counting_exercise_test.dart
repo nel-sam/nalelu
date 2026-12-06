@@ -99,7 +99,7 @@ void main() {
     expect(_dotColor(tester, 1), theme.colorScheme.outlineVariant);
   });
 
-  testWidgets('shows an empty answer field with a soft border', (tester) async {
+  testWidgets('matches Kanji empty answer field colors', (tester) async {
     final theme = naleluLightTheme;
     await tester.pumpWidget(
       MaterialApp(
@@ -123,9 +123,37 @@ void main() {
     );
     expect(
       (entry.decoration! as BoxDecoration).color,
-      theme.colorScheme.surfaceContainerLow,
+      theme.colorScheme.surface,
     );
-    expect(_entryBorderColor(tester), theme.colorScheme.outlineVariant);
+    expect(_entryBorderColor(tester), theme.colorScheme.primary);
+  });
+
+  testWidgets('matches Kanji incorrect answer border and text colors',
+      (tester) async {
+    final theme = naleluLightTheme;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: CountingAnswerEntry(
+            answer: 'あいう',
+            correctAnswers: const ['あいう'],
+            value: 'お',
+            hintLabel: 'Hint',
+            usedHint: false,
+            onChanged: (_) {},
+            onHintUsed: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(_entryBorderColor(tester), theme.colorScheme.primary);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).style!.color,
+      theme.colorScheme.onSurface,
+    );
+    expect(_dotColor(tester, 0), theme.colorScheme.primary);
   });
 
   testWidgets('uses green only for correct answers without a hint',

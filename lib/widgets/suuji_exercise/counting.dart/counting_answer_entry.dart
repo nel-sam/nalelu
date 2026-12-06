@@ -40,16 +40,12 @@ class CountingAnswerEntry extends StatelessWidget {
         ? hintedColor
         : isCorrect
             ? colorScheme.tertiary
-            : status == UniversalTextInputStatus.incorrect
-                ? colorScheme.error
-                : colorScheme.onSurface;
+            : colorScheme.onSurface;
     final borderColor = usedHint || isRightTrack
         ? hintedColor
         : isCorrect
             ? colorScheme.tertiary
-            : status == UniversalTextInputStatus.incorrect
-                ? colorScheme.error
-                : colorScheme.outlineVariant;
+            : colorScheme.primary;
 
     return TickerMode(
       enabled: !MediaQuery.of(context).disableAnimations,
@@ -57,9 +53,8 @@ class CountingAnswerEntry extends StatelessWidget {
         key: const ValueKey('counting-answer-entry'),
         constraints: const BoxConstraints(minHeight: 56),
         decoration: BoxDecoration(
-          color: isCorrect
-              ? colorScheme.tertiaryContainer
-              : colorScheme.surfaceContainerLow,
+          color:
+              isCorrect ? colorScheme.tertiaryContainer : colorScheme.surface,
           border: Border.all(color: borderColor, width: 2),
           borderRadius: BorderRadius.circular(20),
         ),
@@ -129,12 +124,9 @@ class CountingAnswerEntry extends StatelessWidget {
               ),
             );
           },
-          trailingBuilder: (context, inputStatus) {
-            final enteredColor = usedHint || isRightTrack
-                ? hintedColor
-                : inputStatus == UniversalTextInputStatus.incorrect
-                    ? colorScheme.error
-                    : colorScheme.primary;
+          trailingBuilder: (context, _) {
+            final enteredColor =
+                usedHint || isRightTrack ? hintedColor : colorScheme.primary;
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: ExcludeSemantics(
