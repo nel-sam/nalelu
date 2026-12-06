@@ -90,6 +90,12 @@ class CountExerciseSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  void markCompleted() {
+    _ensureInitialized();
+    activeState.markCompleted();
+    notifyListeners();
+  }
+
   void clearInput() {
     _ensureInitialized();
     activeState.clear();

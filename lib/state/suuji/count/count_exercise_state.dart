@@ -11,6 +11,7 @@ class CountExerciseState {
   final bool isSino;
   String userInput = '';
   bool usedHint = false;
+  bool completionHandled = false;
 
   CountExerciseState({
     required this.icon,
@@ -27,9 +28,14 @@ class CountExerciseState {
 
   bool get isCorrect => !usedHint && correctAnswers.contains(userInput);
 
+  void markCompleted() {
+    completionHandled = true;
+  }
+
   void clear() {
     userInput = '';
     usedHint = false;
+    completionHandled = false;
   }
 
   void updateCount(String userInput) {
@@ -46,5 +52,6 @@ class CountExerciseState {
         'isSino': isSino,
         'userInput': userInput,
         'usedHint': usedHint,
+        'completionHandled': completionHandled,
       };
 }

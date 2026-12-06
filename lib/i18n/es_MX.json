@@ -129,6 +129,7 @@
   "information": "Información",
   "write_reading_in_hiragana": "Escribe la lectura en hiragana",
   "count_progress_error": "No se pudo cargar o guardar tu progreso de conteo. Inténtalo de nuevo.",
+  "counting_correct_message": "¡Respuesta correcta! Sigue contando.",
   "verbs": "Verbos",
   "manga": "Manga",
   "typeTheTime": "Escribe la hora usando hiragana",

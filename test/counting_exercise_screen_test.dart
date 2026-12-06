@@ -12,6 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('keeps the navigation above the ad at the bottom of the screen',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

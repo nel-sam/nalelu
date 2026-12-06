@@ -52,6 +52,7 @@ void main() {
 
     session.updateAnswer('じゅうさんびき');
     expect(session.activeState.isCorrect, isFalse);
+    session.markCompleted();
     await session.save();
 
     final restored = CountExerciseSession(itemCount: 3);
@@ -59,6 +60,7 @@ void main() {
     expect(restored.activeState.userInput, 'じゅうさんびき');
     expect(restored.activeState.usedHint, isTrue);
     expect(restored.activeState.isCorrect, isFalse);
+    expect(restored.activeState.completionHandled, isTrue);
   });
 
   test('uses the correct kana reading for thirteen books', () {

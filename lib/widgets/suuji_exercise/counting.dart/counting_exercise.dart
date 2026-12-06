@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
+import 'package:nalelu/widgets/shared/ad_card.dart';
+import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
@@ -24,6 +26,7 @@ class CountingExercise extends StatefulWidget {
 class _CountingExerciseState extends State<CountingExercise> {
   late final CountExerciseSession _session;
   bool _isLoading = true;
+  bool _completionRewardPending = false;
   String? _loadError;
 
   @override
@@ -160,10 +163,7 @@ class _CountingExerciseState extends State<CountingExercise> {
               unawaited(_saveProgress());
             },
             onNext: () => _changeQuestion(_session.setNext),
-            onAnswerChanged: (value) {
-              _session.updateAnswer(value);
-              unawaited(_saveProgress());
-            },
+            onAnswerChanged: _onAnswerChanged,
             onHintUsed: () {
               _session.markHintUsed();
               unawaited(_saveProgress());
@@ -172,6 +172,39 @@ class _CountingExerciseState extends State<CountingExercise> {
         ],
       ),
     );
+  }
+
+  void _onAnswerChanged(String value) {
+    _session.updateAnswer(value);
+    unawaited(_saveProgress());
+
+    final state = _session.activeState;
+    if (state.isCorrect &&
+        !state.completionHandled &&
+        !_completionRewardPending) {
+      unawaited(_showCompletionReward());
+    }
+  }
+
+  Future<void> _showCompletionReward() async {
+    _completionRewardPending = true;
+    _session.markCompleted();
+    await _saveProgress();
+    if (!mounted) {
+      _completionRewardPending = false;
+      return;
+    }
+
+    final shouldContinue = await showExerciseRewardSheet(
+      context: context,
+      message: NA.t('counting_correct_message'),
+      actionLabel: NA.t('next'),
+      usedHint: false,
+    );
+    _completionRewardPending = false;
+    if (shouldContinue == true && mounted) {
+      _changeQuestion(_session.setNext);
+    }
   }
 
   void _changeQuestion(VoidCallback changeQuestion) {

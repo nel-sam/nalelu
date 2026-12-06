@@ -142,36 +142,17 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     if (!mounted) return;
 
     setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final sheetColor = widget.state.usedHint
-        ? Theme.of(context).colorScheme.secondaryContainer
-        : Theme.of(context).colorScheme.tertiaryContainer;
     final masteryMessage = widget.state.usedHint
         ? NA.t('hint_used_mastery_unchanged')
         : NA.t(
             'kanji_mastery_message',
             inserts: [_masteryCount.toString()],
           );
-    final shouldContinue = await showModalBottomSheet<bool>(
+    final shouldContinue = await showExerciseRewardSheet(
       context: context,
-      useSafeArea: true,
-      backgroundColor: sheetColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      sheetAnimationStyle: AnimationStyle(
-        duration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
-        reverseDuration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
-      ),
-      builder: (context) => ExerciseRewardSheet(
-        message: masteryMessage,
-        actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
-        onContinue: () => Navigator.of(context).pop(true),
-        reduceMotion: reduceMotion,
-        usedHint: widget.state.usedHint,
-      ),
+      message: masteryMessage,
+      actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
+      usedHint: widget.state.usedHint,
     );
     if (shouldContinue == true && mounted) widget.onNextKanji();
   }

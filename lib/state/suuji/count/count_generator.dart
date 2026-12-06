@@ -197,6 +197,7 @@ class CountGenerator {
     final isSino = json['isSino'];
     final userInput = json['userInput'];
     final usedHint = json['usedHint'];
+    final completionHandled = json['completionHandled'] ?? false;
     if (categoryKey is! String ||
         label is! String ||
         (examples != null && examples is! String) ||
@@ -207,7 +208,8 @@ class CountGenerator {
         counter is! String ||
         isSino is! bool ||
         userInput is! String ||
-        usedHint is! bool) {
+        usedHint is! bool ||
+        completionHandled is! bool) {
       throw const FormatException('Invalid saved counting question.');
     }
 
@@ -222,7 +224,8 @@ class CountGenerator {
       isSino: isSino,
     )
       ..userInput = userInput
-      ..usedHint = usedHint;
+      ..usedHint = usedHint
+      ..completionHandled = completionHandled;
   }
 
   static IconData _iconForCategory(String categoryKey) => switch (categoryKey) {
