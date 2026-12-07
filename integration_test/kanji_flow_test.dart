@@ -38,7 +38,7 @@ void main() {
     expect(await _masteryOf(kanji), 1);
 
     await continueFromRewardSheet(tester, NA.t('next'));
-    expect(_area(tester).currentIndex, 1);
+    await _waitForIndex(tester, 1);
   });
 
   testWidgets('a wrong answer gets no reward and Next skips the kanji',
@@ -52,7 +52,7 @@ void main() {
     expect(find.byType(ExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(NA.t('next')));
-    expect(_area(tester).currentIndex, 1);
+    await _waitForIndex(tester, 1);
     expect(await _masteryOf(kanji), 0);
   });
 
@@ -118,3 +118,10 @@ Future<int> _masteryOf(KanjiExerciseState kanji) async {
   final store = await KanjiStudyStore.load();
   return store.completedPracticeCount(kanji.level, kanji.kanji.kanji);
 }
+
+/// Next rebuilds the screen after ExerciseNavNotifier's debounce.
+Future<void> _waitForIndex(WidgetTester tester, int index) => pumpUntil(
+      tester,
+      () => _area(tester).currentIndex == index,
+      description: 'kanji ${index + 1}',
+    );

@@ -52,9 +52,10 @@ void main() {
     expect(store.completedPracticeCount(verb.doushi.infinitive), 1);
 
     await continueFromRewardSheet(tester, NA.t('next_verb'));
-    expect(
-      _activeVerb(tester).doushi.infinitive,
-      isNot(verb.doushi.infinitive),
+    await pumpUntil(
+      tester,
+      () => _activeVerb(tester).doushi.infinitive != verb.doushi.infinitive,
+      description: 'the next verb',
     );
   });
 

@@ -22,14 +22,12 @@ class JikanExerciseState {
     required this.correctSecs,
   });
 
+  /// Clears the typed answers only. Hints and completion stay so clearing
+  /// can't turn a hinted answer into an unassisted one.
   void clear() {
     userHour = '';
     userMin = '';
     userSec = '';
-    hourUsedHint = false;
-    minuteUsedHint = false;
-    secondUsedHint = false;
-    completionHandled = false;
   }
 
   bool get isAnswerComplete =>

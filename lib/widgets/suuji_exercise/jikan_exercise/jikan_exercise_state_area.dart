@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
 class JikanExerciseStateArea extends StatefulWidget {
   const JikanExerciseStateArea({
@@ -72,77 +70,54 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
     required ValueChanged<String> onChanged,
     required VoidCallback onHintUsed,
   }) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final hintedColor =
-        theme.extension<NaleluThemeColors>()?.hintedCorrect ?? colors.secondary;
-    return NaUniversalTextInputWrapper(
+    return Row(
       key: ValueKey('jikan-field-$unit'),
-      value: value,
-      correctValues: correctValues.take(1).toList(),
-      onChanged: (newValue) {
-        onChanged(newValue);
-        setState(() {});
-        widget.onStateChanged?.call();
-      },
-      onHintUsed: () {
-        onHintUsed();
-        setState(() {});
-      },
-      onCorrect: () => setState(() {}),
-      enableInteractiveSelection: false,
-      usedHint: usedHint,
-      neutralizeIncorrect: usedHint,
-      showHintString: false,
-      showMaxLength: false,
-      showProgressDots: false,
-      leadingAccessoryBuilder: (context, status, applyHint, usedHint) =>
-          Padding(
-        padding: const EdgeInsets.only(left: 8),
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Text(
-            unit,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colors.onPrimaryContainer,
-              fontWeight: FontWeight.w900,
-            ),
+      children: [
+        Expanded(
+          child: NaUniversalTextInputWrapper(
+            value: value,
+            correctValues: correctValues.take(1).toList(),
+            onChanged: (newValue) {
+              onChanged(newValue);
+              setState(() {});
+              widget.onStateChanged?.call();
+            },
+            onHintUsed: () {
+              onHintUsed();
+              setState(() {});
+            },
+            onCorrect: () => setState(() {}),
+            usedHint: usedHint,
+            neutralizeIncorrect: usedHint,
+            showHintString: false,
+            showMaxLength: false,
+            showProgressDots: false,
           ),
         ),
+        const SizedBox(width: 10),
+        _buildUnitBadge(unit),
+      ],
+    );
+  }
+
+  Widget _buildUnitBadge(String unit) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(13),
       ),
-      trailingAccessoryBuilder: (context, status, applyHint, usedHint) {
-        final hasAnswer = correctValues.any((answer) => answer.isNotEmpty);
-        final isComplete = status == UniversalTextInputStatus.correct;
-        final isGold =
-            usedHint || status == UniversalTextInputStatus.correctPrefix;
-        return IconButton(
-          onPressed: hasAnswer && !isComplete ? applyHint : null,
-          tooltip: NA.t('hint'),
-          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-          padding: EdgeInsets.zero,
-          icon: Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color:
-                  isGold ? colors.secondaryContainer : colors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.info_outline,
-              size: 18,
-              color: isGold ? hintedColor : colors.onPrimaryContainer,
-            ),
-          ),
-        );
-      },
+      child: Text(
+        unit,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: colors.onPrimaryContainer,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
     );
   }
 

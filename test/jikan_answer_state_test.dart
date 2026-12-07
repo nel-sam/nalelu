@@ -56,12 +56,6 @@ void main() {
     expect(find.text('時'), findsOneWidget);
     expect(find.byType(UniversalTextInput), findsNWidgets(3));
     expect(find.byType(TextField), findsNWidgets(3));
-    expect(
-      tester
-          .widget<TextField>(find.byType(TextField).first)
-          .enableInteractiveSelection,
-      isFalse,
-    );
     final unitBadge = find
         .ancestor(
           of: find.text('時'),
@@ -116,5 +110,25 @@ void main() {
       findsNothing,
     );
     expect(state.getIsMinCorrect(), isFalse);
+  });
+
+  test('clearing keeps hints and completion', () {
+    final state = JikanExerciseState(
+      hour: '01',
+      min: '02',
+      sec: '03',
+      correctHours: ['あい'],
+      correctMins: ['う'],
+      correctSecs: ['え'],
+    )
+      ..userHour = 'あ'
+      ..hourUsedHint = true
+      ..completionHandled = true;
+
+    state.clear();
+
+    expect(state.userHour, isEmpty);
+    expect(state.hourUsedHint, isTrue);
+    expect(state.completionHandled, isTrue);
   });
 }

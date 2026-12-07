@@ -52,7 +52,7 @@ Future<void> typeSlowly(
       expectAnswerFeedback(tester, input, feedbackWhileTyping);
     }
   }
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 /// Taps the hint button of [input] once.
@@ -64,7 +64,7 @@ Future<void> tapHint(WidgetTester tester, Finder input) async {
   await tester.ensureVisible(hintButton);
   await tester.tap(hintButton);
   await pause(tester);
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 void expectAnswerFeedback(
@@ -166,5 +166,5 @@ Future<void> continueFromRewardSheet(WidgetTester tester, String label) async {
       matching: find.text(label),
     ),
   );
-  await tester.pumpAndSettle();
+  await settle(tester);
 }

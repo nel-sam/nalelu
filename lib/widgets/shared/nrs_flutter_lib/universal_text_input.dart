@@ -9,13 +9,6 @@ enum UniversalTextInputStatus {
   correct,
 }
 
-typedef UniversalTextInputAccessoryBuilder = Widget Function(
-  BuildContext context,
-  UniversalTextInputStatus status,
-  VoidCallback applyHint,
-  bool usedHint,
-);
-
 UniversalTextInputStatus universalTextInputStatus({
   required String value,
   required List<String> correctValues,
@@ -70,7 +63,6 @@ class UniversalTextInput extends StatefulWidget {
     required this.hintTooltip,
     this.onHintUsed,
     this.onCorrect,
-    this.enableInteractiveSelection = true,
     this.showHintString = true,
     this.showMaxLength = true,
     this.showProgressDots = true,
@@ -82,8 +74,6 @@ class UniversalTextInput extends StatefulWidget {
     this.correctColor,
     this.hintedCorrectColor,
     this.onCorrectColor,
-    this.leadingAccessoryBuilder,
-    this.trailingAccessoryBuilder,
   });
 
   /// Current answer value. The parent owns the value and updates it via
@@ -102,9 +92,6 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Called when the answer changes from not-correct to correct.
   final VoidCallback? onCorrect;
-
-  /// Enables text selection handles and the selection toolbar.
-  final bool enableInteractiveSelection;
 
   /// Shows dash placeholders sized to the longest accepted answer.
   final bool showHintString;
@@ -138,11 +125,6 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Optional check-mark color for the completion badge.
   final Color? onCorrectColor;
-
-  /// Optional exercise-specific content inside the input's leading/trailing
-  /// accessory slots.
-  final UniversalTextInputAccessoryBuilder? leadingAccessoryBuilder;
-  final UniversalTextInputAccessoryBuilder? trailingAccessoryBuilder;
 
   @override
   State<UniversalTextInput> createState() => _UniversalTextInputState();
@@ -243,34 +225,6 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     ColorScheme colorScheme,
     Color correctColor,
   ) {
-    final leadingAccessoryBuilder = widget.leadingAccessoryBuilder;
-    if (leadingAccessoryBuilder != null) {
-      final accessory = leadingAccessoryBuilder(
-        context,
-        _status,
-        _applyHint,
-        widget.usedHint,
-      );
-      if (_status == UniversalTextInputStatus.correct && !widget.usedHint) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            accessory,
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: RewardCheckBadge(
-                size: 32,
-                reduceMotion: MediaQuery.of(context).disableAnimations,
-                badgeColor: correctColor,
-                checkColor: widget.onCorrectColor ?? colorScheme.onTertiary,
-              ),
-            ),
-          ],
-        );
-      }
-      return accessory;
-    }
-
     if (_status == UniversalTextInputStatus.correct && !widget.usedHint) {
       return Padding(
         padding: const EdgeInsets.only(left: 8),
@@ -392,7 +346,6 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
                 onChanged: _handleChanged,
                 autocorrect: false,
                 enableSuggestions: false,
-                enableInteractiveSelection: widget.enableInteractiveSelection,
                 keyboardType: TextInputType.text,
                 readOnly: widget.readOnly || isCorrect,
                 maxLength: _effectiveMaxLength,
@@ -416,16 +369,6 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
             ),
             if (widget.showProgressDots)
               _buildProgressDots(colorScheme, activeCorrectColor),
-            if (widget.trailingAccessoryBuilder case final accessoryBuilder?)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: accessoryBuilder(
-                  context,
-                  status,
-                  _applyHint,
-                  widget.usedHint,
-                ),
-              ),
           ],
         ),
       ),
