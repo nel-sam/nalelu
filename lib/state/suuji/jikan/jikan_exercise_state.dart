@@ -1,10 +1,13 @@
 class JikanExerciseState {
   List<String> correctHours;
   String userHour = '';
+  bool hourUsedHint = false;
   List<String> correctMins;
   String userMin = '';
+  bool minuteUsedHint = false;
   List<String> correctSecs;
   String userSec = '';
+  bool secondUsedHint = false;
   String hour;
   String min;
   String sec;
@@ -22,24 +25,25 @@ class JikanExerciseState {
     userHour = '';
     userMin = '';
     userSec = '';
+    hourUsedHint = false;
+    minuteUsedHint = false;
+    secondUsedHint = false;
   }
 
   bool getIsCorrect() {
-    return correctHours.contains(userHour) &&
-        correctMins.contains(userMin) &&
-        correctSecs.contains(userSec);
+    return getIsHourCorrect() && getIsMinCorrect() && getIsSecCorrect();
   }
 
   bool getIsHourCorrect() {
-    return correctHours.contains(userHour);
+    return !hourUsedHint && correctHours.contains(userHour);
   }
 
   bool getIsSecCorrect() {
-    return correctSecs.contains(userSec);
+    return !secondUsedHint && correctSecs.contains(userSec);
   }
 
   bool getIsMinCorrect() {
-    return correctMins.contains(userMin);
+    return !minuteUsedHint && correctMins.contains(userMin);
   }
 
   void updateHour(String input) {

@@ -1,12 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
-import 'package:nalelu/widgets/shared/na_free_form_entry_wrapper.dart';
-import 'package:nrs_flutter_lib/widgets/n_free_form_entry.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 
 class JikanExerciseStateArea extends StatefulWidget {
+  const JikanExerciseStateArea({
+    super.key,
+    required this.state,
+    required this.canGoPrevious,
+    required this.onPrevious,
+    required this.onClear,
+    required this.onNext,
+  });
+
   final JikanExerciseState state;
-  const JikanExerciseStateArea({required this.state, super.key});
+  final bool canGoPrevious;
+  final VoidCallback onPrevious;
+  final VoidCallback onClear;
+  final VoidCallback onNext;
 
   @override
   State<JikanExerciseStateArea> createState() => _JikanExerciseStateAreaState();
@@ -16,44 +27,151 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        NaFreeFormEntryWrapper(
-          showBoxLabel: true,
-          showMaxLength: false,
-          widthType: NFreeFormWidths.full,
-          hintValue: NA.t('hour'),
-          onCorrect: () {
-            setState(() {});
-          },
-          onChanged: (String newValue) => widget.state.updateHour(newValue),
-          initialValue: widget.state.userHour,
+        _buildField(
+          unit: '時',
+          value: widget.state.userHour,
           correctValues: widget.state.correctHours,
+          usedHint: widget.state.hourUsedHint,
+          onChanged: widget.state.updateHour,
+          onHintUsed: () => widget.state.hourUsedHint = true,
         ),
-        NaFreeFormEntryWrapper(
-          showBoxLabel: true,
-          showMaxLength: false,
-          widthType: NFreeFormWidths.full,
-          hintValue: NA.t('minute'),
-          onChanged: (String newValue) => widget.state.updateMin(newValue),
-          initialValue: widget.state.userMin,
+        const SizedBox(height: 10),
+        _buildField(
+          unit: '分',
+          value: widget.state.userMin,
           correctValues: widget.state.correctMins,
-          onCorrect: () {
-            setState(() {});
-          },
+          usedHint: widget.state.minuteUsedHint,
+          onChanged: widget.state.updateMin,
+          onHintUsed: () => widget.state.minuteUsedHint = true,
         ),
-        NaFreeFormEntryWrapper(
-          showMaxLength: false,
-          showBoxLabel: true,
-          widthType: NFreeFormWidths.full,
-          hintValue: NA.t('second'),
-          onChanged: (String newValue) => widget.state.updateSec(newValue),
-          initialValue: widget.state.userSec,
+        const SizedBox(height: 10),
+        _buildField(
+          unit: '秒',
+          value: widget.state.userSec,
           correctValues: widget.state.correctSecs,
-          onCorrect: () {
-            setState(() {});
-          },
-        )
+          usedHint: widget.state.secondUsedHint,
+          onChanged: widget.state.updateSec,
+          onHintUsed: () => widget.state.secondUsedHint = true,
+        ),
+        const SizedBox(height: 18),
+        _buildActions(context),
+      ],
+    );
+  }
+
+  Widget _buildField({
+    required String unit,
+    required String value,
+    required List<String> correctValues,
+    required bool usedHint,
+    required ValueChanged<String> onChanged,
+    required VoidCallback onHintUsed,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Text(
+            unit,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontWeight: FontWeight.w900,
+                ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: NaUniversalTextInputWrapper(
+            key: ValueKey('jikan-field-$unit'),
+            value: value,
+            correctValues: correctValues.take(1).toList(),
+            onChanged: (newValue) {
+              onChanged(newValue);
+              setState(() {});
+            },
+            onHintUsed: () {
+              onHintUsed();
+              setState(() {});
+            },
+            onCorrect: () => setState(() {}),
+            usedHint: usedHint,
+            neutralizeIncorrect: usedHint,
+            showHintString: false,
+            showMaxLength: false,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Tooltip(
+          message: NA.t('previous'),
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: OutlinedButton(
+              onPressed: widget.canGoPrevious ? widget.onPrevious : null,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.primary,
+                side: BorderSide(color: colors.outlineVariant),
+                shape: const CircleBorder(),
+                padding: EdgeInsets.zero,
+              ),
+              child: const Icon(Icons.skip_previous),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton.tonalIcon(
+            onPressed: widget.onClear,
+            icon: const Icon(Icons.refresh),
+            label: Text(NA.t('clear')),
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.primaryContainer,
+              foregroundColor: colors.onPrimaryContainer,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 2,
+          child: FilledButton(
+            onPressed: widget.onNext,
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.primary,
+              foregroundColor: colors.onPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    NA.t('next'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward, size: 20),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
