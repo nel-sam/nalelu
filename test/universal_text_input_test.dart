@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/widgets/shared/universal_text_input.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
 void main() {
   test('classifies empty, correct-prefix, incorrect, and correct answers', () {
@@ -36,7 +37,7 @@ void main() {
             builder: (context, setState) => UniversalTextInput(
               value: value,
               correctValues: const ['東京', 'とうきょう'],
-              hintLabel: 'Hint',
+              hintTooltip: 'Hint',
               onHintUsed: () => hintUses++,
               onCorrect: () => correctCallbacks++,
               onChanged: (nextValue) => setState(() => value = nextValue),
@@ -46,11 +47,13 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
+    expect(find.byKey(const ValueKey('universal-text-input-dot-0')),
+        findsOneWidget);
     await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pump();
     expect(value, '東');
-    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
+    expect(find.byKey(const ValueKey('universal-text-input-dot-0')),
+        findsOneWidget);
     expect(hintUses, 1);
     expect(
       universalTextInputStatus(
@@ -66,7 +69,7 @@ void main() {
     expect(value, '東京');
     expect(hintUses, 2);
     expect(correctCallbacks, 1);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byType(RewardCheckBadge), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
   });
 }

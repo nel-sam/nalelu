@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/widgets/shared/universal_text_input.dart';
+import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
+/// Supplies Nalelu theme colors and completion feedback to the shared input.
 class NaUniversalTextInputWrapper extends StatelessWidget {
   const NaUniversalTextInputWrapper({
     super.key,
@@ -9,18 +12,14 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     required this.onChanged,
     this.onHintUsed,
     this.onCorrect,
-    this.hintLabel,
     this.showHintString = true,
-    this.leadingBuilder,
-    this.trailingBuilder,
     this.showMaxLength = true,
+    this.showProgressDots = true,
+    this.usedHint = false,
     this.readOnly = false,
     this.autofocus = false,
     this.showIncorrect = true,
-    this.style,
-    this.decoration,
-    this.correctColor,
-    this.colorCursorOnCorrectPrefix = true,
+    this.neutralizeIncorrect = false,
   });
 
   final String value;
@@ -28,43 +27,40 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onHintUsed;
   final VoidCallback? onCorrect;
-  final String? hintLabel;
   final bool showHintString;
-  final UniversalInputAccessoryBuilder? leadingBuilder;
-  final Widget Function(
-    BuildContext context,
-    UniversalTextInputStatus status,
-  )? trailingBuilder;
   final bool showMaxLength;
+  final bool showProgressDots;
+  final bool usedHint;
   final bool readOnly;
   final bool autofocus;
   final bool showIncorrect;
-  final TextStyle? style;
-  final InputDecoration? decoration;
-  final Color? correctColor;
-  final bool colorCursorOnCorrectPrefix;
+  final bool neutralizeIncorrect;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final naleluColors = theme.extension<NaleluThemeColors>();
+    final hintedCorrectColor =
+        naleluColors?.hintedCorrect ?? colorScheme.secondary;
     return UniversalTextInput(
       value: value,
       correctValues: correctValues,
       onChanged: onChanged,
+      hintTooltip: NA.t('hint'),
       onHintUsed: onHintUsed,
       onCorrect: onCorrect,
-      hintLabel: hintLabel,
       showHintString: showHintString,
-      leadingBuilder: leadingBuilder,
-      trailingBuilder: trailingBuilder,
       showMaxLength: showMaxLength,
+      showProgressDots: showProgressDots,
+      usedHint: usedHint,
       readOnly: readOnly,
       autofocus: autofocus,
       showIncorrect: showIncorrect,
-      style: style ?? theme.textTheme.bodyMedium,
-      decoration: decoration,
-      correctColor: correctColor ?? theme.colorScheme.tertiary,
-      colorCursorOnCorrectPrefix: colorCursorOnCorrectPrefix,
+      neutralizeIncorrect: neutralizeIncorrect,
+      correctColor: colorScheme.tertiary,
+      hintedCorrectColor: hintedCorrectColor,
+      onCorrectColor: colorScheme.onTertiary,
     );
   }
 }

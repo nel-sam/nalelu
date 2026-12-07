@@ -100,11 +100,10 @@ class DoushiExerciseState {
     incorrectFormKeys.add(key);
   }
 
+  /// Clears the typed answers only. Hints, wrong answers and completion stay
+  /// so clearing can't turn an assisted or imperfect run into a perfect one.
   void clear() {
     userInput.clear();
-    hintedFormKeys.clear();
-    incorrectFormKeys.clear();
     activeFormKey = 'present_positive';
-    completionHandled = false;
   }
 }

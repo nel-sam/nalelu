@@ -46,7 +46,9 @@ Before adding a package, ask:
 - Extract widgets for readability.
 - Avoid deeply nested build methods.
 - Favor clear and explicit layouts.
+- AdCard() is provided by a parent Widget in main.dart, do not add AdCard() to any new Widgets.
 - When making changes to an exercise widget, look at other widgets for examples of reusable Widgets and logic.
+- Always update related tests after making changes to Widgets.
 
 Prefer:
 
@@ -147,3 +149,7 @@ Favor mature, widely adopted packages.
 Be conservative when introducing:
 
 - niche packages
+
+## Testing
+
+- When creating new integration tests, do not create new Simulators. Use an existing one.

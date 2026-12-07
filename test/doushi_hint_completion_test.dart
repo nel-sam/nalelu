@@ -16,6 +16,21 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  test('clearing keeps hints, wrong answers and completion', () {
+    final state = DoushiExerciseState(doushi: _testVerb())
+      ..updateUserInput('present_positive', 'x')
+      ..markIncorrectAnswer('present_positive')
+      ..completionHandled = true;
+    state.hintedFormKeys.add('present_negative');
+
+    state.clear();
+
+    expect(state.userInput, isEmpty);
+    expect(state.usedHint, isTrue);
+    expect(state.hadIncorrectAnswer, isTrue);
+    expect(state.completionHandled, isTrue);
+  });
+
   testWidgets('hinted completion shows feedback without advancing mastery',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -53,7 +68,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Hint'));
+    await tester
+        .tap(find.byTooltip('Tap to reveal the next part of the answer'));
     await tester.pump();
     expect(state.usedHint, isTrue);
 

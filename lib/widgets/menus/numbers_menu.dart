@@ -4,8 +4,8 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
-import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/settings_screen.dart';
+import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
 
 class NumbersMenu extends StatelessWidget {
   const NumbersMenu({super.key});
@@ -100,7 +100,13 @@ class NumbersMenu extends StatelessWidget {
                         FuriText(text: '数', furigana: 'かぞ'),
                         FuriText(text: 'えること'),
                       ],
-                      onTap: () => _openSettings(context, ExerciseType.count),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CountingExercise(),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
                   ],

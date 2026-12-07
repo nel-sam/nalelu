@@ -13,6 +13,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.calendar_month_outlined,
+          categoryKey: 'months',
           label: NA.t('months'),
           count: count,
           correctAnswers: getNumberOfMonthsAnswerList(count),
@@ -24,6 +25,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.calendar_today_outlined,
+          categoryKey: 'days',
           label: NA.t('days'),
           count: count,
           correctAnswers: getNumberOfDaysAnswerList(count),
@@ -34,7 +36,8 @@ class CountGenerator {
         final count = NA.getRandomSinoNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
-          icon: Icons.wb_twighlight,
+          icon: Icons.event_available,
+          categoryKey: 'years',
           label: NA.t('years'),
           count: count.digit,
           correctAnswers: [
@@ -51,6 +54,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.pets,
+          categoryKey: 'small_animals',
           label: NA.t('small_animals'),
           count: count,
           correctAnswers: getNumberOfSmallAnimalsAnswerList(count),
@@ -61,7 +65,8 @@ class CountGenerator {
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
-          icon: Icons.pets,
+          icon: Icons.cruelty_free,
+          categoryKey: 'big_animals',
           label: NA.t('big_animals'),
           count: count,
           correctAnswers: getNumberOfBigAnimalsAnswerList(count),
@@ -74,6 +79,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.water,
+          categoryKey: 'fishes',
           label: NA.t('fishes'),
           count: count.digit,
           correctAnswers: [
@@ -90,7 +96,8 @@ class CountGenerator {
 
         return CountExerciseState(
           isSino: true,
-          icon: Icons.pets,
+          icon: Icons.flutter_dash,
+          categoryKey: 'birds_rabbits',
           label: NA.t('birds_rabbits'),
           count: count,
           correctAnswers: getNumberOfBirdsRabbitsAnswerList(count),
@@ -103,6 +110,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.person,
+          categoryKey: 'people',
           label: NA.t('people'),
           count: count,
           correctAnswers: getNumberOfPeopleAnswerList(count),
@@ -115,7 +123,9 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.edit,
+          categoryKey: 'long_things',
           label: NA.t('long_things'),
+          examples: NA.t('long_things_examples'),
           count: count,
           correctAnswers: getNumberOfLongThingsAnswerList(count),
           counter: '本',
@@ -127,6 +137,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.book_outlined,
+          categoryKey: 'books',
           label: NA.t('books'),
           count: count,
           correctAnswers: getNumberOfBooksAnswerList(count),
@@ -139,6 +150,7 @@ class CountGenerator {
         return CountExerciseState(
           isSino: true,
           icon: Icons.local_pizza_outlined,
+          categoryKey: 'slices',
           label: NA.t('slices'),
           count: count,
           correctAnswers: getNumberOfSlicesAnswerList(count),
@@ -150,7 +162,8 @@ class CountGenerator {
 
         return CountExerciseState(
           isSino: true,
-          icon: Icons.car_rental_outlined,
+          icon: Icons.directions_car_outlined,
+          categoryKey: 'machines_furniture',
           label: NA.t('machines_furniture'),
           count: count,
           correctAnswers: getNumberOfMachineFurnitureAnswerList(count),
@@ -162,7 +175,8 @@ class CountGenerator {
 
         return CountExerciseState(
           isSino: false,
-          icon: Icons.bike_scooter,
+          icon: Icons.category_outlined,
+          categoryKey: 'general_things',
           label: NA.t('general_things'),
           count: count,
           correctAnswers: getNumberOfGeneralThinsAnswerList(count),
@@ -172,6 +186,64 @@ class CountGenerator {
 
     throw StateError('Unexpected count exercise type: $random');
   }
+
+  static CountExerciseState restoreExercise(Map<String, dynamic> json) {
+    final categoryKey = json['categoryKey'];
+    final label = json['label'];
+    final examples = json['examples'];
+    final count = json['count'];
+    final correctAnswers = json['correctAnswers'];
+    final counter = json['counter'];
+    final isSino = json['isSino'];
+    final userInput = json['userInput'];
+    final usedHint = json['usedHint'];
+    final completionHandled = json['completionHandled'] ?? false;
+    if (categoryKey is! String ||
+        label is! String ||
+        (examples != null && examples is! String) ||
+        count is! int ||
+        correctAnswers is! List ||
+        correctAnswers.isEmpty ||
+        !correctAnswers.every((answer) => answer is String) ||
+        counter is! String ||
+        isSino is! bool ||
+        userInput is! String ||
+        usedHint is! bool ||
+        completionHandled is! bool) {
+      throw const FormatException('Invalid saved counting question.');
+    }
+
+    return CountExerciseState(
+      icon: _iconForCategory(categoryKey),
+      categoryKey: categoryKey,
+      label: label,
+      examples: examples as String?,
+      count: count,
+      correctAnswers: correctAnswers.cast<String>(),
+      counter: counter,
+      isSino: isSino,
+    )
+      ..userInput = userInput
+      ..usedHint = usedHint
+      ..completionHandled = completionHandled;
+  }
+
+  static IconData _iconForCategory(String categoryKey) => switch (categoryKey) {
+        'months' => Icons.calendar_month_outlined,
+        'days' => Icons.calendar_today_outlined,
+        'years' => Icons.event_available,
+        'small_animals' => Icons.pets,
+        'big_animals' => Icons.cruelty_free,
+        'fishes' => Icons.water,
+        'birds_rabbits' => Icons.flutter_dash,
+        'people' => Icons.person,
+        'long_things' => Icons.edit,
+        'books' => Icons.book_outlined,
+        'slices' => Icons.local_pizza_outlined,
+        'machines_furniture' => Icons.directions_car_outlined,
+        'general_things' => Icons.category_outlined,
+        _ => throw FormatException('Unknown counting category: $categoryKey'),
+      };
 
   static List<String> getNumberOfBigAnimalsAnswerList(int count) {
     List<String> answerList = [];
@@ -331,7 +403,7 @@ class CountGenerator {
       answerList.add('じゅうにさつ');
       answerList.add('十二冊');
     } else if (count == 13) {
-      answerList.add('じゅうさんほん');
+      answerList.add('じゅうさんさつ');
       answerList.add('十三冊');
     } else if (count == 14) {
       answerList.add('じゅうよんさつ');

@@ -5,10 +5,10 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -142,36 +142,17 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     if (!mounted) return;
 
     setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final sheetColor = widget.state.usedHint
-        ? Theme.of(context).colorScheme.secondaryContainer
-        : Theme.of(context).colorScheme.tertiaryContainer;
     final masteryMessage = widget.state.usedHint
         ? NA.t('hint_used_mastery_unchanged')
         : NA.t(
             'kanji_mastery_message',
             inserts: [_masteryCount.toString()],
           );
-    final shouldContinue = await showModalBottomSheet<bool>(
+    final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
-      useSafeArea: true,
-      backgroundColor: sheetColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      sheetAnimationStyle: AnimationStyle(
-        duration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
-        reverseDuration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
-      ),
-      builder: (context) => ExerciseRewardSheet(
-        message: masteryMessage,
-        actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
-        onContinue: () => Navigator.of(context).pop(true),
-        reduceMotion: reduceMotion,
-        usedHint: widget.state.usedHint,
-      ),
+      message: masteryMessage,
+      actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
+      usedHint: widget.state.usedHint,
     );
     if (shouldContinue == true && mounted) widget.onNextKanji();
   }
@@ -486,13 +467,13 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             ),
           ],
           const SizedBox(height: 10),
-          KanjiAnswerEntry(
-            answer: answer.answer,
+          NaUniversalTextInputWrapper(
+            key: const ValueKey('kanji-answer-entry'),
             value: value,
-            hintLabel: NA.t('kanjiToHiragana'),
+            correctValues: [answer.answer],
             usedHint: widget.state.hintedAnswerKeys.contains(key),
-            hintedCorrectColor: themeColors?.hintedCorrect,
-            onHintedCorrectColor: themeColors?.onHintedCorrect,
+            showMaxLength: false,
+            showHintString: false,
             onChanged: (newValue) =>
                 _onAnswerChanged(key, newValue, answer.answer),
             onHintUsed: () => widget.state.hintedAnswerKeys.add(key),

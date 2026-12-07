@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/na_reward_check_badge.dart';
 
 class DoushiAnswerCell extends StatelessWidget {
   const DoushiAnswerCell({
@@ -28,9 +28,6 @@ class DoushiAnswerCell extends StatelessWidget {
     final correctColor = isHinted
         ? themeColors?.hintedCorrect ?? colorScheme.secondary
         : colorScheme.tertiary;
-    final correctCheckColor = isHinted
-        ? themeColors?.onHintedCorrect ?? colorScheme.onSecondary
-        : colorScheme.onTertiary;
     final cellColor = isSolved
         ? isHinted
             ? colorScheme.secondaryContainer
@@ -83,11 +80,10 @@ class DoushiAnswerCell extends StatelessWidget {
                 Positioned(
                   top: -5,
                   right: -5,
-                  child: RewardCheckBadge(
+                  child: NaRewardCheckBadge(
                     size: 18,
                     reduceMotion: reduceMotion,
-                    badgeColor: correctColor,
-                    checkColor: correctCheckColor,
+                    usedHint: isHinted,
                   ),
                 ),
             ],
