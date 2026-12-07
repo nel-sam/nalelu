@@ -15,6 +15,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.trailingBuilder,
     this.showMaxLength = true,
     this.readOnly = false,
+    this.autofocus = false,
+    this.showIncorrect = true,
     this.style,
     this.decoration,
     this.correctColor,
@@ -35,6 +37,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   )? trailingBuilder;
   final bool showMaxLength;
   final bool readOnly;
+  final bool autofocus;
+  final bool showIncorrect;
   final TextStyle? style;
   final InputDecoration? decoration;
   final Color? correctColor;
@@ -55,6 +59,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       trailingBuilder: trailingBuilder,
       showMaxLength: showMaxLength,
       readOnly: readOnly,
+      autofocus: autofocus,
+      showIncorrect: showIncorrect,
       style: style ?? theme.textTheme.bodyMedium,
       decoration: decoration,
       correctColor: correctColor ?? theme.colorScheme.tertiary,

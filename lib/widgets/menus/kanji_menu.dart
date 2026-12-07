@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
-import 'package:nalelu/widgets/shared/furigana_text.dart';
-
 class KanjiMenu extends StatefulWidget {
   const KanjiMenu({super.key});
 

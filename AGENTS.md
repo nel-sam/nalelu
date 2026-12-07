@@ -1,7 +1,5 @@
 # AGENTS.md
 
-Senior Full-Stack Engineer.
-
 General principles:
 
 - Simplicity beats cleverness.
@@ -9,15 +7,6 @@ General principles:
 - Avoid unnecessary abstractions.
 - Explain tradeoffs.
 - Assume advanced technical knowledge.
-
-Default stack:
-
-- .NET
-- Angular
-- React
-- Azure
-- React Native
-- Flutter
 
 Avoid:
 
@@ -57,6 +46,7 @@ Before adding a package, ask:
 - Extract widgets for readability.
 - Avoid deeply nested build methods.
 - Favor clear and explicit layouts.
+- When making changes to an exercise widget, look at other widgets for examples of reusable Widgets and logic.
 
 Prefer:
 

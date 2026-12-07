@@ -36,6 +36,7 @@ class NaleluThemeColors extends ThemeExtension<NaleluThemeColors> {
   }
 }
 
+const _charcoal = Color.fromARGB(255, 20, 18, 17);
 const _vermilion = Color(0xFFD63A10);
 const _orange = Color(0xFFF2602A);
 const _brightOrange = Color(0xFFFF8A3D);
@@ -101,7 +102,7 @@ final naleluLightTheme = ThemeData(
 
 final naleluDarkTheme = ThemeData(
   brightness: Brightness.dark,
-  scaffoldBackgroundColor: const Color.fromARGB(255, 20, 11, 8),
+  scaffoldBackgroundColor: _charcoal,
   colorScheme: ColorScheme.dark(
     primary: _vermilion,
     onPrimary: Colors.white,
@@ -115,7 +116,7 @@ final naleluDarkTheme = ThemeData(
     onTertiary: Colors.white,
     tertiaryContainer: _successLight,
     onTertiaryContainer: _successDark,
-    surface: const Color.fromARGB(255, 20, 11, 8),
+    surface: _charcoal,
     surfaceContainerLow: _ink,
     onSurface: _cream,
     onSurfaceVariant: const Color.fromARGB(255, 145, 107, 85),

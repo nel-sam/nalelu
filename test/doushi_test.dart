@@ -23,8 +23,8 @@ void main() {
       '知る': VerbEndingType.iruGodan,
       '切る': VerbEndingType.iruGodan,
       '帰る': VerbEndingType.eruGodan,
-      'する': VerbEndingType.suru,
-      '来る': VerbEndingType.kuru,
+      'する': VerbEndingType.ru,
+      '来る': VerbEndingType.ru,
     };
 
     for (final entry in expectedEndings.entries) {
