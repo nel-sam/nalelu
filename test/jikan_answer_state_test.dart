@@ -51,28 +51,38 @@ void main() {
           const ValueKey('universal-text-input-dot-0'),
         ),
       ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: hourField,
-        matching: find.byKey(
-          const ValueKey('universal-text-input-dot-1'),
-        ),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: hourField,
-        matching: find.byKey(
-          const ValueKey('universal-text-input-dot-2'),
-        ),
-      ),
       findsNothing,
     );
+    expect(find.text('時'), findsOneWidget);
     expect(find.byType(UniversalTextInput), findsNWidgets(3));
     expect(find.byType(TextField), findsNWidgets(3));
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField).first)
+          .enableInteractiveSelection,
+      isFalse,
+    );
+    final unitBadge = find
+        .ancestor(
+          of: find.text('時'),
+          matching: find.byType(Container),
+        )
+        .first;
+    final infoIcon = find.descendant(
+      of: hourField,
+      matching: find.byIcon(Icons.info_outline),
+    );
+    expect(
+      (tester.getRect(unitBadge).center.dy -
+              tester.getRect(hourField).center.dy)
+          .abs(),
+      lessThanOrEqualTo(1),
+    );
+    expect(
+      (tester.getRect(unitBadge).center.dy - tester.getRect(infoIcon).center.dy)
+          .abs(),
+      lessThanOrEqualTo(1),
+    );
     await tester.enterText(find.byType(TextField).first, 'あ');
     await tester.pump();
 

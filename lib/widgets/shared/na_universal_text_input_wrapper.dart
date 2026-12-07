@@ -12,6 +12,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     required this.onChanged,
     this.onHintUsed,
     this.onCorrect,
+    this.enableInteractiveSelection = true,
     this.showHintString = true,
     this.showMaxLength = true,
     this.showProgressDots = true,
@@ -20,6 +21,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.autofocus = false,
     this.showIncorrect = true,
     this.neutralizeIncorrect = false,
+    this.leadingAccessoryBuilder,
+    this.trailingAccessoryBuilder,
   });
 
   final String value;
@@ -27,6 +30,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onHintUsed;
   final VoidCallback? onCorrect;
+  final bool enableInteractiveSelection;
   final bool showHintString;
   final bool showMaxLength;
   final bool showProgressDots;
@@ -35,6 +39,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final bool autofocus;
   final bool showIncorrect;
   final bool neutralizeIncorrect;
+  final UniversalTextInputAccessoryBuilder? leadingAccessoryBuilder;
+  final UniversalTextInputAccessoryBuilder? trailingAccessoryBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +56,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       hintTooltip: NA.t('hint'),
       onHintUsed: onHintUsed,
       onCorrect: onCorrect,
+      enableInteractiveSelection: enableInteractiveSelection,
       showHintString: showHintString,
       showMaxLength: showMaxLength,
       showProgressDots: showProgressDots,
@@ -58,6 +65,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       autofocus: autofocus,
       showIncorrect: showIncorrect,
       neutralizeIncorrect: neutralizeIncorrect,
+      leadingAccessoryBuilder: leadingAccessoryBuilder,
+      trailingAccessoryBuilder: trailingAccessoryBuilder,
       correctColor: colorScheme.tertiary,
       hintedCorrectColor: hintedCorrectColor,
       onCorrectColor: colorScheme.onTertiary,
