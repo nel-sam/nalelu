@@ -5,7 +5,6 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

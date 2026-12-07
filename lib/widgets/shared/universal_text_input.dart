@@ -204,8 +204,8 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
   }
 
   void _handleChanged(String value) {
-    final previousStatus = _displayStatus(widget.value);
-    final nextStatus = _displayStatus(value);
+    final previousStatus = _statusFor(widget.value);
+    final nextStatus = _statusFor(value);
 
     widget.onChanged(value);
     if (nextStatus == UniversalTextInputStatus.correct &&
