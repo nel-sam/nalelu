@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
+import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
+import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
@@ -80,6 +82,11 @@ class _JikanExerciseScreen extends StatelessWidget {
                                       nav.clearInput();
                                     },
                                     onNext: () => _changeQuestion(nav.setNext),
+                                    onStateChanged: () => _checkCompletion(
+                                      context,
+                                      nav,
+                                      state,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -122,6 +129,36 @@ class _JikanExerciseScreen extends StatelessWidget {
   void _changeQuestion(VoidCallback change) {
     FocusManager.instance.primaryFocus?.unfocus();
     change();
+  }
+
+  Future<void> _checkCompletion(
+    BuildContext context,
+    ExerciseNavNotifier nav,
+    JikanExerciseState state,
+  ) async {
+    if (!state.isAnswerComplete || state.completionHandled) return;
+    state.completionHandled = true;
+
+    await Future<void>.value();
+    if (!context.mounted || !identical(nav.getActive(), state)) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final usedHint =
+        state.hourUsedHint || state.minuteUsedHint || state.secondUsedHint;
+    final shouldContinue = await showNaExerciseRewardSheet(
+      context: context,
+      message: NA.t(
+        usedHint ? 'jikan_hint_used_message' : 'jikan_correct_message',
+      ),
+      actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
+      usedHint: usedHint,
+    );
+    if (shouldContinue != true || !context.mounted) return;
+    if (nav.isLast) {
+      Navigator.of(context).maybePop();
+    } else {
+      _changeQuestion(nav.setNext);
+    }
   }
 
   Widget _buildHeader(BuildContext context, ExerciseNavNotifier nav) {

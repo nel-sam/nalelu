@@ -8,6 +8,7 @@ class JikanExerciseState {
   List<String> correctSecs;
   String userSec = '';
   bool secondUsedHint = false;
+  bool completionHandled = false;
   String hour;
   String min;
   String sec;
@@ -28,7 +29,13 @@ class JikanExerciseState {
     hourUsedHint = false;
     minuteUsedHint = false;
     secondUsedHint = false;
+    completionHandled = false;
   }
+
+  bool get isAnswerComplete =>
+      correctHours.contains(userHour) &&
+      correctMins.contains(userMin) &&
+      correctSecs.contains(userSec);
 
   bool getIsCorrect() {
     return getIsHourCorrect() && getIsMinCorrect() && getIsSecCorrect();

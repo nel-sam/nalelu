@@ -4,9 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/menus/numbers_menu.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +56,25 @@ void main() {
           .first,
     );
     expect(rootColumn.children.last, isA<AdCard>());
+
+    final nav = Provider.of<ExerciseNavNotifier>(
+      tester.element(find.byType(TextField).first),
+      listen: false,
+    );
+    final state = nav.getActive();
+    final fields = find.byType(TextField);
+
+    await tester.enterText(fields.at(0), state.correctHours.first);
+    await tester.pump();
+    await tester.enterText(fields.at(1), state.correctMins.first);
+    await tester.pump();
+    await tester.enterText(fields.at(2), state.correctSecs.first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(ExerciseRewardSheet), findsOneWidget);
+    expect(find.text('You wrote the time correctly!'), findsOneWidget);
+    expect(state.completionHandled, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

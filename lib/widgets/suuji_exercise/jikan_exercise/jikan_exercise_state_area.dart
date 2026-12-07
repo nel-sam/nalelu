@@ -13,6 +13,7 @@ class JikanExerciseStateArea extends StatefulWidget {
     required this.onPrevious,
     required this.onClear,
     required this.onNext,
+    this.onStateChanged,
   });
 
   final JikanExerciseState state;
@@ -20,6 +21,7 @@ class JikanExerciseStateArea extends StatefulWidget {
   final VoidCallback onPrevious;
   final VoidCallback onClear;
   final VoidCallback onNext;
+  final VoidCallback? onStateChanged;
 
   @override
   State<JikanExerciseStateArea> createState() => _JikanExerciseStateAreaState();
@@ -81,6 +83,7 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
       onChanged: (newValue) {
         onChanged(newValue);
         setState(() {});
+        widget.onStateChanged?.call();
       },
       onHintUsed: () {
         onHintUsed();

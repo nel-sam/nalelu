@@ -132,6 +132,8 @@
   "count_progress_error": "Could not load or save your counting progress. Please try again.",
   "counting_correct_message": "You got it right. Keep counting!",
   "counting_hint_used_message": "You used a hint. Try the next one on your own!",
+  "jikan_correct_message": "You wrote the time correctly!",
+  "jikan_hint_used_message": "You completed the time with a hint.",
   "verbs": "Verbs",
   "manga": "Manga",
   "typeTheTime": "Write the time in hiragana",
