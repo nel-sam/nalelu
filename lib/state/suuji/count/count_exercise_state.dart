@@ -26,16 +26,16 @@ class CountExerciseState {
 
   String get expectedAnswer => correctAnswers.first;
 
-  bool get isCorrect => !usedHint && correctAnswers.contains(userInput);
+  bool get isCorrect => correctAnswers.contains(userInput);
 
   void markCompleted() {
     completionHandled = true;
   }
 
+  /// Clears the typed answer only. The hint and completion flags stay so
+  /// clearing can't turn a hinted answer into an unassisted one.
   void clear() {
     userInput = '';
-    usedHint = false;
-    completionHandled = false;
   }
 
   void updateCount(String userInput) {

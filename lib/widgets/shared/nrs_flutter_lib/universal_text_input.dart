@@ -60,9 +60,9 @@ class UniversalTextInput extends StatefulWidget {
     required this.value,
     required this.correctValues,
     required this.onChanged,
+    required this.hintTooltip,
     this.onHintUsed,
     this.onCorrect,
-    this.hintLabel,
     this.showHintString = true,
     this.showMaxLength = true,
     this.showProgressDots = true,
@@ -84,14 +84,14 @@ class UniversalTextInput extends StatefulWidget {
   final List<String> correctValues;
   final ValueChanged<String> onChanged;
 
+  /// Hint button tooltip, shown on long-press and read by screen readers.
+  final String hintTooltip;
+
   /// Called when a hint is applied, before the updated value is reported.
   final VoidCallback? onHintUsed;
 
   /// Called when the answer changes from not-correct to correct.
   final VoidCallback? onCorrect;
-
-  /// Tooltip label for the hint button.
-  final String? hintLabel;
 
   /// Shows dash placeholders sized to the longest accepted answer.
   final bool showHintString;
@@ -260,19 +260,13 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
           color: colorScheme.onPrimaryContainer,
         ),
       ),
+      tooltip: widget.hintTooltip,
       constraints: const BoxConstraints.tightFor(width: 40, height: 40),
       padding: EdgeInsets.zero,
     );
-    final hintLabel = widget.hintLabel;
-    if (hintLabel == null || hintLabel.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(left: 8),
-        child: button,
-      );
-    }
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Tooltip(message: hintLabel, child: button),
+      child: button,
     );
   }
 

@@ -116,7 +116,6 @@ Widget _input({
       key: _inputKey,
       value: value,
       correctValues: const ['あいう'],
-      hintLabel: 'Hint',
       usedHint: usedHint,
       showMaxLength: false,
       showHintString: false,

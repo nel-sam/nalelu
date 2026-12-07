@@ -471,7 +471,6 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             key: const ValueKey('kanji-answer-entry'),
             value: value,
             correctValues: [answer.answer],
-            hintLabel: NA.t('kanjiToHiragana'),
             usedHint: widget.state.hintedAnswerKeys.contains(key),
             showMaxLength: false,
             showHintString: false,

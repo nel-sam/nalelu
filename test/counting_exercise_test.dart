@@ -21,8 +21,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('starts a fresh session instead of restoring saved progress',
-      () async {
+  test('starts a fresh session instead of restoring saved progress', () async {
     SharedPreferences.setMockInitialValues({
       'counting_exercise_session': jsonEncode({
         'itemCount': 3,
@@ -50,6 +49,33 @@ void main() {
     expect(session.activeState.userInput, isEmpty);
     expect(session.activeState.usedHint, isFalse);
     expect(session.activeState.completionHandled, isFalse);
+  });
+
+  test('clearing keeps the hint so the answer stays hinted', () async {
+    final session = CountExerciseSession(itemCount: 3);
+    await session.initialize();
+
+    session.markHintUsed();
+    session.updateAnswer(session.activeState.expectedAnswer);
+    session.markCompleted();
+    session.clearInput();
+
+    expect(session.activeState.userInput, isEmpty);
+    expect(session.activeState.usedHint, isTrue);
+    expect(session.activeState.completionHandled, isTrue);
+  });
+
+  test('stops at the last question instead of wrapping around', () async {
+    final session = CountExerciseSession(itemCount: 3);
+    await session.initialize();
+
+    session.setNext();
+    session.setNext();
+    expect(session.currentIndex, 2);
+    expect(session.isLast, isTrue);
+
+    session.setNext();
+    expect(session.currentIndex, 2);
   });
 
   test('saves the session for later analysis', () async {
@@ -268,6 +294,7 @@ void main() {
               child: CountingExerciseStateArea(
                 state: state,
                 canGoPrevious: false,
+                isLast: false,
                 onPrevious: () {},
                 onClear: () {},
                 onNext: () {},
@@ -342,6 +369,7 @@ Widget _answerEntry({
   return CountingExerciseStateArea(
     state: state,
     canGoPrevious: false,
+    isLast: false,
     onPrevious: () {},
     onClear: () {},
     onNext: () {},

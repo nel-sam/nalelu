@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
@@ -11,7 +12,6 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     required this.onChanged,
     this.onHintUsed,
     this.onCorrect,
-    this.hintLabel,
     this.showHintString = true,
     this.showMaxLength = true,
     this.showProgressDots = true,
@@ -27,7 +27,6 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onHintUsed;
   final VoidCallback? onCorrect;
-  final String? hintLabel;
   final bool showHintString;
   final bool showMaxLength;
   final bool showProgressDots;
@@ -48,9 +47,9 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       value: value,
       correctValues: correctValues,
       onChanged: onChanged,
+      hintTooltip: NA.t('hint'),
       onHintUsed: onHintUsed,
       onCorrect: onCorrect,
-      hintLabel: hintLabel,
       showHintString: showHintString,
       showMaxLength: showMaxLength,
       showProgressDots: showProgressDots,

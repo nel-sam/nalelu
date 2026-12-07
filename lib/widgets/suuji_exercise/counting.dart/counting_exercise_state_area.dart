@@ -8,6 +8,7 @@ class CountingExerciseStateArea extends StatelessWidget {
     super.key,
     required this.state,
     required this.canGoPrevious,
+    required this.isLast,
     required this.onPrevious,
     required this.onClear,
     required this.onNext,
@@ -17,6 +18,7 @@ class CountingExerciseStateArea extends StatelessWidget {
 
   final CountExerciseState state;
   final bool canGoPrevious;
+  final bool isLast;
   final VoidCallback onPrevious;
   final VoidCallback onClear;
   final VoidCallback onNext;
@@ -45,7 +47,6 @@ class CountingExerciseStateArea extends StatelessWidget {
       correctValues: state.correctAnswers,
       onChanged: onAnswerChanged,
       onHintUsed: onHintUsed,
-      hintLabel: NA.t('kanjiToHiragana'),
       showMaxLength: false,
       showHintString: false,
       usedHint: state.usedHint,
@@ -246,7 +247,13 @@ class CountingExerciseStateArea extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(NA.t('next')),
+                Flexible(
+                  child: Text(
+                    NA.t(isLast ? 'finish_session' : 'next'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 const Icon(Icons.arrow_forward, size: 20),
               ],

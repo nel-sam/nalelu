@@ -22,8 +22,6 @@ class CountingExercise extends StatefulWidget {
 class _CountingExerciseState extends State<CountingExercise> {
   late final CountExerciseSession _session;
   bool _isLoading = true;
-  bool _completionRewardPending = false;
-  String? _loadError;
 
   @override
   void initState() {
@@ -35,20 +33,12 @@ class _CountingExerciseState extends State<CountingExercise> {
   }
 
   Future<void> _loadSession() async {
-    try {
-      await _session.initialize();
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _loadError = null;
-      });
-    } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _loadError = NA.t('count_progress_error');
-      });
-    }
+    await _session.initialize();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    // Saved data is only kept for analytics, so a failed save must not block
+    // practice; _saveProgress reports it with a snackbar instead.
+    unawaited(_saveProgress());
   }
 
   Future<void> _saveProgress() async {
@@ -78,9 +68,7 @@ class _CountingExerciseState extends State<CountingExercise> {
                   Expanded(
                     child: _isLoading
                         ? const Center(child: CircularProgressIndicator())
-                        : _loadError != null
-                            ? _buildLoadError(context)
-                            : _buildExercise(context),
+                        : _buildExercise(context),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
@@ -111,36 +99,6 @@ class _CountingExerciseState extends State<CountingExercise> {
     );
   }
 
-  Widget _buildLoadError(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _loadError!,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () {
-                setState(() {
-                  _isLoading = true;
-                  _loadError = null;
-                });
-                unawaited(_loadSession());
-              },
-              child: Text(NA.t('retry')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildExercise(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
@@ -153,12 +111,13 @@ class _CountingExerciseState extends State<CountingExercise> {
           CountingExerciseStateArea(
             state: _session.activeState,
             canGoPrevious: _session.canGoPrevious,
+            isLast: _session.isLast,
             onPrevious: () => _changeQuestion(_session.setPrevious),
             onClear: () {
               _session.clearInput();
               unawaited(_saveProgress());
             },
-            onNext: () => _changeQuestion(_session.setNext),
+            onNext: _goNext,
             onAnswerChanged: _onAnswerChanged,
             onHintUsed: () {
               _session.markHintUsed();
@@ -175,32 +134,44 @@ class _CountingExerciseState extends State<CountingExercise> {
     unawaited(_saveProgress());
 
     final state = _session.activeState;
-    if (state.isCorrect &&
-        !state.completionHandled &&
-        !_completionRewardPending) {
+    if (state.isCorrect && !state.completionHandled) {
       unawaited(_showCompletionReward());
     }
   }
 
   Future<void> _showCompletionReward() async {
-    _completionRewardPending = true;
+    final state = _session.activeState;
+    // Marked synchronously so repeated onChanged calls can't open a second
+    // sheet, and the sheet opens before the user can navigate away.
     _session.markCompleted();
-    await _saveProgress();
-    if (!mounted) {
-      _completionRewardPending = false;
-      return;
-    }
+    unawaited(_saveProgress());
+
+    // Let the input finish handling the change (a hint tap refocuses the
+    // field) before the sheet takes focus.
+    await Future<void>.value();
+    if (!mounted || _session.activeState != state) return;
+    FocusManager.instance.primaryFocus?.unfocus();
 
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
-      message: NA.t('counting_correct_message'),
-      actionLabel: NA.t('next'),
-      usedHint: false,
+      message: NA.t(
+        state.usedHint
+            ? 'counting_hint_used_message'
+            : 'counting_correct_message',
+      ),
+      actionLabel: NA.t(_session.isLast ? 'finish_session' : 'next'),
+      usedHint: state.usedHint,
     );
-    _completionRewardPending = false;
-    if (shouldContinue == true && mounted) {
-      _changeQuestion(_session.setNext);
+    if (shouldContinue == true && mounted) _goNext();
+  }
+
+  void _goNext() {
+    if (_session.isLast) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      Navigator.of(context).maybePop();
+      return;
     }
+    _changeQuestion(_session.setNext);
   }
 
   void _changeQuestion(VoidCallback changeQuestion) {

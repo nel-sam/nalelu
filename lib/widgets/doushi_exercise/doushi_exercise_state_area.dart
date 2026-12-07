@@ -435,7 +435,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
           correctValues: _correctValues(form),
           onChanged: (value) => _onAnswerChanged(form, value),
           onHintUsed: () => widget.state.hintedFormKeys.add(form.key),
-          hintLabel: NA.t('hint'),
           showHintString: false,
           showMaxLength: false,
           usedHint: usedHint,

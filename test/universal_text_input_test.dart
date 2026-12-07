@@ -37,7 +37,7 @@ void main() {
             builder: (context, setState) => UniversalTextInput(
               value: value,
               correctValues: const ['東京', 'とうきょう'],
-              hintLabel: 'Hint',
+              hintTooltip: 'Hint',
               onHintUsed: () => hintUses++,
               onCorrect: () => correctCallbacks++,
               onChanged: (nextValue) => setState(() => value = nextValue),

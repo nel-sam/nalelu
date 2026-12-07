@@ -23,6 +23,7 @@ class CountExerciseSession extends ChangeNotifier {
   bool get isInitialized => _isInitialized;
   int get currentIndex => _currentIndex;
   bool get canGoPrevious => _currentIndex > 0;
+  bool get isLast => _currentIndex == itemCount - 1;
   CountExerciseState get activeState {
     _ensureInitialized();
     return _states[_currentIndex];
@@ -73,12 +74,6 @@ class CountExerciseSession extends ChangeNotifier {
     _currentIndex = 0;
     _isInitialized = true;
     notifyListeners();
-    try {
-      await save();
-    } on Exception {
-      _isInitialized = false;
-      rethrow;
-    }
   }
 
   void updateAnswer(String value) {
@@ -107,13 +102,10 @@ class CountExerciseSession extends ChangeNotifier {
 
   void setNext() {
     _ensureInitialized();
-    if (_currentIndex == itemCount - 1) {
-      _currentIndex = 0;
-    } else {
-      _currentIndex++;
-      if (_currentIndex == _states.length) {
-        _states.add(CountGenerator.createExercise(_currentIndex));
-      }
+    if (isLast) return;
+    _currentIndex++;
+    if (_currentIndex == _states.length) {
+      _states.add(CountGenerator.createExercise(_currentIndex));
     }
     notifyListeners();
   }
