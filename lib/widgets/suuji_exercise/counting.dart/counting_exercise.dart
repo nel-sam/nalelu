@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
@@ -191,7 +191,7 @@ class _CountingExerciseState extends State<CountingExercise> {
       return;
     }
 
-    final shouldContinue = await showExerciseRewardSheet(
+    final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t('counting_correct_message'),
       actionLabel: NA.t('next'),

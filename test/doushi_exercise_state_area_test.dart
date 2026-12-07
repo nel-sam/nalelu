@@ -7,7 +7,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -5,7 +5,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
@@ -237,7 +237,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       _autofocusActiveForm = false;
     });
 
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     final message = widget.state.usedHint
         ? NA.t('hint_used_mastery_unchanged')
         : widget.state.hadIncorrectAnswer
@@ -251,28 +250,11 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
                   widget.state.doushi.infinitive,
                 ],
               );
-    final shouldContinue = await showModalBottomSheet<bool>(
+    final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
-      useSafeArea: true,
-      backgroundColor: widget.state.usedHint
-          ? Theme.of(context).colorScheme.secondaryContainer
-          : Theme.of(context).colorScheme.tertiaryContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      sheetAnimationStyle: AnimationStyle(
-        duration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
-        reverseDuration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
-      ),
-      builder: (context) => ExerciseRewardSheet(
-        message: message,
-        actionLabel: NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
-        onContinue: () => Navigator.of(context).pop(true),
-        reduceMotion: reduceMotion,
-        usedHint: widget.state.usedHint,
-      ),
+      message: message,
+      actionLabel: NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
+      usedHint: widget.state.usedHint,
     );
     if (shouldContinue == true && mounted) widget.onNextVerb();
   }

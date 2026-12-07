@@ -10,7 +10,7 @@ import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -219,11 +219,12 @@ void main() {
       find.text('You used a hint, so your mastery score is unchanged.'),
       findsOneWidget,
     );
+    final rewardSheetFinder = find.byType(ExerciseRewardSheet);
     expect(
-      tester
-          .widget<ExerciseRewardSheet>(find.byType(ExerciseRewardSheet))
-          .usedHint,
-      isTrue,
+      tester.widget<ExerciseRewardSheet>(rewardSheetFinder).backgroundColor,
+      Theme.of(tester.element(rewardSheetFinder))
+          .colorScheme
+          .secondaryContainer,
     );
     expect(find.byIcon(Icons.star), findsNothing);
 

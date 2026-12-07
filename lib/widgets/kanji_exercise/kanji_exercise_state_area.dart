@@ -6,7 +6,7 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,7 +148,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             'kanji_mastery_message',
             inserts: [_masteryCount.toString()],
           );
-    final shouldContinue = await showExerciseRewardSheet(
+    final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: masteryMessage,
       actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),

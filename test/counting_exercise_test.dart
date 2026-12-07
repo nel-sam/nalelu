@@ -21,7 +21,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('restores the current question, answer, and hint state', () async {
+  test('starts a fresh session instead of restoring saved progress',
+      () async {
     SharedPreferences.setMockInitialValues({
       'counting_exercise_session': jsonEncode({
         'itemCount': 3,
@@ -45,22 +46,31 @@ void main() {
     final session = CountExerciseSession(itemCount: 3);
     await session.initialize();
 
-    expect(session.activeState.count, 13);
-    expect(session.activeState.counter, '匹');
-    expect(session.activeState.userInput, 'じゅう');
-    expect(session.activeState.usedHint, isTrue);
+    expect(session.currentIndex, 0);
+    expect(session.activeState.userInput, isEmpty);
+    expect(session.activeState.usedHint, isFalse);
+    expect(session.activeState.completionHandled, isFalse);
+  });
 
-    session.updateAnswer('じゅうさんびき');
-    expect(session.activeState.isCorrect, isFalse);
-    session.markCompleted();
+  test('saves the session for later analysis', () async {
+    final session = CountExerciseSession(itemCount: 3);
+    await session.initialize();
+
+    session.updateAnswer('じゅう');
+    session.markHintUsed();
     await session.save();
 
-    final restored = CountExerciseSession(itemCount: 3);
-    await restored.initialize();
-    expect(restored.activeState.userInput, 'じゅうさんびき');
-    expect(restored.activeState.usedHint, isTrue);
-    expect(restored.activeState.isCorrect, isFalse);
-    expect(restored.activeState.completionHandled, isTrue);
+    final preferences = await SharedPreferences.getInstance();
+    final saved = jsonDecode(
+      preferences.getString('counting_exercise_session') ?? '{}',
+    ) as Map<String, dynamic>;
+    expect(saved['itemCount'], 3);
+    expect(saved['currentIndex'], 0);
+    final states = saved['states'] as List<dynamic>;
+    expect(states, hasLength(1));
+    final state = states.first as Map<String, dynamic>;
+    expect(state['userInput'], 'じゅう');
+    expect(state['usedHint'], isTrue);
   });
 
   test('uses the correct kana reading for thirteen books', () {
