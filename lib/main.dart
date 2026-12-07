@@ -8,6 +8,7 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nalelu/services/config_service.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/keyboard_message_page.dart';
 import 'package:nalelu/widgets/login_page.dart';
@@ -48,12 +49,22 @@ class NaleluHomePage extends StatefulWidget {
 }
 
 class NaleluApp extends StatelessWidget {
-  const NaleluApp({super.key});
+  const NaleluApp({
+    super.key,
+    this.showAds = true,
+    this.configService,
+  });
+
+  /// Integration tests turn ads off so they never request real ads.
+  final bool showAds;
+
+  /// Defaults to the remote config service.
+  final ConfigService? configService;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ConfigNotifier()..load(),
+      create: (_) => ConfigNotifier(configService: configService)..load(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: appName,
@@ -80,10 +91,11 @@ class NaleluApp extends StatelessWidget {
                   Expanded(
                     child: child ?? const SizedBox.shrink(),
                   ),
-                  const SafeArea(
-                    top: false,
-                    child: AdCard(),
-                  ),
+                  if (showAds)
+                    const SafeArea(
+                      top: false,
+                      child: AdCard(),
+                    ),
                 ],
               ),
             ),

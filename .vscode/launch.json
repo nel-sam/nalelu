@@ -78,6 +78,26 @@
       "deviceId": "chrome",
     },
     {
+      // Debugs the integration test open in the editor. Pinned to a simulator
+      // because the tests clear the app's SharedPreferences.
+      "name": "Integration test: current file (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "${file}",
+      // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
+      "name": "Integration tests: all (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "integration_test/",
+      // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
       "name": "Widgetbook (chrome)",
       "request": "launch",
       "type": "dart",

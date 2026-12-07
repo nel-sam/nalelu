@@ -149,3 +149,7 @@ Favor mature, widely adopted packages.
 Be conservative when introducing:
 
 - niche packages
+
+## Testing
+
+- When creating new integration tests, do not create new Simulators. Use an existing one.
