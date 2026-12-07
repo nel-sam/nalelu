@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/widgets/kanji.dart';
@@ -96,7 +97,7 @@ class KanjiStudyStore extends ChangeNotifier {
 
   KanjiProgressStatus statusFor(KanjiLevel level, String kanji) {
     final count = completedPracticeCount(level, kanji);
-    if (count >= 3) return KanjiProgressStatus.mastered;
+    if (count >= masteryThreshold) return KanjiProgressStatus.mastered;
     if (count > 0) return KanjiProgressStatus.learning;
     return KanjiProgressStatus.newKanji;
   }
