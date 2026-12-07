@@ -31,40 +31,43 @@ class CountExerciseSession extends ChangeNotifier {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    final preferences = await SharedPreferences.getInstance();
-    final savedSession = preferences.getString(_preferenceKey);
-    if (savedSession != null) {
-      final decodedSession = jsonDecode(savedSession);
-      if (decodedSession is! Map<String, dynamic>) {
-        throw const FormatException('Invalid saved counting session.');
-      }
-      final savedItemCount = decodedSession['itemCount'];
-      final savedIndex = decodedSession['currentIndex'];
-      final savedStates = decodedSession['states'];
-      if (savedItemCount is! int ||
-          savedIndex is! int ||
-          savedStates is! List) {
-        throw const FormatException('Invalid saved counting session.');
-      }
+    // TOOD: We do not want to reuse sessions. We save session data
+    // for analytics purposes, and for the Coach to use when giving advice.
+    // Keeping the code below for reference for when we need to extract the session data for analytics or for the Coach.
+    // final preferences = await SharedPreferences.getInstance();
+    // final savedSession = preferences.getString(_preferenceKey);
+    // if (savedSession != null) {
+    //   final decodedSession = jsonDecode(savedSession);
+    //   if (decodedSession is! Map<String, dynamic>) {
+    //     throw const FormatException('Invalid saved counting session.');
+    //   }
+    //   final savedItemCount = decodedSession['itemCount'];
+    //   final savedIndex = decodedSession['currentIndex'];
+    //   final savedStates = decodedSession['states'];
+    //   if (savedItemCount is! int ||
+    //       savedIndex is! int ||
+    //       savedStates is! List) {
+    //     throw const FormatException('Invalid saved counting session.');
+    //   }
 
-      if (savedItemCount == itemCount &&
-          savedStates.isNotEmpty &&
-          savedStates.length <= itemCount) {
-        _states = savedStates.map((state) {
-          if (state is! Map<String, dynamic>) {
-            throw const FormatException('Invalid saved counting question.');
-          }
-          return CountGenerator.restoreExercise(state);
-        }).toList();
-        if (savedIndex < 0 || savedIndex >= _states.length) {
-          throw const FormatException('Invalid counting exercise index.');
-        }
-        _currentIndex = savedIndex;
-        _isInitialized = true;
-        notifyListeners();
-        return;
-      }
-    }
+    //   if (savedItemCount == itemCount &&
+    //       savedStates.isNotEmpty &&
+    //       savedStates.length <= itemCount) {
+    //     _states = savedStates.map((state) {
+    //       if (state is! Map<String, dynamic>) {
+    //         throw const FormatException('Invalid saved counting question.');
+    //       }
+    //       return CountGenerator.restoreExercise(state);
+    //     }).toList();
+    //     if (savedIndex < 0 || savedIndex >= _states.length) {
+    //       throw const FormatException('Invalid counting exercise index.');
+    //     }
+    //     _currentIndex = savedIndex;
+    //     _isInitialized = true;
+    //     notifyListeners();
+    //     return;
+    //   }
+    // }
 
     _states = [CountGenerator.createExercise(0)];
     _currentIndex = 0;

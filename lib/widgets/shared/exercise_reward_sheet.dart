@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/nal_themes.dart';
 
 import 'na_reward_check_badge.dart'; // TODO: switch to shared library once everything is moved
 
