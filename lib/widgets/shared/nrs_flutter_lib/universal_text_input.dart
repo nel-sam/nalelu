@@ -1,20 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+// TODO: switch to shared library once everything is moved
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 
-// Keep UniversalTextInput language-agnostic; it is intended to move to
-// `nrs_flutter_lib` once its API is stable.
 enum UniversalTextInputStatus {
   empty,
   correctPrefix,
   incorrect,
   correct,
 }
-
-/// Builds a replacement leading accessory, with a callback to apply one hint.
-typedef UniversalInputAccessoryBuilder = Widget Function(
-  BuildContext context,
-  UniversalTextInputStatus status,
-  VoidCallback applyHint,
-);
 
 UniversalTextInputStatus universalTextInputStatus({
   required String value,
@@ -29,11 +22,9 @@ UniversalTextInputStatus universalTextInputStatus({
   }
   if (answers
       .any((answer) => answer.toLowerCase().startsWith(normalizedValue))) {
-    print('Correct: ' + normalizedValue); // TODO: remove
     return UniversalTextInputStatus.correctPrefix;
   }
 
-  print('Wrong: ' + normalizedValue); // TODO: remove
   return UniversalTextInputStatus.incorrect;
 }
 
@@ -62,7 +53,7 @@ String? nextUniversalHintValue({
   return String.fromCharCodes(answerRunes.take(nextLength));
 }
 
-/// Free-form answer input for language-learning exercises.
+/// Free-form answer input and its exercise feedback visuals.
 class UniversalTextInput extends StatefulWidget {
   const UniversalTextInput({
     super.key,
@@ -73,18 +64,16 @@ class UniversalTextInput extends StatefulWidget {
     this.onCorrect,
     this.hintLabel,
     this.showHintString = true,
-    this.leadingBuilder,
-    this.trailingBuilder,
     this.showMaxLength = true,
+    this.showProgressDots = true,
+    this.usedHint = false,
     this.readOnly = false,
     this.autofocus = false,
     this.showIncorrect = true,
-    this.style,
-    this.decoration,
-    this.correctColor,
-    this.correctPrefixColor,
-    this.colorCursorOnCorrectPrefix = true,
     this.neutralizeIncorrect = false,
+    this.correctColor,
+    this.hintedCorrectColor,
+    this.onCorrectColor,
   });
 
   /// Current answer value. The parent owns the value and updates it via
@@ -101,24 +90,20 @@ class UniversalTextInput extends StatefulWidget {
   /// Called when the answer changes from not-correct to correct.
   final VoidCallback? onCorrect;
 
-  /// Tooltip label for the default hint button.
+  /// Tooltip label for the hint button.
   final String? hintLabel;
 
   /// Shows dash placeholders sized to the longest accepted answer.
   final bool showHintString;
 
-  /// Replaces the default hint button.
-  final UniversalInputAccessoryBuilder? leadingBuilder;
-
-  /// Replaces the default trailing status icon.
-  final Widget Function(
-    BuildContext context,
-    UniversalTextInputStatus status,
-  )? trailingBuilder;
-
-  /// Shows the character counter. Input length is still limited to the longest
-  /// accepted answer when this is false.
+  /// Shows Flutter's character counter.
   final bool showMaxLength;
+
+  /// Shows one progress dot per character in the longest accepted answer.
+  final bool showProgressDots;
+
+  /// Applies the hinted-answer theme colors to input feedback.
+  final bool usedHint;
 
   /// Prevents editing and hint application.
   final bool readOnly;
@@ -129,20 +114,17 @@ class UniversalTextInput extends StatefulWidget {
   /// Shows non-matching input as incorrect instead of a provisional prefix.
   final bool showIncorrect;
 
-  final TextStyle? style;
-  final InputDecoration? decoration;
-
-  /// Color used for complete correct answers.
-  final Color? correctColor;
-
-  /// Optional color used for matching prefixes without a complete answer.
-  final Color? correctPrefixColor;
-
-  /// Uses [correctColor] for the cursor while the answer is a correct prefix.
-  final bool colorCursorOnCorrectPrefix;
-
   /// Treats nonmatching input as an editable prefix instead of an error.
   final bool neutralizeIncorrect;
+
+  /// Optional color override for correct answers.
+  final Color? correctColor;
+
+  /// Optional color override for hinted answers.
+  final Color? hintedCorrectColor;
+
+  /// Optional check-mark color for the completion badge.
+  final Color? onCorrectColor;
 
   @override
   State<UniversalTextInput> createState() => _UniversalTextInputState();
@@ -157,7 +139,8 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
       value: value,
       correctValues: widget.correctValues,
     );
-    if (!widget.showIncorrect && status == UniversalTextInputStatus.incorrect) {
+    if (status == UniversalTextInputStatus.incorrect &&
+        (widget.neutralizeIncorrect || !widget.showIncorrect)) {
       return UniversalTextInputStatus.correctPrefix;
     }
     return status;
@@ -237,51 +220,94 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     return List.filled(maxLength, '-').join();
   }
 
-  Widget? _buildLeading(BuildContext context) {
-    if (widget.leadingBuilder != null) {
-      return widget.leadingBuilder!(context, _status, _applyHint);
+  Widget _buildLeading(
+    BuildContext context,
+    ColorScheme colorScheme,
+    Color correctColor,
+  ) {
+    if (_status == UniversalTextInputStatus.correct && !widget.usedHint) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: RewardCheckBadge(
+          size: 32,
+          reduceMotion: MediaQuery.of(context).disableAnimations,
+          badgeColor: correctColor,
+          checkColor: widget.onCorrectColor ?? colorScheme.onTertiary,
+        ),
+      );
     }
-    if (_status == UniversalTextInputStatus.correct) return null;
 
     final answerAvailable =
         widget.correctValues.any((answer) => answer.isNotEmpty);
-    final onPressed = widget.readOnly || !answerAvailable ? null : _applyHint;
     final button = IconButton(
-      onPressed: onPressed,
-      icon: const Icon(Icons.info_outline),
+      onPressed: widget.readOnly ||
+              !answerAvailable ||
+              _status == UniversalTextInputStatus.correct
+          ? null
+          : _applyHint,
+      icon: Container(
+        key: const ValueKey('universal-text-input-hint-button-circle'),
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: colorScheme.primaryContainer,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.info_outline,
+          size: 18,
+          color: colorScheme.onPrimaryContainer,
+        ),
+      ),
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      padding: EdgeInsets.zero,
     );
-
-    if (widget.hintLabel == null || widget.hintLabel!.isEmpty) return button;
-    return Tooltip(message: widget.hintLabel!, child: button);
+    final hintLabel = widget.hintLabel;
+    if (hintLabel == null || hintLabel.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: button,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: Tooltip(message: hintLabel, child: button),
+    );
   }
 
-  Widget? _buildTrailing(BuildContext context) {
-    if (widget.trailingBuilder != null) {
-      return widget.trailingBuilder!(context, _status);
-    }
-    final colorScheme = Theme.of(context).colorScheme;
-    final (icon, color) = switch (_status) {
-      UniversalTextInputStatus.empty => (
-          Icons.circle_outlined,
-          colorScheme.outline,
-        ),
-      UniversalTextInputStatus.correctPrefix => (
-          Icons.circle_outlined,
-          colorScheme.primary,
-        ),
-      UniversalTextInputStatus.incorrect => (
-          Icons.cancel_outlined,
-          colorScheme.error,
-        ),
-      UniversalTextInputStatus.correct => (
-          Icons.check_circle,
-          widget.correctColor ?? colorScheme.tertiary,
-        ),
-    };
+  Widget _buildProgressDots(ColorScheme colorScheme, Color correctColor) {
+    final expectedCount = _effectiveMaxLength ?? 0;
+    final enteredCount = widget.value.runes.length;
+    final enteredDotColor =
+        widget.usedHint && _status == UniversalTextInputStatus.correctPrefix
+            ? correctColor
+            : colorScheme.primary;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Icon(icon, color: color),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: ExcludeSemantics(
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 4,
+          children: [
+            for (var index = 0; index < expectedCount; index++)
+              Container(
+                key: ValueKey('universal-text-input-dot-$index'),
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: _status == UniversalTextInputStatus.correct
+                      ? correctColor
+                      : index < enteredCount
+                          ? enteredDotColor
+                          : colorScheme.outlineVariant,
+                  shape: BoxShape.circle,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -291,71 +317,67 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     final colorScheme = theme.colorScheme;
     final status = _status;
     final correctColor = widget.correctColor ?? colorScheme.tertiary;
-    final correctPrefixColor = widget.correctPrefixColor ?? correctColor;
+    final hintedCorrectColor =
+        widget.hintedCorrectColor ?? colorScheme.secondary;
+    final activeCorrectColor =
+        widget.usedHint ? hintedCorrectColor : correctColor;
     final isCorrect = status == UniversalTextInputStatus.correct;
     final isCorrectPrefix = status == UniversalTextInputStatus.correctPrefix;
     final isCorrectOrPrefix = isCorrect || isCorrectPrefix;
-    final borderColor = switch (status) {
-      UniversalTextInputStatus.empty => colorScheme.outlineVariant,
-      UniversalTextInputStatus.correctPrefix ||
-      UniversalTextInputStatus.correct =>
-        correctColor,
-      UniversalTextInputStatus.incorrect => colorScheme.error,
-    };
-    final defaultBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: borderColor),
-    );
-    final defaultFocusedBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: borderColor, width: 2),
-    );
-    final decoration = (widget.decoration ??
-            InputDecoration(
-              border: defaultBorder,
-              enabledBorder: defaultBorder,
-              focusedBorder: defaultFocusedBorder,
-              isDense: true,
-            ))
-        .copyWith(
-      hintText: widget.decoration?.hintText ?? _hintText(),
-      counterText: widget.showMaxLength ? widget.decoration?.counterText : '',
-    );
-    final leading = _buildLeading(context);
-    final trailing = _buildTrailing(context);
+    final borderColor =
+        isCorrectOrPrefix ? activeCorrectColor : colorScheme.primary;
+    final entryColor = isCorrect
+        ? widget.usedHint
+            ? colorScheme.secondaryContainer
+            : colorScheme.tertiaryContainer
+        : colorScheme.surface;
 
-    return Row(
-      children: [
-        if (leading != null) leading,
-        Expanded(
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            autofocus: widget.autofocus,
-            onChanged: _handleChanged,
-            autocorrect: false,
-            enableSuggestions: false,
-            keyboardType: TextInputType.text,
-            readOnly:
-                widget.readOnly || status == UniversalTextInputStatus.correct,
-            maxLength: _effectiveMaxLength,
-            cursorColor: widget.colorCursorOnCorrectPrefix && isCorrectOrPrefix
-                ? isCorrectPrefix
-                    ? correctPrefixColor
-                    : correctColor
-                : colorScheme.primary,
-            style: (widget.style ?? theme.textTheme.bodyMedium)?.copyWith(
-              color: isCorrect
-                  ? correctColor
-                  : isCorrectPrefix
-                      ? correctPrefixColor
-                      : colorScheme.onSurface,
-            ),
-            decoration: decoration,
-          ),
+    return TickerMode(
+      enabled: !MediaQuery.of(context).disableAnimations,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        decoration: BoxDecoration(
+          color: entryColor,
+          border: Border.all(color: borderColor, width: 2),
+          borderRadius: BorderRadius.circular(20),
         ),
-        if (trailing != null) trailing,
-      ],
+        child: Row(
+          children: [
+            _buildLeading(context, colorScheme, activeCorrectColor),
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                focusNode: _focusNode,
+                autofocus: widget.autofocus,
+                onChanged: _handleChanged,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: TextInputType.text,
+                readOnly: widget.readOnly || isCorrect,
+                maxLength: _effectiveMaxLength,
+                cursorColor: widget.usedHint && isCorrectPrefix
+                    ? activeCorrectColor
+                    : colorScheme.primary,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isCorrectOrPrefix
+                      ? activeCorrectColor
+                      : colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                  isDense: true,
+                  hintText: _hintText(),
+                  counterText: widget.showMaxLength ? null : '',
+                ),
+              ),
+            ),
+            if (widget.showProgressDots)
+              _buildProgressDots(colorScheme, activeCorrectColor),
+          ],
+        ),
+      ),
     );
   }
 }

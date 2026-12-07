@@ -5,10 +5,10 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -467,13 +467,14 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             ),
           ],
           const SizedBox(height: 10),
-          KanjiAnswerEntry(
-            answer: answer.answer,
+          NaUniversalTextInputWrapper(
+            key: const ValueKey('kanji-answer-entry'),
             value: value,
+            correctValues: [answer.answer],
             hintLabel: NA.t('kanjiToHiragana'),
             usedHint: widget.state.hintedAnswerKeys.contains(key),
-            hintedCorrectColor: themeColors?.hintedCorrect,
-            onHintedCorrectColor: themeColors?.onHintedCorrect,
+            showMaxLength: false,
+            showHintString: false,
             onChanged: (newValue) =>
                 _onAnswerChanged(key, newValue, answer.answer),
             onHintUsed: () => widget.state.hintedAnswerKeys.add(key),

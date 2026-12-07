@@ -2,15 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
-import 'package:nalelu/widgets/shared/universal_text_input.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DoushiExerciseStateArea extends StatefulWidget {
@@ -141,18 +139,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         correctValues: _correctValues(form),
       ) ==
       UniversalTextInputStatus.correct;
-
-  UniversalTextInputStatus _statusFor(DoushiPracticeForm form) {
-    final status = universalTextInputStatus(
-      value: widget.state.getUserInput(form.key),
-      correctValues: _correctValues(form),
-    );
-    if (status == UniversalTextInputStatus.incorrect &&
-        !widget.state.incorrectFormKeys.contains(form.key)) {
-      return UniversalTextInputStatus.correctPrefix;
-    }
-    return status;
-  }
 
   void _selectForm(DoushiPracticeForm form) {
     final isCorrect = _isCorrect(form);
@@ -440,21 +426,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     );
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final status = _statusFor(form);
     final usedHint = widget.state.hintedFormKeys.contains(form.key);
-    final themeColors = theme.extension<NaleluThemeColors>();
-    final correctColor = usedHint
-        ? themeColors?.hintedCorrect ?? colorScheme.secondary
-        : colorScheme.tertiary;
-    final badgeCheckColor = usedHint
-        ? themeColors?.onHintedCorrect ?? colorScheme.onSecondary
-        : colorScheme.onTertiary;
-    final correctPrefix = status == UniversalTextInputStatus.correctPrefix;
-    final isCorrect = status == UniversalTextInputStatus.correct;
-    final borderColor =
-        isCorrect || correctPrefix ? correctColor : colorScheme.primary;
-    final enteredCount = widget.state.getUserInput(form.key).runes.length;
-    final expectedCount = form.answer.kanaWord.runes.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,103 +447,19 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
           ),
         ),
         const SizedBox(height: 6),
-        Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          decoration: BoxDecoration(
-            color:
-                isCorrect ? colorScheme.tertiaryContainer : colorScheme.surface,
-            border: Border.all(color: borderColor, width: 2),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: NaUniversalTextInputWrapper(
-            key: ValueKey('${widget.state.doushi.infinitive}:${form.key}'),
-            value: widget.state.getUserInput(form.key),
-            correctValues: _correctValues(form),
-            onChanged: (value) => _onAnswerChanged(form, value),
-            onHintUsed: () => widget.state.hintedFormKeys.add(form.key),
-            hintLabel: NA.t('hint'),
-            showHintString: false,
-            showMaxLength: false,
-            readOnly: widget.state.completionHandled,
-            autofocus: _autofocusActiveForm,
-            showIncorrect: widget.state.incorrectFormKeys.contains(form.key),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 6),
-              isDense: true,
-            ),
-            correctColor: correctColor,
-            leadingBuilder: (context, inputStatus, applyHint) {
-              if (inputStatus == UniversalTextInputStatus.correct) {
-                return Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: RewardCheckBadge(
-                    size: 32,
-                    reduceMotion: MediaQuery.of(context).disableAnimations,
-                    badgeColor: correctColor,
-                    checkColor: badgeCheckColor,
-                  ),
-                );
-              }
-              return Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Tooltip(
-                  message: NA.t('hint'),
-                  child: IconButton(
-                    onPressed:
-                        widget.state.completionHandled ? null : applyHint,
-                    icon: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.info_outline,
-                        size: 18,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
-                    ),
-                    constraints: const BoxConstraints.tightFor(
-                      width: 40,
-                      height: 40,
-                    ),
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-              );
-            },
-            trailingBuilder: (context, inputStatus) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ExcludeSemantics(
-                child: Wrap(
-                  spacing: 4,
-                  children: [
-                    for (var index = 0; index < expectedCount; index++)
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: inputStatus == UniversalTextInputStatus.correct
-                              ? correctColor
-                              : index < enteredCount
-                                  ? usedHint && correctPrefix
-                                      ? correctColor
-                                      : colorScheme.primary
-                                  : colorScheme.outlineVariant,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        NaUniversalTextInputWrapper(
+          key: ValueKey('${widget.state.doushi.infinitive}:${form.key}'),
+          value: widget.state.getUserInput(form.key),
+          correctValues: _correctValues(form),
+          onChanged: (value) => _onAnswerChanged(form, value),
+          onHintUsed: () => widget.state.hintedFormKeys.add(form.key),
+          hintLabel: NA.t('hint'),
+          showHintString: false,
+          showMaxLength: false,
+          usedHint: usedHint,
+          readOnly: widget.state.completionHandled,
+          autofocus: _autofocusActiveForm,
+          showIncorrect: widget.state.incorrectFormKeys.contains(form.key),
         ),
       ],
     );

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
 import '../shared/na_universal_text_input_wrapper.dart';
-import '../shared/reward_check_badge.dart';
-import '../shared/universal_text_input.dart';
+import '../shared/nrs_flutter_lib/reward_check_badge.dart';
 
 class KanjiAnswerEntry extends StatefulWidget {
   const KanjiAnswerEntry({
@@ -75,85 +75,6 @@ class _KanjiAnswerEntryState extends State<KanjiAnswerEntry> {
         hintLabel: widget.hintLabel,
         showMaxLength: false,
         showHintString: false,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        decoration: const InputDecoration(
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 6),
-          isDense: true,
-        ),
-        correctColor: correctColor,
-        colorCursorOnCorrectPrefix: widget.usedHint,
-        leadingBuilder: (context, inputStatus, applyHint) {
-          if (inputStatus == UniversalTextInputStatus.correct) {
-            return Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: RewardCheckBadge(
-                size: 32,
-                reduceMotion: MediaQuery.of(context).disableAnimations,
-                badgeColor: correctColor,
-                checkColor: badgeCheckColor,
-              ),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Tooltip(
-              message: widget.hintLabel,
-              child: IconButton(
-                onPressed: applyHint,
-                icon: Container(
-                  key: const ValueKey('kanji-hint-button-circle'),
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-                constraints: const BoxConstraints.tightFor(
-                  width: 40,
-                  height: 40,
-                ),
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          );
-        },
-        trailingBuilder: (context, inputStatus) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ExcludeSemantics(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 4,
-                children: [
-                  for (var index = 0; index < expectedKanaCount; index++)
-                    Container(
-                      key: ValueKey('kanji-answer-dot-$index'),
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: inputStatus == UniversalTextInputStatus.correct
-                            ? correctColor
-                            : index < enteredKanaCount
-                                ? enteredDotColor
-                                : colorScheme.outlineVariant,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }

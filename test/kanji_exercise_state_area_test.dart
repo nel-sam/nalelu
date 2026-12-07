@@ -8,11 +8,11 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/kanji.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -84,7 +84,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.byType(KanjiAnswerEntry), findsNWidgets(2));
+    expect(find.byType(NaUniversalTextInputWrapper), findsNWidgets(2));
     expect(find.text('Clear'), findsNothing);
     expect(find.byTooltip('Clear'), findsOneWidget);
     final fields = find.byType(TextField);
@@ -189,7 +189,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byKey(const ValueKey('kanji-hint-button-circle')));
+    await tester.tap(
+      find
+          .byKey(
+            const ValueKey('universal-text-input-hint-button-circle'),
+          )
+          .first,
+    );
     await tester.pump();
     expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text, 'い');
@@ -221,16 +227,14 @@ void main() {
     );
     expect(find.byIcon(Icons.star), findsNothing);
 
-    final entryFinder = find.byType(KanjiAnswerEntry);
-    expect(tester.widget<KanjiAnswerEntry>(entryFinder).usedHint, isTrue);
+    final entryFinder = find.byType(NaUniversalTextInputWrapper);
+    expect(tester.widget<NaUniversalTextInputWrapper>(entryFinder).usedHint,
+        isTrue);
     final badgeFinder = find.descendant(
       of: entryFinder,
       matching: find.byType(RewardCheckBadge),
     );
-    expect(
-      tester.widget<RewardCheckBadge>(badgeFinder).badgeColor,
-      hintedCorrectColor,
-    );
+    expect(badgeFinder, findsNothing);
     expect(
       tester.widget<FuriganaText>(find.byType(FuriganaText)).correctColor,
       hintedCorrectColor,
@@ -245,7 +249,7 @@ void main() {
 
 Color? _dotColor(WidgetTester tester, int index) {
   final dot = tester.widget<Container>(
-    find.byKey(ValueKey('kanji-answer-dot-$index')),
+    find.byKey(ValueKey('universal-text-input-dot-$index')),
   );
   return (dot.decoration! as BoxDecoration).color;
 }

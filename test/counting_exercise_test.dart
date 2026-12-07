@@ -10,7 +10,7 @@ import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,9 +81,12 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const ValueKey('counting-answer-dot-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('counting-answer-dot-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('counting-answer-dot-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('universal-text-input-dot-0')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('universal-text-input-dot-1')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('universal-text-input-dot-2')),
+        findsOneWidget);
     expect(_entryBorderColor(tester), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 0), theme.colorScheme.primary);
     expect(find.byType(NaUniversalTextInputWrapper), findsOneWidget);
@@ -109,9 +112,7 @@ void main() {
       ),
     );
 
-    final entry = tester.widget<Container>(
-      find.byKey(const ValueKey('counting-answer-entry')),
-    );
+    final entry = _entryContainer(tester);
     expect(
       (entry.decoration! as BoxDecoration).color,
       theme.colorScheme.surface,
@@ -215,7 +216,7 @@ void main() {
     );
 
     final tickerModes = tester.widgetList<TickerMode>(
-      find.ancestor(
+      find.descendant(
         of: find.byKey(const ValueKey('counting-answer-entry')),
         matching: find.byType(TickerMode),
       ),
@@ -280,7 +281,8 @@ void main() {
     expect(
       find.byKey(
         ValueKey(
-            'counting-answer-dot-${state.expectedAnswer.runes.length - 1}'),
+          'universal-text-input-dot-${state.expectedAnswer.runes.length - 1}',
+        ),
       ),
       findsOneWidget,
     );
@@ -289,16 +291,25 @@ void main() {
 
 Color? _dotColor(WidgetTester tester, int index) {
   final dot = tester.widget<Container>(
-    find.byKey(ValueKey('counting-answer-dot-$index')),
+    find.byKey(ValueKey('universal-text-input-dot-$index')),
   );
   return (dot.decoration! as BoxDecoration).color;
 }
 
 Color _entryBorderColor(WidgetTester tester) {
-  final entry = tester.widget<Container>(
-    find.byKey(const ValueKey('counting-answer-entry')),
-  );
+  final entry = _entryContainer(tester);
   return (entry.decoration! as BoxDecoration).border!.top.color;
+}
+
+Container _entryContainer(WidgetTester tester) {
+  return tester.widget<Container>(
+    find
+        .descendant(
+          of: find.byKey(const ValueKey('counting-answer-entry')),
+          matching: find.byType(Container),
+        )
+        .first,
+  );
 }
 
 Widget _answerEntry({

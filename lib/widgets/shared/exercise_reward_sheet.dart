@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 
-import 'reward_check_badge.dart';
+import 'na_reward_check_badge.dart'; // TODO: switch to shared library once everything is moved
 
 Future<bool?> showExerciseRewardSheet({
   required BuildContext context,
@@ -92,13 +92,7 @@ class _ExerciseRewardSheetState extends State<ExerciseRewardSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final appColors = theme.extension<NaleluThemeColors>();
-    final badgeColor = widget.usedHint
-        ? appColors?.hintedCorrect ?? colorScheme.secondary
-        : colorScheme.tertiary;
-    final badgeCheckColor = widget.usedHint
-        ? appColors?.onHintedCorrect ?? colorScheme.onSecondary
-        : colorScheme.onTertiary;
+
     final sheetColor = widget.usedHint
         ? colorScheme.secondaryContainer
         : colorScheme.tertiaryContainer;
@@ -122,11 +116,10 @@ class _ExerciseRewardSheetState extends State<ExerciseRewardSheet> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  RewardCheckBadge(
+                  NaRewardCheckBadge(
                     size: 52,
                     reduceMotion: widget.reduceMotion,
-                    badgeColor: badgeColor,
-                    checkColor: badgeCheckColor,
+                    usedHint: widget.usedHint,
                     startDelay: widget.reduceMotion
                         ? Duration.zero
                         : const Duration(milliseconds: 200),
@@ -169,8 +162,8 @@ class _ExerciseRewardSheetState extends State<ExerciseRewardSheet> {
                   icon: const Icon(Icons.arrow_forward),
                   label: Text(widget.actionLabel),
                   style: FilledButton.styleFrom(
-                    backgroundColor: badgeColor,
-                    foregroundColor: badgeCheckColor,
+                    backgroundColor: sheetTextColor,
+                    foregroundColor: sheetColor,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),

@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
-import 'package:nalelu/widgets/shared/universal_text_input.dart';
 
 class CountingExerciseStateArea extends StatelessWidget {
   const CountingExerciseStateArea({
@@ -42,135 +39,17 @@ class CountingExerciseStateArea extends StatelessWidget {
   }
 
   Widget _buildAnswerEntry(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final hintedColor = theme.extension<NaleluThemeColors>()?.hintedCorrect ??
-        colorScheme.secondary;
-    final status = universalTextInputStatus(
+    return NaUniversalTextInputWrapper(
+      key: const ValueKey('counting-answer-entry'),
       value: state.userInput,
       correctValues: state.correctAnswers,
-    );
-    final isCorrect =
-        status == UniversalTextInputStatus.correct && !state.usedHint;
-    final isCorrectPrefix = status == UniversalTextInputStatus.correctPrefix;
-    final isHinted = state.usedHint;
-    final borderColor = isHinted
-        ? hintedColor
-        : isCorrect || isCorrectPrefix
-            ? colorScheme.tertiary
-            : colorScheme.primary;
-    final enteredDotColor = isHinted ? hintedColor : colorScheme.primary;
-
-    return TickerMode(
-      enabled: !MediaQuery.of(context).disableAnimations,
-      child: Container(
-        key: const ValueKey('counting-answer-entry'),
-        constraints: const BoxConstraints(minHeight: 56),
-        decoration: BoxDecoration(
-          color:
-              isCorrect ? colorScheme.tertiaryContainer : colorScheme.surface,
-          border: Border.all(color: borderColor, width: 2),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: NaUniversalTextInputWrapper(
-          value: state.userInput,
-          correctValues: state.correctAnswers,
-          onChanged: onAnswerChanged,
-          onHintUsed: onHintUsed,
-          hintLabel: NA.t('kanjiToHiragana'),
-          showMaxLength: false,
-          showHintString: false,
-          correctColor: isHinted ? hintedColor : colorScheme.tertiary,
-          correctPrefixColor: isHinted ? hintedColor : colorScheme.tertiary,
-          colorCursorOnCorrectPrefix: isHinted,
-          neutralizeIncorrect: state.usedHint,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(horizontal: 6),
-            isDense: true,
-          ),
-          leadingBuilder: (context, inputStatus, applyHint) {
-            if (isCorrect) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: RewardCheckBadge(
-                  size: 32,
-                  reduceMotion: MediaQuery.of(context).disableAnimations,
-                  badgeColor: colorScheme.tertiary,
-                  checkColor: colorScheme.onTertiary,
-                ),
-              );
-            }
-
-            return Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Tooltip(
-                message: NA.t('kanjiToHiragana'),
-                child: IconButton(
-                  onPressed: inputStatus == UniversalTextInputStatus.correct
-                      ? null
-                      : applyHint,
-                  icon: Container(
-                    key: const ValueKey('counting-hint-button-circle'),
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.info_outline,
-                      size: 18,
-                      color: colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 40,
-                    height: 40,
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            );
-          },
-          trailingBuilder: (context, inputStatus) {
-            final answeredCorrectly =
-                inputStatus == UniversalTextInputStatus.correct &&
-                    !state.usedHint;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ExcludeSemantics(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 4,
-                  children: [
-                    for (var index = 0;
-                        index < state.expectedAnswer.runes.length;
-                        index++)
-                      Container(
-                        key: ValueKey('counting-answer-dot-$index'),
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: answeredCorrectly
-                              ? colorScheme.tertiary
-                              : index < state.userInput.runes.length
-                                  ? enteredDotColor
-                                  : colorScheme.outlineVariant,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+      onChanged: onAnswerChanged,
+      onHintUsed: onHintUsed,
+      hintLabel: NA.t('kanjiToHiragana'),
+      showMaxLength: false,
+      showHintString: false,
+      usedHint: state.usedHint,
+      neutralizeIncorrect: state.usedHint,
     );
   }
 

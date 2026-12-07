@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/kanji_exercise/kanji_answer_entry.dart';
-import 'package:nalelu/widgets/shared/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+
+const _inputKey = ValueKey('test-universal-text-input');
 
 void main() {
-  testWidgets('shows one progress dot per kana and fills them as typed',
-      (tester) async {
+  testWidgets('shows progress dots and shared hint styling', (tester) async {
     var value = '';
     final theme = naleluLightTheme;
 
@@ -16,12 +17,9 @@ void main() {
         home: Scaffold(
           body: Center(
             child: StatefulBuilder(
-              builder: (context, setState) => KanjiAnswerEntry(
-                answer: 'あいう',
+              builder: (context, setState) => _input(
                 value: value,
-                hintLabel: 'Hint',
                 onChanged: (nextValue) => setState(() => value = nextValue),
-                onHintUsed: () {},
               ),
             ),
           ),
@@ -29,13 +27,10 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const ValueKey('kanji-answer-dot-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('kanji-answer-dot-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('kanji-answer-dot-2')), findsOneWidget);
-    expect(
-      _dotColor(tester, 0),
-      theme.colorScheme.outlineVariant,
-    );
+    expect(_dotFinder(0), findsOneWidget);
+    expect(_dotFinder(1), findsOneWidget);
+    expect(_dotFinder(2), findsOneWidget);
+    expect(_dotColor(tester, 0), theme.colorScheme.outlineVariant);
 
     await tester.enterText(find.byType(TextField), 'あ');
     await tester.pump();
@@ -48,7 +43,9 @@ void main() {
       theme.colorScheme.tertiary,
     );
     expect(
-      tester.getSize(find.byKey(const ValueKey('kanji-hint-button-circle'))),
+      tester.getSize(find.byKey(const ValueKey(
+        'universal-text-input-hint-button-circle',
+      ))),
       const Size(32, 32),
     );
 
@@ -69,13 +66,7 @@ void main() {
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: Scaffold(
-            body: KanjiAnswerEntry(
-              answer: 'あ',
-              value: 'あ',
-              hintLabel: 'Hint',
-              onChanged: (_) {},
-              onHintUsed: () {},
-            ),
+            body: _input(value: 'あいう', onChanged: (_) {}),
           ),
         ),
       ),
@@ -91,7 +82,7 @@ void main() {
     expect(scaleTransition.scale.value, 1);
   });
 
-  testWidgets('uses the light theme hinted-answer gold in dark mode',
+  testWidgets('uses the hinted-answer theme color in dark mode',
       (tester) async {
     final themeColors = naleluDarkTheme.extension<NaleluThemeColors>()!;
 
@@ -99,16 +90,7 @@ void main() {
       MaterialApp(
         theme: naleluDarkTheme,
         home: Scaffold(
-          body: KanjiAnswerEntry(
-            answer: 'あい',
-            value: 'あ',
-            hintLabel: 'Hint',
-            usedHint: true,
-            hintedCorrectColor: themeColors.hintedCorrect,
-            onHintedCorrectColor: themeColors.onHintedCorrect,
-            onChanged: (_) {},
-            onHintUsed: () {},
-          ),
+          body: _input(value: 'あ', usedHint: true, onChanged: (_) {}),
         ),
       ),
     );
@@ -125,16 +107,39 @@ void main() {
   });
 }
 
+Widget _input({
+  required String value,
+  required ValueChanged<String> onChanged,
+  bool usedHint = false,
+}) =>
+    NaUniversalTextInputWrapper(
+      key: _inputKey,
+      value: value,
+      correctValues: const ['あいう'],
+      hintLabel: 'Hint',
+      usedHint: usedHint,
+      showMaxLength: false,
+      showHintString: false,
+      onChanged: onChanged,
+      onHintUsed: () {},
+    );
+
+Finder _dotFinder(int index) =>
+    find.byKey(ValueKey('universal-text-input-dot-$index'));
+
 Color? _dotColor(WidgetTester tester, int index) {
-  final dot = tester.widget<Container>(
-    find.byKey(ValueKey('kanji-answer-dot-$index')),
-  );
+  final dot = tester.widget<Container>(_dotFinder(index));
   return (dot.decoration! as BoxDecoration).color;
 }
 
 Color _entryBorderColor(WidgetTester tester) {
   final entry = tester.widget<Container>(
-    find.byKey(const ValueKey('kanji-answer-entry')),
+    find
+        .descendant(
+          of: find.byKey(_inputKey),
+          matching: find.byType(Container),
+        )
+        .first,
   );
   return (entry.decoration! as BoxDecoration).border!.top.color;
 }
