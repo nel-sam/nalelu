@@ -5,7 +5,6 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/manga_exercise/manga_exercise.dart';
 import 'package:nalelu/widgets/shared/na_menu_button.dart';
 import 'package:nalelu/widgets/suuji_exercise/age/age_exercise.dart';
-import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -22,7 +21,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   int numberOfAgeExercises = 10;
-  int numberOfJikanExercises = 10;
   bool mangaShuffle = true;
 
   @override
@@ -45,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget allSettings(ExerciseType exerciseType) {
     return switch (exerciseType) {
       ExerciseType.age => ageSettings(),
-      ExerciseType.jikan => jikanSettings(),
+      ExerciseType.jikan => const SizedBox.shrink(),
       ExerciseType.manga => mangaSettings(),
       _ => const SizedBox.shrink(),
     };
@@ -55,7 +53,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
       numberOfAgeExercises = prefs.getInt('numberOfAgeExercises') ?? 10;
-      numberOfJikanExercises = prefs.getInt('numberOfJikanExercises') ?? 10;
       mangaShuffle = prefs.getBool('mangaShuffle') ?? true;
     });
   }
@@ -63,7 +60,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void saveSettings() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setInt('numberOfAgeExercises', numberOfAgeExercises);
-    await prefs.setInt('numberOfJikanExercises', numberOfJikanExercises);
     await prefs.setBool('mangaShuffle', mangaShuffle);
   }
 
@@ -162,70 +158,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
-  }
-
-  Widget jikanSettings() {
-    return ListView(children: [
-      ListTile(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              NA.t('iwanttodo'),
-              style: TextStyle(
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: DropdownButton<int>(
-                value: numberOfJikanExercises,
-                onChanged: (value) {
-                  setState(() {
-                    numberOfJikanExercises = value!;
-                  });
-                  saveSettings();
-                },
-                items: [
-                  DropdownMenuItem<int>(
-                    value: 10,
-                    child: Text(
-                      NA.t('10'),
-                      style: TextStyle(
-                          fontSize:
-                              Theme.of(context).textTheme.bodyMedium!.fontSize!,
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
-                  ),
-                  DropdownMenuItem<int>(
-                    value: 25,
-                    child: Text(
-                      NA.t('25'),
-                      style: TextStyle(
-                          fontSize:
-                              Theme.of(context).textTheme.bodyMedium!.fontSize!,
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
-                  ),
-                ].toList(),
-              ),
-            ),
-            Text(
-              NA.t('exercises'),
-              style: TextStyle(
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!,
-              ),
-            ),
-          ],
-        ),
-      ),
-      SizedBox(height: 20),
-      NAMenuButton(
-        destination: JikanExercise(
-          numberOfJikanExercises: numberOfJikanExercises - 1,
-        ),
-        label: NA.t('start'),
-        translabel: [FuriText(text: '始', furigana: 'はじ'), FuriText(text: 'める')],
-      ),
-    ]);
   }
 }

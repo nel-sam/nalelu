@@ -6,6 +6,7 @@ import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/shared/settings_screen.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
+import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 
 class NumbersMenu extends StatelessWidget {
   const NumbersMenu({super.key});
@@ -73,8 +74,13 @@ class NumbersMenu extends StatelessWidget {
                             ],
                             watermarkChar: '時',
                             height: cardHeight,
-                            onTap: () =>
-                                _openSettings(context, ExerciseType.jikan),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const JikanExercise(),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 12),
