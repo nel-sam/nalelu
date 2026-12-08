@@ -9,6 +9,7 @@ import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
 class JikanExercise extends StatelessWidget {
@@ -261,7 +262,29 @@ class _JikanExerciseScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => _showInfo(context),
+                  onPressed: () => showCoachTipSheet(
+                    context: context,
+                    coachLabel: NA.t('coachTip'),
+                    avatar: '師',
+                    title: NA.t('typeTheTime'),
+                    description: NA.t('timeDesc'),
+                    examplesTitle: NA.t('sinoNumbersShort'),
+                    examples: const [
+                      NCoachTipExample(number: '1', reading: 'いち'),
+                      NCoachTipExample(number: '2', reading: 'に'),
+                      NCoachTipExample(number: '3', reading: 'さん'),
+                    ],
+                    linkText: NA.t('seeNumberChart'),
+                    onLinkPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NumberChart(),
+                        ),
+                      );
+                    },
+                    dismissText: NA.t('gotIt'),
+                  ),
                   tooltip: NA.t('information'),
                   icon: const Icon(Icons.info_outline),
                   color: colors.primary,
@@ -274,22 +297,6 @@ class _JikanExerciseScreen extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Future<void> _showInfo(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(NA.t('typeTheTime')),
-        content: Text(NA.t('timeDesc')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
-      ),
     );
   }
 }
