@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 
 const _inputKey = ValueKey('test-universal-text-input');
 
@@ -111,17 +112,18 @@ Widget _input({
   required String value,
   required ValueChanged<String> onChanged,
   bool usedHint = false,
-}) =>
-    NaUniversalTextInputWrapper(
-      key: _inputKey,
-      value: value,
-      correctValues: const ['あいう'],
-      usedHint: usedHint,
-      showMaxLength: false,
-      showHintString: false,
-      onChanged: onChanged,
-      onHintUsed: () {},
-    );
+}) {
+  final attempt = AnswerAttempt();
+  if (usedHint) attempt.useHint('answer');
+  return NaUniversalTextInputWrapper(
+    key: _inputKey,
+    attempt: attempt,
+    fieldKey: 'answer',
+    value: value,
+    correctValues: const ['あいう'],
+    onChanged: onChanged,
+  );
+}
 
 Finder _dotFinder(int index) =>
     find.byKey(ValueKey('universal-text-input-dot-$index'));

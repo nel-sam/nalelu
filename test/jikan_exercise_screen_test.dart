@@ -47,15 +47,8 @@ void main() {
     expect(find.byKey(const ValueKey('jikan-field-分')), findsOneWidget);
     expect(find.byKey(const ValueKey('jikan-field-秒')), findsOneWidget);
 
-    final rootColumn = tester.widget<Column>(
-      find
-          .descendant(
-            of: find.byType(SafeArea),
-            matching: find.byType(Column),
-          )
-          .first,
-    );
-    expect(rootColumn.children.last, isA<AdCard>());
+    // NaleluApp supplies the ad below every page; the screen adds none.
+    expect(find.byType(AdCard), findsNothing);
 
     final nav = Provider.of<ExerciseNavNotifier>(
       tester.element(find.byType(TextField).first),
@@ -74,7 +67,7 @@ void main() {
 
     expect(find.byType(ExerciseRewardSheet), findsOneWidget);
     expect(find.text('You wrote the time correctly!'), findsOneWidget);
-    expect(state.completionHandled, isTrue);
+    expect(state.attempt.completionHandled, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));

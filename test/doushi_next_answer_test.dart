@@ -57,8 +57,8 @@ void main() {
     await tester.tap(find.text('Finish session'));
     await tester.pumpAndSettle();
 
-    expect(state.hadIncorrectAnswer, isTrue);
-    expect(state.usedHint, isFalse);
+    expect(state.attempt.hadIncorrectAnswer, isTrue);
+    expect(state.attempt.usedHint, isFalse);
     expect(movedToNextVerb, isTrue);
   });
 }

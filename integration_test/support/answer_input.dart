@@ -41,6 +41,10 @@ Future<void> typeSlowly(
   final textField =
       find.descendant(of: input, matching: find.byType(TextField));
   await tester.ensureVisible(textField);
+  // Focus it first like a user would; enterText alone doesn't reliably
+  // reattach the keyboard after the field lost focus.
+  await tester.tap(textField);
+  await settle(tester);
   final characters = text.runes.toList();
   for (var length = 1; length <= characters.length; length++) {
     await tester.enterText(
@@ -52,6 +56,13 @@ Future<void> typeSlowly(
       expectAnswerFeedback(tester, input, feedbackWhileTyping);
     }
   }
+  await settle(tester);
+}
+
+/// Moves focus off the answer input, like dismissing the keyboard.
+Future<void> leaveAnswerInput(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await pause(tester);
   await settle(tester);
 }
 

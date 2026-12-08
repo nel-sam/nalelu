@@ -63,6 +63,7 @@ class UniversalTextInput extends StatefulWidget {
     required this.hintTooltip,
     this.onHintUsed,
     this.onCorrect,
+    this.onFocusLost,
     this.showHintString = true,
     this.showMaxLength = true,
     this.showProgressDots = true,
@@ -92,6 +93,13 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Called when the answer changes from not-correct to correct.
   final VoidCallback? onCorrect;
+
+  /// Called when the field loses focus, with the text it held at that moment.
+  ///
+  /// The text comes from the field itself, so it is current even when the
+  /// parent unfocuses from inside [onChanged], before rebuilding with the new
+  /// value. Not called when the field is disposed while focused.
+  final ValueChanged<String>? onFocusLost;
 
   /// Shows dash placeholders sized to the longest accepted answer.
   final bool showHintString;
@@ -133,6 +141,7 @@ class UniversalTextInput extends StatefulWidget {
 class _UniversalTextInputState extends State<UniversalTextInput> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
+  bool _hadFocus = false;
 
   UniversalTextInputStatus _statusFor(String value) {
     final status = universalTextInputStatus(
@@ -161,7 +170,13 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.value);
-    _focusNode = FocusNode();
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    final hasFocus = _focusNode.hasFocus;
+    if (_hadFocus && !hasFocus) widget.onFocusLost?.call(_controller.text);
+    _hadFocus = hasFocus;
   }
 
   @override

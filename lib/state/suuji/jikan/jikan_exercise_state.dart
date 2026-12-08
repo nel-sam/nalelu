@@ -1,14 +1,13 @@
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+
 class JikanExerciseState {
   List<String> correctHours;
   String userHour = '';
-  bool hourUsedHint = false;
   List<String> correctMins;
   String userMin = '';
-  bool minuteUsedHint = false;
   List<String> correctSecs;
   String userSec = '';
-  bool secondUsedHint = false;
-  bool completionHandled = false;
+  final AnswerAttempt attempt = AnswerAttempt();
   String hour;
   String min;
   String sec;
@@ -22,8 +21,27 @@ class JikanExerciseState {
     required this.correctSecs,
   });
 
-  /// Clears the typed answers only. Hints and completion stay so clearing
-  /// can't turn a hinted answer into an unassisted one.
+  // The inputs accept only the first spelling of each unit.
+  AnswerField get hourField => (
+        key: 'hour',
+        value: userHour,
+        correctValues: correctHours.take(1).toList()
+      );
+  AnswerField get minuteField => (
+        key: 'minute',
+        value: userMin,
+        correctValues: correctMins.take(1).toList()
+      );
+  AnswerField get secondField => (
+        key: 'second',
+        value: userSec,
+        correctValues: correctSecs.take(1).toList()
+      );
+
+  List<AnswerField> get answerFields => [hourField, minuteField, secondField];
+
+  /// Clears the typed answers only; [attempt] keeps its hints and wrong
+  /// answers.
   void clear() {
     userHour = '';
     userMin = '';
@@ -34,22 +52,6 @@ class JikanExerciseState {
       correctHours.contains(userHour) &&
       correctMins.contains(userMin) &&
       correctSecs.contains(userSec);
-
-  bool getIsCorrect() {
-    return getIsHourCorrect() && getIsMinCorrect() && getIsSecCorrect();
-  }
-
-  bool getIsHourCorrect() {
-    return !hourUsedHint && correctHours.contains(userHour);
-  }
-
-  bool getIsSecCorrect() {
-    return !secondUsedHint && correctSecs.contains(userSec);
-  }
-
-  bool getIsMinCorrect() {
-    return !minuteUsedHint && correctMins.contains(userMin);
-  }
 
   void updateHour(String input) {
     userHour = input;

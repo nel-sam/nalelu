@@ -56,6 +56,27 @@ void main() {
     expect(await _masteryOf(kanji), 0);
   });
 
+  testWidgets('leaving a wrong answer behind keeps mastery unchanged',
+      (tester) async {
+    await _openTodaysSession(tester);
+    final kanji = _activeKanji(tester);
+
+    await typeSlowly(tester, answerInput(), 'ん');
+    await leaveAnswerInput(tester);
+    expect(kanji.attempt.hadIncorrectAnswer, isTrue);
+
+    for (final (index, answer) in kanji.kanji.phraseAnswers.indexed) {
+      await typeSlowly(tester, answerInput(index), answer.answer);
+    }
+
+    expectRewardSheet(
+      tester,
+      hinted: false,
+      message: NA.t('corrected_mastery_unchanged'),
+    );
+    expect(await _masteryOf(kanji), 0);
+  });
+
   testWidgets('a hint stays counted after Clear and keeps mastery unchanged',
       (tester) async {
     await _openTodaysSession(tester);
@@ -67,7 +88,7 @@ void main() {
 
     await tapAndSettle(tester, clearButton());
     expect(kanji.getUserInput(_inputKey(answers.first)), isEmpty);
-    expect(kanji.usedHint, isTrue);
+    expect(kanji.attempt.usedHint, isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
 
     // The hinted answer keeps the hint palette, the others stay green.

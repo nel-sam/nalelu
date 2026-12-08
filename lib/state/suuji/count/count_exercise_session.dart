@@ -82,15 +82,9 @@ class CountExerciseSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void markHintUsed() {
-    _ensureInitialized();
-    activeState.usedHint = true;
-    notifyListeners();
-  }
-
   void markCompleted() {
     _ensureInitialized();
-    activeState.markCompleted();
+    activeState.attempt.completionHandled = true;
     notifyListeners();
   }
 
@@ -103,6 +97,7 @@ class CountExerciseSession extends ChangeNotifier {
   void setNext() {
     _ensureInitialized();
     if (isLast) return;
+    activeState.attempt.leaveQuestion([activeState.answerField]);
     _currentIndex++;
     if (_currentIndex == _states.length) {
       _states.add(CountGenerator.createExercise(_currentIndex));
@@ -113,6 +108,7 @@ class CountExerciseSession extends ChangeNotifier {
   void setPrevious() {
     _ensureInitialized();
     if (!canGoPrevious) return;
+    activeState.attempt.leaveQuestion([activeState.answerField]);
     _currentIndex--;
     notifyListeners();
   }

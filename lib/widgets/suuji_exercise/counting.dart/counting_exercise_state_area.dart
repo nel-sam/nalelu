@@ -43,14 +43,12 @@ class CountingExerciseStateArea extends StatelessWidget {
   Widget _buildAnswerEntry(BuildContext context) {
     return NaUniversalTextInputWrapper(
       key: const ValueKey('counting-answer-entry'),
+      attempt: state.attempt,
+      fieldKey: CountExerciseState.answerKey,
       value: state.userInput,
       correctValues: state.correctAnswers,
       onChanged: onAnswerChanged,
       onHintUsed: onHintUsed,
-      showMaxLength: false,
-      showHintString: false,
-      usedHint: state.usedHint,
-      neutralizeIncorrect: state.usedHint,
     );
   }
 

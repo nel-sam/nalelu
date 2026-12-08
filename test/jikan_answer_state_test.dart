@@ -103,13 +103,13 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(state.minuteUsedHint, isTrue);
+    expect(state.attempt.isHinted('minute'), isTrue);
     expect(state.userMin, 'う');
     expect(
       find.descendant(of: minuteField, matching: find.byType(RewardCheckBadge)),
       findsNothing,
     );
-    expect(state.getIsMinCorrect(), isFalse);
+    expect(state.attempt.countsTowardMastery, isFalse);
   });
 
   test('clearing keeps hints and completion', () {
@@ -120,15 +120,15 @@ void main() {
       correctHours: ['あい'],
       correctMins: ['う'],
       correctSecs: ['え'],
-    )
-      ..userHour = 'あ'
-      ..hourUsedHint = true
+    )..userHour = 'あ';
+    state.attempt
+      ..useHint('hour')
       ..completionHandled = true;
 
     state.clear();
 
     expect(state.userHour, isEmpty);
-    expect(state.hourUsedHint, isTrue);
-    expect(state.completionHandled, isTrue);
+    expect(state.attempt.isHinted('hour'), isTrue);
+    expect(state.attempt.completionHandled, isTrue);
   });
 }

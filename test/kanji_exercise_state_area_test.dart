@@ -212,8 +212,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
 
     expect(completionCalls, 0);
-    expect(state.usedHint, isTrue);
-    expect(state.completionHandled, isTrue);
+    expect(state.attempt.usedHint, isTrue);
+    expect(state.attempt.completionHandled, isTrue);
     expect(find.byType(ExerciseRewardSheet), findsOneWidget);
     expect(
       find.text('You used a hint, so your mastery score is unchanged.'),
@@ -229,8 +229,8 @@ void main() {
     expect(find.byIcon(Icons.star), findsNothing);
 
     final entryFinder = find.byType(NaUniversalTextInputWrapper);
-    expect(tester.widget<NaUniversalTextInputWrapper>(entryFinder).usedHint,
-        isTrue);
+    final entry = tester.widget<NaUniversalTextInputWrapper>(entryFinder);
+    expect(entry.attempt.isHinted(entry.fieldKey), isTrue);
     final badgeFinder = find.descendant(
       of: entryFinder,
       matching: find.byType(RewardCheckBadge),

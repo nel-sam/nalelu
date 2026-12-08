@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 
@@ -32,29 +33,20 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
       children: [
         _buildField(
           unit: '時',
-          value: widget.state.userHour,
-          correctValues: widget.state.correctHours,
-          usedHint: widget.state.hourUsedHint,
+          field: widget.state.hourField,
           onChanged: widget.state.updateHour,
-          onHintUsed: () => widget.state.hourUsedHint = true,
         ),
         const SizedBox(height: 10),
         _buildField(
           unit: '分',
-          value: widget.state.userMin,
-          correctValues: widget.state.correctMins,
-          usedHint: widget.state.minuteUsedHint,
+          field: widget.state.minuteField,
           onChanged: widget.state.updateMin,
-          onHintUsed: () => widget.state.minuteUsedHint = true,
         ),
         const SizedBox(height: 10),
         _buildField(
           unit: '秒',
-          value: widget.state.userSec,
-          correctValues: widget.state.correctSecs,
-          usedHint: widget.state.secondUsedHint,
+          field: widget.state.secondField,
           onChanged: widget.state.updateSec,
-          onHintUsed: () => widget.state.secondUsedHint = true,
         ),
         const SizedBox(height: 18),
         _buildActions(context),
@@ -64,33 +56,25 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
 
   Widget _buildField({
     required String unit,
-    required String value,
-    required List<String> correctValues,
-    required bool usedHint,
+    required AnswerField field,
     required ValueChanged<String> onChanged,
-    required VoidCallback onHintUsed,
   }) {
     return Row(
       key: ValueKey('jikan-field-$unit'),
       children: [
         Expanded(
           child: NaUniversalTextInputWrapper(
-            value: value,
-            correctValues: correctValues.take(1).toList(),
+            attempt: widget.state.attempt,
+            fieldKey: field.key,
+            value: field.value,
+            correctValues: field.correctValues,
             onChanged: (newValue) {
               onChanged(newValue);
               setState(() {});
               widget.onStateChanged?.call();
             },
-            onHintUsed: () {
-              onHintUsed();
-              setState(() {});
-            },
+            onHintUsed: () => setState(() {}),
             onCorrect: () => setState(() {}),
-            usedHint: usedHint,
-            neutralizeIncorrect: usedHint,
-            showHintString: false,
-            showMaxLength: false,
             showProgressDots: false,
           ),
         ),

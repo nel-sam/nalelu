@@ -47,22 +47,22 @@ void main() {
 
     expect(session.currentIndex, 0);
     expect(session.activeState.userInput, isEmpty);
-    expect(session.activeState.usedHint, isFalse);
-    expect(session.activeState.completionHandled, isFalse);
+    expect(session.activeState.attempt.usedHint, isFalse);
+    expect(session.activeState.attempt.completionHandled, isFalse);
   });
 
   test('clearing keeps the hint so the answer stays hinted', () async {
     final session = CountExerciseSession(itemCount: 3);
     await session.initialize();
 
-    session.markHintUsed();
+    session.activeState.attempt.useHint(CountExerciseState.answerKey);
     session.updateAnswer(session.activeState.expectedAnswer);
     session.markCompleted();
     session.clearInput();
 
     expect(session.activeState.userInput, isEmpty);
-    expect(session.activeState.usedHint, isTrue);
-    expect(session.activeState.completionHandled, isTrue);
+    expect(session.activeState.attempt.usedHint, isTrue);
+    expect(session.activeState.attempt.completionHandled, isTrue);
   });
 
   test('stops at the last question instead of wrapping around', () async {
@@ -83,7 +83,7 @@ void main() {
     await session.initialize();
 
     session.updateAnswer('じゅう');
-    session.markHintUsed();
+    session.activeState.attempt.useHint(CountExerciseState.answerKey);
     await session.save();
 
     final preferences = await SharedPreferences.getInstance();
@@ -96,7 +96,10 @@ void main() {
     expect(states, hasLength(1));
     final state = states.first as Map<String, dynamic>;
     expect(state['userInput'], 'じゅう');
-    expect(state['usedHint'], isTrue);
+    expect(
+      (state['attempt'] as Map<String, dynamic>)['hintedKeys'],
+      [CountExerciseState.answerKey],
+    );
   });
 
   test('uses the correct kana reading for thirteen books', () {
@@ -193,10 +196,9 @@ void main() {
     expect(_dotColor(tester, 2), theme.colorScheme.tertiary);
   });
 
-  testWidgets('keeps an incorrect hinted answer neutral and gold',
+  testWidgets('shows a wrong answer as incorrect even after a hint',
       (tester) async {
     final theme = naleluLightTheme;
-    final hintedColor = theme.extension<NaleluThemeColors>()!.hintedCorrect;
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
@@ -207,12 +209,12 @@ void main() {
     );
 
     expect(find.byType(RewardCheckBadge), findsNothing);
-    expect(_entryBorderColor(tester), hintedColor);
+    expect(_entryBorderColor(tester), theme.colorScheme.primary);
     expect(
       tester.widget<TextField>(find.byType(TextField)).style!.color,
-      hintedColor,
+      theme.colorScheme.onSurface,
     );
-    expect(_dotColor(tester, 0), hintedColor);
+    expect(_dotColor(tester, 0), theme.colorScheme.primary);
   });
 
   testWidgets('keeps hinted answers gold and without a check badge',
@@ -362,9 +364,8 @@ Widget _answerEntry({
     correctAnswers: [answer],
     counter: '匹',
     isSino: true,
-  )
-    ..userInput = value
-    ..usedHint = usedHint;
+  )..userInput = value;
+  if (usedHint) state.attempt.useHint(CountExerciseState.answerKey);
 
   return CountingExerciseStateArea(
     state: state,

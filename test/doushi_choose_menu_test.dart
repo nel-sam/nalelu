@@ -7,6 +7,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/menus/doushi_choose_menu.dart';
+import 'package:nalelu/widgets/menus/doushi_pick_verbs/doushi_pick_verbs_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -55,6 +56,8 @@ void main() {
 
     expect(find.text('-ru'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Regular').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Regular').first);
     await tester.pumpAndSettle();
     expect(
@@ -85,5 +88,19 @@ void main() {
       isTrue,
     );
     expect(tester.takeException(), isNull);
+
+    // Pick individual verbs opens with the verbs matching these filters.
+    final pickButton = find.text('Pick individual verbs');
+    await tester.ensureVisible(pickButton);
+    await tester.pumpAndSettle();
+    await tester.tap(pickButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pick verbs'), findsOneWidget);
+    final pickMenu = tester.widget<DoushiPickVerbsMenu>(
+      find.byType(DoushiPickVerbsMenu),
+    );
+    expect(pickMenu.matchingVerbs, isNotEmpty);
+    expect(pickMenu.matchingVerbs.every((verb) => verb.isIrregular), isTrue);
   });
 }

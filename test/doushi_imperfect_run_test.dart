@@ -7,6 +7,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/mastery_dashes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -54,12 +55,12 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'え');
     await tester.pump();
-    expect(state.hadIncorrectAnswer, isFalse);
+    expect(state.attempt.hadIncorrectAnswer, isFalse);
 
     await tester
         .tap(find.byKey(const ValueKey('doushi-cell-present_negative')));
     await tester.pump();
-    expect(state.hadIncorrectAnswer, isTrue);
+    expect(state.attempt.hadIncorrectAnswer, isTrue);
 
     await tester
         .tap(find.byKey(const ValueKey('doushi-cell-present_positive')));
@@ -72,12 +73,15 @@ void main() {
 
     expect(completedCount, 0);
     expect(
-      List.generate(3, (index) {
-        final segment = tester.widget<Container>(
-          find.byKey(ValueKey('doushi-mastery-$index')),
-        );
-        return (segment.decoration! as BoxDecoration).color;
-      }),
+      tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(MasteryDashes),
+              matching: find.byType(Container),
+            ),
+          )
+          .map((segment) => (segment.decoration! as BoxDecoration).color)
+          .toList(),
       List.filled(3, naleluLightTheme.colorScheme.outlineVariant),
     );
     expect(

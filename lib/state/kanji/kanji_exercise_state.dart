@@ -1,22 +1,34 @@
 import 'dart:collection';
 
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/kanji.dart';
 
 class KanjiExerciseState {
   HashMap<String, String> userInput = HashMap<String, String>();
   final KanjiLevel level;
-  final Set<String> hintedAnswerKeys = {};
-  bool completionHandled = false;
+  final AnswerAttempt attempt = AnswerAttempt();
   Kanji kanji;
-
-  bool get usedHint => hintedAnswerKeys.isNotEmpty;
 
   KanjiExerciseState({
     required this.level,
     required this.kanji,
   });
 
+  static String inputKey(PhraseAnswer answer) =>
+      answer.phraseParts.map((part) => part.text).join();
+
+  List<AnswerField> get answerFields => [
+        for (final answer in kanji.phraseAnswers)
+          (
+            key: inputKey(answer),
+            value: getUserInput(inputKey(answer)),
+            correctValues: [answer.answer],
+          ),
+      ];
+
+  /// Clears the typed answers only; [attempt] keeps its hints and wrong
+  /// answers.
   void clear() {
     userInput.clear();
   }

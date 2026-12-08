@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 
@@ -196,8 +197,6 @@ class CountGenerator {
     final counter = json['counter'];
     final isSino = json['isSino'];
     final userInput = json['userInput'];
-    final usedHint = json['usedHint'];
-    final completionHandled = json['completionHandled'] ?? false;
     if (categoryKey is! String ||
         label is! String ||
         (examples != null && examples is! String) ||
@@ -207,9 +206,7 @@ class CountGenerator {
         !correctAnswers.every((answer) => answer is String) ||
         counter is! String ||
         isSino is! bool ||
-        userInput is! String ||
-        usedHint is! bool ||
-        completionHandled is! bool) {
+        userInput is! String) {
       throw const FormatException('Invalid saved counting question.');
     }
 
@@ -224,8 +221,7 @@ class CountGenerator {
       isSino: isSino,
     )
       ..userInput = userInput
-      ..usedHint = usedHint
-      ..completionHandled = completionHandled;
+      ..attempt = AnswerAttempt.fromJson(json['attempt']);
   }
 
   static IconData _iconForCategory(String categoryKey) => switch (categoryKey) {

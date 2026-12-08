@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
@@ -75,13 +75,14 @@ class _JikanExerciseScreen extends StatelessWidget {
                                     state: state,
                                     canGoPrevious: nav.currentIndex > 0,
                                     onPrevious: () =>
-                                        _changeQuestion(nav.setPrevious),
+                                        _changeQuestion(state, nav.setPrevious),
                                     onClear: () {
                                       FocusManager.instance.primaryFocus
                                           ?.unfocus();
                                       nav.clearInput();
                                     },
-                                    onNext: () => _changeQuestion(nav.setNext),
+                                    onNext: () =>
+                                        _changeQuestion(state, nav.setNext),
                                     onStateChanged: () => _checkCompletion(
                                       context,
                                       nav,
@@ -118,7 +119,6 @@ class _JikanExerciseScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const AdCard(),
             ],
           ),
         ),
@@ -126,7 +126,8 @@ class _JikanExerciseScreen extends StatelessWidget {
     );
   }
 
-  void _changeQuestion(VoidCallback change) {
+  void _changeQuestion(JikanExerciseState state, VoidCallback change) {
+    state.attempt.leaveQuestion(state.answerFields);
     FocusManager.instance.primaryFocus?.unfocus();
     change();
   }
@@ -136,28 +137,29 @@ class _JikanExerciseScreen extends StatelessWidget {
     ExerciseNavNotifier nav,
     JikanExerciseState state,
   ) async {
-    if (!state.isAnswerComplete || state.completionHandled) return;
-    state.completionHandled = true;
+    final attempt = state.attempt;
+    if (!state.isAnswerComplete || attempt.completionHandled) return;
+    attempt.completionHandled = true;
 
     await Future<void>.value();
     if (!context.mounted || !identical(nav.getActive(), state)) return;
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final usedHint =
-        state.hourUsedHint || state.minuteUsedHint || state.secondUsedHint;
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
-      message: NA.t(
-        usedHint ? 'jikan_hint_used_message' : 'jikan_correct_message',
-      ),
+      message: NA.t(switch (attempt.outcome) {
+        AttemptOutcome.hinted => 'jikan_hint_used_message',
+        AttemptOutcome.corrected => 'jikan_corrected_message',
+        AttemptOutcome.perfect => 'jikan_correct_message',
+      }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
-      usedHint: usedHint,
+      usedHint: attempt.usedHint,
     );
     if (shouldContinue != true || !context.mounted) return;
     if (nav.isLast) {
       Navigator.of(context).maybePop();
     } else {
-      _changeQuestion(nav.setNext);
+      _changeQuestion(state, nav.setNext);
     }
   }
 

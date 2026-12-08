@@ -56,6 +56,24 @@ void main() {
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
   });
 
+  testWidgets('leaving a wrong answer behind still counts after fixing it',
+      (tester) async {
+    await _openCounting(tester);
+    final question = _activeQuestion(tester);
+
+    await typeSlowly(tester, answerInput(), 'ん');
+    await leaveAnswerInput(tester);
+    expect(question.attempt.hadIncorrectAnswer, isTrue);
+
+    await typeSlowly(tester, answerInput(), question.expectedAnswer);
+    expectAnswerFeedback(tester, answerInput(), AnswerFeedback.correct);
+    expectRewardSheet(
+      tester,
+      hinted: false,
+      message: NA.t('counting_corrected_message'),
+    );
+  });
+
   testWidgets('a hint stays counted after Clear', (tester) async {
     await _openCounting(tester);
     final question = _activeQuestion(tester);
@@ -65,7 +83,7 @@ void main() {
 
     await tapAndSettle(tester, clearButton());
     expect(question.userInput, isEmpty);
-    expect(question.usedHint, isTrue);
+    expect(question.attempt.usedHint, isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
 
     await typeSlowly(

@@ -4,6 +4,8 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/doushi/doushi_session_builder.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
+import 'package:nalelu/widgets/menus/doushi_pick_verbs/doushi_pick_verbs_menu.dart';
+import 'package:nalelu/widgets/menus/verb_ending_label.dart';
 
 class DoushiChooseMenu extends StatefulWidget {
   const DoushiChooseMenu({
@@ -95,6 +97,9 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
                       ),
                       const SizedBox(height: 12),
                       _buildPreviewCard(context),
+                      const SizedBox(height: 12),
+                      _buildPickVerbsButton(context),
+                      const SizedBox(height: 12),
                     ],
                   ),
                 ),
@@ -231,7 +236,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
   Widget _buildEndingChip(BuildContext context, VerbEndingType ending) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _filters.endings.contains(ending);
-    final label = _endingLabel(ending);
+    final label = verbEndingLabel(ending);
 
     return ChoiceChip(
       label: Text(
@@ -377,6 +382,35 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
     );
   }
 
+  Widget _buildPickVerbsButton(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => _openPickVerbs(context),
+        icon: const Icon(Icons.checklist),
+        label: Text(NA.t('doushi_pick_individual')),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          side: BorderSide.none,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPickVerbs(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DoushiPickVerbsMenu(
+          store: _store,
+          matchingVerbs: List.of(_plan.verbs),
+        ),
+      ),
+    );
+    _refreshProgress();
+  }
+
   Future<void> _showRemainingVerbs(
     BuildContext context,
     List<Doushi> verbs,
@@ -446,25 +480,6 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
       },
     );
   }
-
-  String _endingLabel(VerbEndingType ending) => switch (ending) {
-        VerbEndingType.u => '-u',
-        VerbEndingType.tsu => '-tsu',
-        VerbEndingType.ku => '-ku',
-        VerbEndingType.gu => '-gu',
-        VerbEndingType.su => '-su',
-        VerbEndingType.bu => '-bu',
-        VerbEndingType.mu => '-mu',
-        VerbEndingType.aru => '-aru',
-        VerbEndingType.uru => '-uru',
-        VerbEndingType.oru => '-oru',
-        VerbEndingType.iru => '-iru',
-        VerbEndingType.eru => '-eru',
-        VerbEndingType.nu => '-nu',
-        VerbEndingType.iruGodan => '-iru godan',
-        VerbEndingType.eruGodan => '-eru godan',
-        VerbEndingType.ru => '-ru',
-      };
 
   String _statusLabelKey(DoushiStatusFilter status) => switch (status) {
         DoushiStatusFilter.all => 'kanji_filter_all',

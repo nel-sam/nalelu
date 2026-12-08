@@ -1,4 +1,5 @@
 import 'package:nalelu/lang_data/doushi.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 
 typedef DoushiPracticeForm = ({
   String key,
@@ -12,13 +13,8 @@ class DoushiExerciseState {
 
   final Doushi doushi;
   final Map<String, String> userInput = {};
-  final Set<String> hintedFormKeys = {};
-  final Set<String> incorrectFormKeys = {};
+  final AnswerAttempt attempt = AnswerAttempt();
   String activeFormKey = 'present_positive';
-  bool completionHandled = false;
-
-  bool get usedHint => hintedFormKeys.isNotEmpty;
-  bool get hadIncorrectAnswer => incorrectFormKeys.isNotEmpty;
 
   List<DoushiPracticeForm> get forms {
     final forms = <DoushiPracticeForm>[];
@@ -96,12 +92,21 @@ class DoushiExerciseState {
     userInput[key] = newValue;
   }
 
-  void markIncorrectAnswer(String key) {
-    incorrectFormKeys.add(key);
-  }
+  List<String> correctValues(DoushiPracticeForm form) => {
+        form.answer.kanaWord,
+        form.answer.kanjiWord,
+      }.where((value) => value.isNotEmpty).toList();
 
-  /// Clears the typed answers only. Hints, wrong answers and completion stay
-  /// so clearing can't turn an assisted or imperfect run into a perfect one.
+  AnswerField answerField(DoushiPracticeForm form) => (
+        key: form.key,
+        value: getUserInput(form.key),
+        correctValues: correctValues(form),
+      );
+
+  List<AnswerField> get answerFields => forms.map(answerField).toList();
+
+  /// Clears the typed answers only; [attempt] keeps its hints and wrong
+  /// answers.
   void clear() {
     userInput.clear();
     activeFormKey = 'present_positive';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
@@ -120,7 +121,7 @@ class _CountingExerciseState extends State<CountingExercise> {
             onNext: _goNext,
             onAnswerChanged: _onAnswerChanged,
             onHintUsed: () {
-              _session.markHintUsed();
+              setState(() {});
               unawaited(_saveProgress());
             },
           ),
@@ -134,7 +135,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     unawaited(_saveProgress());
 
     final state = _session.activeState;
-    if (state.isCorrect && !state.completionHandled) {
+    if (state.isCorrect && !state.attempt.completionHandled) {
       unawaited(_showCompletionReward());
     }
   }
@@ -154,13 +155,13 @@ class _CountingExerciseState extends State<CountingExercise> {
 
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
-      message: NA.t(
-        state.usedHint
-            ? 'counting_hint_used_message'
-            : 'counting_correct_message',
-      ),
+      message: NA.t(switch (state.attempt.outcome) {
+        AttemptOutcome.hinted => 'counting_hint_used_message',
+        AttemptOutcome.corrected => 'counting_corrected_message',
+        AttemptOutcome.perfect => 'counting_correct_message',
+      }),
       actionLabel: NA.t(_session.isLast ? 'finish_session' : 'next'),
-      usedHint: state.usedHint,
+      usedHint: state.attempt.usedHint,
     );
     if (shouldContinue == true && mounted) _goNext();
   }

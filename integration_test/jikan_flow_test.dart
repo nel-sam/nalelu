@@ -61,6 +61,26 @@ void main() {
     expectAnswerFeedback(tester, _input('時'), AnswerFeedback.incorrect);
   });
 
+  testWidgets('leaving a wrong answer behind still counts after fixing it',
+      (tester) async {
+    await _openJikan(tester);
+    final question = _activeQuestion(tester);
+
+    await typeSlowly(tester, _input('時'), 'ん');
+    await leaveAnswerInput(tester);
+    expect(question.attempt.hadIncorrectAnswer, isTrue);
+
+    for (final (unit, answer) in _answers(question)) {
+      await typeSlowly(tester, _input(unit), answer);
+    }
+
+    expectRewardSheet(
+      tester,
+      hinted: false,
+      message: NA.t('jikan_corrected_message'),
+    );
+  });
+
   testWidgets('a hint stays counted after Clear', (tester) async {
     await _openJikan(tester);
     final question = _activeQuestion(tester);
@@ -70,7 +90,7 @@ void main() {
 
     await tapAndSettle(tester, clearButton());
     await pumpUntilFound(tester, _inputWithValue('時', ''));
-    expect(question.hourUsedHint, isTrue);
+    expect(question.attempt.isHinted('hour'), isTrue);
     expectAnswerFeedback(tester, _input('時'), AnswerFeedback.empty);
 
     // The hinted hour keeps the hint palette, minutes and seconds stay green.

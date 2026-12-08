@@ -38,8 +38,8 @@ void main() {
       );
     }
 
-    expect(verb.usedHint, isFalse);
-    expect(verb.hadIncorrectAnswer, isFalse);
+    expect(verb.attempt.usedHint, isFalse);
+    expect(verb.attempt.hadIncorrectAnswer, isFalse);
     expectRewardSheet(
       tester,
       hinted: false,
@@ -60,19 +60,21 @@ void main() {
   });
 
   testWidgets(
-      'a wrong answer is shown after leaving the form and blocks '
-      'mastery', (tester) async {
+      'a wrong answer shows as incorrect while typing and blocks mastery',
+      (tester) async {
     await _openTodaysSession(tester);
     final verb = _activeVerb(tester);
     final forms = verb.forms;
     final first = forms[0];
     final second = forms[1];
 
+    // Same as Kanji and Counting: red as soon as it can't be right.
     await typeSlowly(tester, answerInput(), 'ん');
-    await _selectForm(tester, second);
-    expect(verb.hadIncorrectAnswer, isTrue);
+    expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
 
-    // Back on the wrong form, the answer is now marked as incorrect.
+    // Leaving the form with a wrong answer is what costs the mastery.
+    await _selectForm(tester, second);
+    expect(verb.attempt.hadIncorrectAnswer, isTrue);
     await _selectForm(tester, first);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
 
@@ -101,7 +103,7 @@ void main() {
 
     await tapAndSettle(tester, clearButton());
     expect(verb.userInput, isEmpty);
-    expect(verb.usedHint, isTrue);
+    expect(verb.attempt.usedHint, isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
 
     // Typing the hinted form again still shows the hint palette.

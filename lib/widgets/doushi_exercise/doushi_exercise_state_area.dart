@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
+import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,24 +130,17 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     );
   }
 
-  List<String> _correctValues(DoushiPracticeForm form) => {
-        form.answer.kanaWord,
-        form.answer.kanjiWord,
-      }.where((value) => value.isNotEmpty).toList();
-
   bool _isCorrect(DoushiPracticeForm form) =>
       universalTextInputStatus(
         value: widget.state.getUserInput(form.key),
-        correctValues: _correctValues(form),
+        correctValues: widget.state.correctValues(form),
       ) ==
       UniversalTextInputStatus.correct;
 
   void _selectForm(DoushiPracticeForm form) {
     final isCorrect = _isCorrect(form);
     setState(() {
-      if (widget.state.activeFormKey != form.key) {
-        _recordIncorrectIfLeavingActiveForm();
-      }
+      if (widget.state.activeFormKey != form.key) _leaveActiveForm();
       widget.state.activeFormKey = form.key;
       _autofocusActiveForm = !isCorrect;
     });
@@ -153,25 +148,22 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     _tryRecordCompletion();
   }
 
-  void _recordIncorrectIfLeavingActiveForm({bool includeEmpty = false}) {
-    if (widget.state.completionHandled) return;
-
+  // The active input is replaced rather than unfocused when switching forms,
+  // so leaving it is recorded here instead of relying on focus.
+  void _leaveActiveForm() {
     for (final form in _forms) {
       if (form.key == widget.state.activeFormKey) {
-        final value = widget.state.getUserInput(form.key);
-        if (!_isCorrect(form) && (includeEmpty || value.isNotEmpty)) {
-          widget.state.markIncorrectAnswer(form.key);
-        }
+        widget.state.attempt.leaveField(widget.state.answerField(form));
         return;
       }
     }
   }
 
   void _onAnswerChanged(DoushiPracticeForm form, String value) {
-    if (widget.state.completionHandled) return;
+    if (widget.state.attempt.completionHandled) return;
     final status = universalTextInputStatus(
       value: value,
-      correctValues: _correctValues(form),
+      correctValues: widget.state.correctValues(form),
     );
 
     setState(() {
@@ -207,7 +199,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
   void _tryRecordCompletion() {
     if (!_allFormsCorrect ||
-        widget.state.completionHandled ||
+        widget.state.attempt.completionHandled ||
         _completionWritePending) {
       return;
     }
@@ -217,10 +209,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
   Future<void> _recordCompletion() async {
     late int completedPracticeCount;
-    final isPerfectRun =
-        !widget.state.usedHint && !widget.state.hadIncorrectAnswer;
+    final attempt = widget.state.attempt;
     try {
-      completedPracticeCount = isPerfectRun && _masteryCount < 3
+      completedPracticeCount = attempt.countsTowardMastery && _masteryCount < 3
           ? await widget.onCompleted()
           : _masteryCount;
     } on Exception {
@@ -231,30 +222,30 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
     if (!mounted) return;
     setState(() {
-      widget.state.completionHandled = true;
+      attempt.completionHandled = true;
       _completionWritePending = false;
       _masteryCount = completedPracticeCount.clamp(0, 3);
       _autofocusActiveForm = false;
     });
 
-    final message = widget.state.usedHint
-        ? NA.t('hint_used_mastery_unchanged')
-        : widget.state.hadIncorrectAnswer
-            ? NA.t('doushi_imperfect_message')
-            : NA.t(
-                completedPracticeCount >= 3
-                    ? 'doushi_mastered_message'
-                    : 'doushi_complete_message',
-                inserts: [
-                  _forms.length.toString(),
-                  widget.state.doushi.infinitive,
-                ],
-              );
+    final message = switch (attempt.outcome) {
+      AttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+      AttemptOutcome.corrected => NA.t('doushi_imperfect_message'),
+      AttemptOutcome.perfect => NA.t(
+          completedPracticeCount >= 3
+              ? 'doushi_mastered_message'
+              : 'doushi_complete_message',
+          inserts: [
+            _forms.length.toString(),
+            widget.state.doushi.infinitive,
+          ],
+        ),
+    };
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: message,
       actionLabel: NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
-      usedHint: widget.state.usedHint,
+      usedHint: attempt.usedHint,
     );
     if (shouldContinue == true && mounted) widget.onNextVerb();
   }
@@ -282,9 +273,10 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: _buildActiveQuestion(context),
         ),
+        const SizedBox(height: 12),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
             child: _buildFormGrid(context),
           ),
         ),
@@ -381,19 +373,12 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
                 ),
               ),
               const SizedBox(width: 8),
-              for (var index = 0; index < 3; index++)
-                Container(
-                  key: ValueKey('doushi-mastery-$index'),
-                  width: 18,
-                  height: 7,
-                  margin: const EdgeInsets.only(right: 4),
-                  decoration: BoxDecoration(
-                    color: index < _masteryCount
-                        ? colorScheme.primary
-                        : colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                ),
+              NaMasteryDashes(
+                completedCount: _masteryCount,
+                segmentWidth: 18,
+                segmentHeight: 7,
+                spacing: 4,
+              ),
             ],
           ),
         ],
@@ -408,7 +393,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     );
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final usedHint = widget.state.hintedFormKeys.contains(form.key);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,16 +415,12 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         const SizedBox(height: 6),
         NaUniversalTextInputWrapper(
           key: ValueKey('${widget.state.doushi.infinitive}:${form.key}'),
+          attempt: widget.state.attempt,
+          fieldKey: form.key,
           value: widget.state.getUserInput(form.key),
-          correctValues: _correctValues(form),
+          correctValues: widget.state.correctValues(form),
           onChanged: (value) => _onAnswerChanged(form, value),
-          onHintUsed: () => widget.state.hintedFormKeys.add(form.key),
-          showHintString: false,
-          showMaxLength: false,
-          usedHint: usedHint,
-          readOnly: widget.state.completionHandled,
           autofocus: _autofocusActiveForm,
-          showIncorrect: widget.state.incorrectFormKeys.contains(form.key),
         ),
       ],
     );
@@ -541,7 +521,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       key: ValueKey('doushi-cell-${form.key}'),
       answer: form.answer.kanaWord,
       isSolved: _isCorrect(form),
-      isHinted: widget.state.hintedFormKeys.contains(form.key),
+      isHinted: widget.state.attempt.isHinted(form.key),
       isSelected: widget.state.activeFormKey == form.key,
       reduceMotion: MediaQuery.of(context).disableAnimations,
       onTap: () => _selectForm(form),
@@ -568,6 +548,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
               height: 52,
               child: OutlinedButton(
                 onPressed: () {
+                  widget.state.attempt.leaveQuestion(widget.state.answerFields);
                   FocusManager.instance.primaryFocus?.unfocus();
                   _autofocusActiveForm = false;
                   widget.onPrevious();
@@ -615,7 +596,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             child: FilledButton(
               onPressed: () {
                 setState(() {
-                  _recordIncorrectIfLeavingActiveForm(includeEmpty: true);
+                  widget.state.attempt.leaveQuestion(widget.state.answerFields);
                   _autofocusActiveForm = false;
                 });
                 FocusManager.instance.primaryFocus?.unfocus();

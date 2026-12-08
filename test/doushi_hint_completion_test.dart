@@ -18,17 +18,18 @@ void main() {
 
   test('clearing keeps hints, wrong answers and completion', () {
     final state = DoushiExerciseState(doushi: _testVerb())
-      ..updateUserInput('present_positive', 'x')
-      ..markIncorrectAnswer('present_positive')
+      ..updateUserInput('present_positive', 'x');
+    state.attempt
+      ..leaveField(state.answerField(state.forms.first))
+      ..useHint('present_negative')
       ..completionHandled = true;
-    state.hintedFormKeys.add('present_negative');
 
     state.clear();
 
     expect(state.userInput, isEmpty);
-    expect(state.usedHint, isTrue);
-    expect(state.hadIncorrectAnswer, isTrue);
-    expect(state.completionHandled, isTrue);
+    expect(state.attempt.usedHint, isTrue);
+    expect(state.attempt.hadIncorrectAnswer, isTrue);
+    expect(state.attempt.completionHandled, isTrue);
   });
 
   testWidgets('hinted completion shows feedback without advancing mastery',
@@ -71,7 +72,7 @@ void main() {
     await tester
         .tap(find.byTooltip('Tap to reveal the next part of the answer'));
     await tester.pump();
-    expect(state.usedHint, isTrue);
+    expect(state.attempt.usedHint, isTrue);
 
     await tester.enterText(find.byType(TextField), 'あう');
     await tester.pump();

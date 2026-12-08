@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
+import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,17 +96,17 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     );
   }
 
-  String _inputKey(PhraseAnswer answer) =>
-      answer.phraseParts.map((part) => part.text).join();
-
   bool get _allAnswersCorrect => widget.state.kanji.phraseAnswers.every(
         (answer) =>
-            widget.state.getUserInput(_inputKey(answer)) == answer.answer,
+            widget.state.getUserInput(KanjiExerciseState.inputKey(answer)) ==
+            answer.answer,
       );
 
   bool get _hasEnteredAnswer => widget.state.kanji.phraseAnswers.any(
-        (answer) =>
-            widget.state.getUserInput(_inputKey(answer)).trim().isNotEmpty,
+        (answer) => widget.state
+            .getUserInput(KanjiExerciseState.inputKey(answer))
+            .trim()
+            .isNotEmpty,
       );
 
   void _onAnswerChanged(String key, String value, String expectedAnswer) {
@@ -113,11 +115,16 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     if (_allAnswersCorrect &&
-        !widget.state.completionHandled &&
+        !widget.state.attempt.completionHandled &&
         !_completionWritePending) {
       _completionWritePending = true;
       unawaited(_recordCompletion());
     }
+  }
+
+  void _leaveQuestion(VoidCallback leave) {
+    widget.state.attempt.leaveQuestion(widget.state.answerFields);
+    leave();
   }
 
   void _clearAnswers() {
@@ -126,33 +133,36 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   }
 
   Future<void> _recordCompletion() async {
+    final attempt = widget.state.attempt;
     late int completedPracticeCount;
     try {
-      completedPracticeCount = widget.state.usedHint
-          ? widget.masteryCount
-          : await widget.onCompleted();
+      completedPracticeCount = attempt.countsTowardMastery
+          ? await widget.onCompleted()
+          : widget.masteryCount;
     } on Exception {
       _completionWritePending = false;
       if (mounted) _showSaveError();
       return;
     }
 
-    widget.state.completionHandled = true;
+    attempt.completionHandled = true;
     _completionWritePending = false;
     if (!mounted) return;
 
     setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
-    final masteryMessage = widget.state.usedHint
-        ? NA.t('hint_used_mastery_unchanged')
-        : NA.t(
-            'kanji_mastery_message',
-            inserts: [_masteryCount.toString()],
-          );
+    final masteryMessage = switch (attempt.outcome) {
+      AttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+      AttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
+      AttemptOutcome.perfect => NA.t(
+          'kanji_mastery_message',
+          inserts: [_masteryCount.toString()],
+        ),
+    };
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: masteryMessage,
       actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
-      usedHint: widget.state.usedHint,
+      usedHint: attempt.usedHint,
     );
     if (shouldContinue == true && mounted) widget.onNextKanji();
   }
@@ -304,7 +314,8 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                 ),
               ),
             ),
-            if (widget.state.completionHandled && !widget.state.usedHint)
+            if (widget.state.attempt.completionHandled &&
+                widget.state.attempt.countsTowardMastery)
               Positioned(
                 top: -7,
                 right: -7,
@@ -359,23 +370,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                     ),
                   ),
                   const SizedBox(width: 7),
-                  Wrap(
-                    spacing: 3,
-                    runSpacing: 3,
-                    children: [
-                      for (var index = 0; index < 3; index++)
-                        Container(
-                          width: 14,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: index < _masteryCount
-                                ? colorScheme.primary
-                                : colorScheme.outlineVariant,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                        ),
-                    ],
-                  ),
+                  NaMasteryDashes(completedCount: _masteryCount),
                 ],
               ),
             ],
@@ -423,10 +418,10 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final themeColors = theme.extension<NaleluThemeColors>();
-    final key = _inputKey(answer);
+    final key = KanjiExerciseState.inputKey(answer);
     final value = widget.state.getUserInput(key);
     final isCorrect = value == answer.answer;
-    final correctColor = widget.state.hintedAnswerKeys.contains(key)
+    final correctColor = widget.state.attempt.isHinted(key)
         ? themeColors?.hintedCorrect ?? colorScheme.secondary
         : colorScheme.tertiary;
 
@@ -469,14 +464,12 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           const SizedBox(height: 10),
           NaUniversalTextInputWrapper(
             key: const ValueKey('kanji-answer-entry'),
+            attempt: widget.state.attempt,
+            fieldKey: key,
             value: value,
             correctValues: [answer.answer],
-            usedHint: widget.state.hintedAnswerKeys.contains(key),
-            showMaxLength: false,
-            showHintString: false,
             onChanged: (newValue) =>
                 _onAnswerChanged(key, newValue, answer.answer),
-            onHintUsed: () => widget.state.hintedAnswerKeys.add(key),
           ),
         ],
       ),
@@ -503,7 +496,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
               width: 52,
               height: 52,
               child: OutlinedButton(
-                onPressed: widget.onPrevious,
+                onPressed: () => _leaveQuestion(widget.onPrevious),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colorScheme.primary,
                   side: BorderSide(color: colorScheme.outlineVariant),
@@ -549,8 +542,8 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                 onPressed: !hasEnteredAnswer
                     ? null
                     : widget.isLastKanji
-                        ? Navigator.of(context).maybePop
-                        : widget.onNext,
+                        ? () => _leaveQuestion(Navigator.of(context).maybePop)
+                        : () => _leaveQuestion(widget.onNext),
                 style: FilledButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,

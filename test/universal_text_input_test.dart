@@ -72,4 +72,40 @@ void main() {
     expect(find.byType(RewardCheckBadge), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
   });
+
+  testWidgets('reports the current text when focus is lost', (tester) async {
+    var value = '';
+    final lostWith = <String>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => UniversalTextInput(
+              value: value,
+              correctValues: const ['あう'],
+              hintTooltip: 'Hint',
+              onFocusLost: lostWith.add,
+              onChanged: (nextValue) {
+                // Like the exercises: unfocus on completion, before the
+                // parent rebuilds with the new value.
+                if (nextValue == 'あう') {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                }
+                setState(() => value = nextValue);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'あ');
+    await tester.pump();
+    expect(lostWith, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'あう');
+    await tester.pumpAndSettle();
+    expect(lostWith, ['あう']);
+  });
 }

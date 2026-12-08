@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 
 class CountExerciseState {
   final IconData icon;
@@ -10,8 +11,9 @@ class CountExerciseState {
   final String counter;
   final bool isSino;
   String userInput = '';
-  bool usedHint = false;
-  bool completionHandled = false;
+  AnswerAttempt attempt = AnswerAttempt();
+
+  static const answerKey = 'answer';
 
   CountExerciseState({
     required this.icon,
@@ -28,12 +30,11 @@ class CountExerciseState {
 
   bool get isCorrect => correctAnswers.contains(userInput);
 
-  void markCompleted() {
-    completionHandled = true;
-  }
+  AnswerField get answerField =>
+      (key: answerKey, value: userInput, correctValues: correctAnswers);
 
-  /// Clears the typed answer only. The hint and completion flags stay so
-  /// clearing can't turn a hinted answer into an unassisted one.
+  /// Clears the typed answer only; [attempt] keeps its hint and wrong
+  /// answers.
   void clear() {
     userInput = '';
   }
@@ -51,7 +52,6 @@ class CountExerciseState {
         'counter': counter,
         'isSino': isSino,
         'userInput': userInput,
-        'usedHint': usedHint,
-        'completionHandled': completionHandled,
+        'attempt': attempt.toJson(),
       };
 }
