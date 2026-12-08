@@ -1,15 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 
 class CountGenerator {
-  static CountExerciseState createExercise(int index) {
-    var random = Nrs.getRandomNumber(min: 0, max: 12);
+  /// A question from a random one of [categories].
+  static CountExerciseState createRandomExercise(
+    Iterable<CountCategory> categories,
+  ) {
+    final options = categories.toList();
+    if (options.isEmpty) {
+      throw ArgumentError.value(categories, 'categories', 'Must not be empty.');
+    }
+    return createExercise(
+      options[Nrs.getRandomNumber(min: 0, max: options.length)],
+    );
+  }
 
-    switch (random) {
-      case 0:
+  static CountExerciseState createExercise(CountCategory category) {
+    switch (category) {
+      case CountCategory.months:
         final count = Nrs.getRandomNumber(min: 1, max: 11);
         return CountExerciseState(
           isSino: true,
@@ -21,7 +33,7 @@ class CountGenerator {
           counter: 'ヶ月',
         );
 
-      case 1:
+      case CountCategory.days:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
@@ -33,7 +45,7 @@ class CountGenerator {
           counter: '日',
         );
 
-      case 2:
+      case CountCategory.years:
         final count = NA.getRandomSinoNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
@@ -50,7 +62,7 @@ class CountGenerator {
           counter: '年',
         );
 
-      case 3:
+      case CountCategory.smallAnimals:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
@@ -62,7 +74,7 @@ class CountGenerator {
           counter: '匹',
         );
 
-      case 4:
+      case CountCategory.bigAnimals:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
@@ -74,7 +86,7 @@ class CountGenerator {
           counter: '頭',
         );
 
-      case 5:
+      case CountCategory.fishes:
         final count = NA.getRandomSinoNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -92,7 +104,7 @@ class CountGenerator {
           counter: '尾',
         );
 
-      case 6:
+      case CountCategory.birdsRabbits:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -105,7 +117,7 @@ class CountGenerator {
           counter: '羽',
         );
 
-      case 7:
+      case CountCategory.people:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -118,7 +130,7 @@ class CountGenerator {
           counter: '人',
         );
 
-      case 8:
+      case CountCategory.longThings:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -132,7 +144,7 @@ class CountGenerator {
           counter: '本',
         );
 
-      case 9:
+      case CountCategory.books:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -145,7 +157,7 @@ class CountGenerator {
           counter: '冊',
         );
 
-      case 10:
+      case CountCategory.slices:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -158,7 +170,7 @@ class CountGenerator {
           counter: '枚',
         );
 
-      case 11:
+      case CountCategory.machinesFurniture:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
@@ -171,7 +183,7 @@ class CountGenerator {
           counter: '台',
         );
 
-      case 12:
+      case CountCategory.generalThings:
         final count = Nrs.getRandomNumber(min: 1, max: 9);
 
         return CountExerciseState(
@@ -184,8 +196,6 @@ class CountGenerator {
           counter: '',
         );
     }
-
-    throw StateError('Unexpected count exercise type: $random');
   }
 
   static CountExerciseState restoreExercise(Map<String, dynamic> json) {
@@ -221,7 +231,8 @@ class CountGenerator {
       isSino: isSino,
     )
       ..userInput = userInput
-      ..attempt = AnswerAttempt.fromJson(json['attempt']);
+      ..attempt = AnswerAttempt.fromJson(json['attempt'])
+      ..resultRecorded = json['resultRecorded'] == true;
   }
 
   static IconData _iconForCategory(String categoryKey) => switch (categoryKey) {

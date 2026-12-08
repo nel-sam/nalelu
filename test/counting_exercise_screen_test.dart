@@ -5,6 +5,8 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
+import 'package:nalelu/state/suuji/count/count_study_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -17,7 +19,7 @@ void main() {
   testWidgets('keeps the navigation above the ad at the bottom of the screen',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await SharedPreferences.getInstance();
+    final store = await CountStudyStore.load();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -31,7 +33,10 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
-        home: const CountingExercise(),
+        home: CountingExercise(
+          store: store,
+          categories: CountCategory.values,
+        ),
       ),
     );
     await tester.pumpAndSettle();

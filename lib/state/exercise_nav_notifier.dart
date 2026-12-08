@@ -8,6 +8,7 @@ import 'package:nalelu/state/kanji/kanji_generator.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/manga/manga_generator.dart';
 import 'package:nalelu/state/suuji/age/age_generator.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_generator.dart';
 import 'package:nrs_flutter_lib/constants.dart';
@@ -37,7 +38,8 @@ class ExerciseNavNotifier extends ChangeNotifier {
         _maxIndex = maxExerciseCount != 9999
             ? maxExerciseCount
             : countExerciseCount - 1;
-        createExercise = CountGenerator.createExercise;
+        createExercise =
+            (_) => CountGenerator.createRandomExercise(CountCategory.values);
         break;
       case ExerciseType.age:
         _maxIndex =

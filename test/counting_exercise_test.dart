@@ -12,6 +12,7 @@ import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -42,7 +43,10 @@ void main() {
       }),
     });
 
-    final session = CountExerciseSession(itemCount: 3);
+    final session = CountExerciseSession(
+      itemCount: 3,
+      categories: CountCategory.values,
+    );
     await session.initialize();
 
     expect(session.currentIndex, 0);
@@ -52,7 +56,10 @@ void main() {
   });
 
   test('clearing keeps the hint so the answer stays hinted', () async {
-    final session = CountExerciseSession(itemCount: 3);
+    final session = CountExerciseSession(
+      itemCount: 3,
+      categories: CountCategory.values,
+    );
     await session.initialize();
 
     session.activeState.attempt.useHint(CountExerciseState.answerKey);
@@ -66,7 +73,10 @@ void main() {
   });
 
   test('stops at the last question instead of wrapping around', () async {
-    final session = CountExerciseSession(itemCount: 3);
+    final session = CountExerciseSession(
+      itemCount: 3,
+      categories: CountCategory.values,
+    );
     await session.initialize();
 
     session.setNext();
@@ -79,7 +89,10 @@ void main() {
   });
 
   test('saves the session for later analysis', () async {
-    final session = CountExerciseSession(itemCount: 3);
+    final session = CountExerciseSession(
+      itemCount: 3,
+      categories: CountCategory.values,
+    );
     await session.initialize();
 
     session.updateAnswer('じゅう');
