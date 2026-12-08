@@ -8,8 +8,10 @@ enum AttemptOutcome { perfect, hinted, corrected }
 /// The rules every exercise uses to judge one question.
 ///
 /// - Using a hint on any field makes the attempt [AttemptOutcome.hinted].
-/// - Leaving a field that holds a wrong answer, or leaving the question while
-///   any field is unfinished, makes it [AttemptOutcome.corrected].
+/// - Leaving a field that holds a wrong answer, or moving on to the next
+///   question while any field is unfinished, makes it
+///   [AttemptOutcome.corrected]. Going back to an earlier question doesn't
+///   count as leaving: exercises only call [leaveQuestion] on Next.
 /// - Clearing the typed answers resets neither, so Clear can't turn an
 ///   assisted or imperfect attempt into a perfect one.
 /// - Only a perfect attempt counts toward mastery.
@@ -42,7 +44,7 @@ class AnswerAttempt {
     _markIfUnfinished(field);
   }
 
-  /// The user moved to another question. Every unfinished field counts,
+  /// The user moved on to the next question. Every unfinished field counts,
   /// empty ones included, so skipping and coming back isn't a perfect run.
   void leaveQuestion(Iterable<AnswerField> fields) {
     for (final field in fields) {

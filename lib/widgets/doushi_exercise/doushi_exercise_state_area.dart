@@ -547,8 +547,8 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
               width: 52,
               height: 52,
               child: OutlinedButton(
+                // Going back is free; only Next counts as leaving the verb.
                 onPressed: () {
-                  widget.state.attempt.leaveQuestion(widget.state.answerFields);
                   FocusManager.instance.primaryFocus?.unfocus();
                   _autofocusActiveForm = false;
                   widget.onPrevious();

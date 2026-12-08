@@ -5,7 +5,7 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/shared/settings_screen.dart';
-import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
+import 'package:nalelu/widgets/menus/counting_categories/counting_categories_menu.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 
 class NumbersMenu extends StatelessWidget {
@@ -109,7 +109,7 @@ class NumbersMenu extends StatelessWidget {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => const CountingExercise(),
+                            builder: (_) => const CountingCategoriesMenu(),
                           ),
                         );
                       },

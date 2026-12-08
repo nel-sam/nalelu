@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 
 class CountExerciseState {
@@ -12,6 +13,10 @@ class CountExerciseState {
   final bool isSino;
   String userInput = '';
   AnswerAttempt attempt = AnswerAttempt();
+
+  /// Whether this question's result went into the category's % correct.
+  /// Each question counts once, at completion or when first left unfinished.
+  bool resultRecorded = false;
 
   static const answerKey = 'answer';
 
@@ -27,6 +32,10 @@ class CountExerciseState {
   });
 
   String get expectedAnswer => correctAnswers.first;
+
+  CountCategory get category =>
+      CountCategory.fromKey(categoryKey) ??
+      (throw StateError('Unknown counting category: $categoryKey'));
 
   bool get isCorrect => correctAnswers.contains(userInput);
 
@@ -53,5 +62,6 @@ class CountExerciseState {
         'isSino': isSino,
         'userInput': userInput,
         'attempt': attempt.toJson(),
+        'resultRecorded': resultRecorded,
       };
 }

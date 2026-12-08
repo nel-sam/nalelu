@@ -74,15 +74,17 @@ class _JikanExerciseScreen extends StatelessWidget {
                                     ),
                                     state: state,
                                     canGoPrevious: nav.currentIndex > 0,
-                                    onPrevious: () =>
-                                        _changeQuestion(state, nav.setPrevious),
+                                    onPrevious: () {
+                                      FocusManager.instance.primaryFocus
+                                          ?.unfocus();
+                                      nav.setPrevious();
+                                    },
                                     onClear: () {
                                       FocusManager.instance.primaryFocus
                                           ?.unfocus();
                                       nav.clearInput();
                                     },
-                                    onNext: () =>
-                                        _changeQuestion(state, nav.setNext),
+                                    onNext: () => _goNext(state, nav),
                                     onStateChanged: () => _checkCompletion(
                                       context,
                                       nav,
@@ -113,10 +115,11 @@ class _JikanExerciseScreen extends StatelessWidget {
     );
   }
 
-  void _changeQuestion(JikanExerciseState state, VoidCallback change) {
+  /// Only Next counts as leaving a question; Previous is free.
+  void _goNext(JikanExerciseState state, ExerciseNavNotifier nav) {
     state.attempt.leaveQuestion(state.answerFields);
     FocusManager.instance.primaryFocus?.unfocus();
-    change();
+    nav.setNext();
   }
 
   Future<void> _checkCompletion(
@@ -146,7 +149,7 @@ class _JikanExerciseScreen extends StatelessWidget {
     if (nav.isLast) {
       Navigator.of(context).maybePop();
     } else {
-      _changeQuestion(state, nav.setNext);
+      _goNext(state, nav);
     }
   }
 
