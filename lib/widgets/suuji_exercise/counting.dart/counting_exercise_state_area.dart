@@ -110,22 +110,32 @@ class CountingExerciseStateArea extends StatelessWidget {
           onPressed: () {
             final countingGuidance = NA.t(
               state.isSino ? 'use_sino' : 'use_native',
-              inserts: [
-                state.label.toLowerCase(),
-                '${state.count}${state.counter}',
-              ],
+              inserts: [state.label.toLowerCase()],
             );
             final examples = state.examples;
             final description = examples == null
                 ? countingGuidance
                 : '$countingGuidance\n\n'
                     '${NA.t('countExamples', inserts: [examples])}';
+            final numberExamples = state.isSino
+                ? const [
+                    NCoachTipExample(number: '1', reading: 'いち'),
+                    NCoachTipExample(number: '2', reading: 'に'),
+                    NCoachTipExample(number: '3', reading: 'さん'),
+                  ]
+                : const [
+                    NCoachTipExample(number: '1', reading: 'ひとつ'),
+                    NCoachTipExample(number: '2', reading: 'ふたつ'),
+                    NCoachTipExample(number: '3', reading: 'みっつ'),
+                  ];
             showCoachTipSheet(
               context: context,
               coachLabel: NA.t('coachTip'),
               avatar: '師',
               title: state.label,
               description: description,
+              examplesTitle: NA.t('sinoNumbersShort'),
+              examples: numberExamples,
               linkText: NA.t('seeNumberChart'),
               onLinkPressed: () {
                 Navigator.of(context).pop();

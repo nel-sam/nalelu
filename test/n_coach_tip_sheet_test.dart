@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_coach_tip_sheet.dart';
 
 void main() {
   testWidgets('renders the tip and invokes its chart action', (tester) async {
