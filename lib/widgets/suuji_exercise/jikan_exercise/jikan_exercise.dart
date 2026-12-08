@@ -5,12 +5,10 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
+import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:provider/provider.dart';
 
 class JikanExercise extends StatelessWidget {
@@ -101,22 +99,9 @@ class _JikanExerciseScreen extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                child: NFooterMenu(
-                  buttons: [
-                    HomeButtonWrapper(),
-                    NFooterButton(
-                      text: NA.t('numberChart'),
-                      icon: Icons.list,
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => NumberChart(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                child: NaChartButton(
+                  text: NA.t('numberChart'),
+                  chart: (_) => const NumberChart(),
                 ),
               ),
             ],

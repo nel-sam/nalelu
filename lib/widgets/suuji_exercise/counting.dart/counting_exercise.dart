@@ -5,11 +5,9 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
+import 'package:nalelu/widgets/shared/na_chart_button.dart';
 
 class CountingExercise extends StatefulWidget {
   const CountingExercise({super.key});
@@ -73,22 +71,9 @@ class _CountingExerciseState extends State<CountingExercise> {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                    child: NFooterMenu(
-                      buttons: [
-                        HomeButtonWrapper(),
-                        NFooterButton(
-                          text: NA.t('numberChart'),
-                          icon: Icons.list,
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => NumberChart(),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                    child: NaChartButton(
+                      text: NA.t('numberChart'),
+                      chart: (_) => const NumberChart(),
                     ),
                   ),
                 ],

@@ -7,9 +7,7 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
 import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
-import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
+import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:provider/provider.dart';
 
 class DoushiExercise extends StatefulWidget {
@@ -94,27 +92,15 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                   },
                 ),
               ),
+              persistentFooterAlignment: AlignmentDirectional.center,
               persistentFooterButtons: [
-                NFooterMenu(
-                  buttons: [
-                    HomeButtonWrapper(),
-                    NFooterButton(
-                      text: NA.t('verbChart'),
-                      icon: Icons.list,
-                      onPressed: () {
-                        final DoushiExerciseState state = exerciseContext
-                            .read<ExerciseNavNotifier>()
-                            .getActive();
-                        Navigator.push(
-                          exerciseContext,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                VerbChart(doushi: state.doushi),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                NaChartButton(
+                  text: NA.t('verbChart'),
+                  chart: (_) {
+                    final DoushiExerciseState state =
+                        exerciseContext.read<ExerciseNavNotifier>().getActive();
+                    return VerbChart(doushi: state.doushi);
+                  },
                 ),
               ],
             ),
