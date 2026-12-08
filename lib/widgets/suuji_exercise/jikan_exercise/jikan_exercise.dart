@@ -5,7 +5,8 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_coach_tip_sheet.dart';
+import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
+import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
@@ -262,28 +263,11 @@ class _JikanExerciseScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => showCoachTipSheet(
+                  onPressed: () => showNaCoachTipSheet(
                     context: context,
-                    coachLabel: NA.t('coachTip'),
-                    avatar: '師',
                     title: NA.t('typeTheTime'),
                     description: NA.t('timeDesc'),
-                    examplesTitle: NA.t('sinoNumbersShort'),
-                    examples: const [
-                      NCoachTipExample(number: '1', reading: 'いち'),
-                      NCoachTipExample(number: '2', reading: 'に'),
-                      NCoachTipExample(number: '3', reading: 'さん'),
-                    ],
-                    linkText: NA.t('seeNumberChart'),
-                    onLinkPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const NumberChart(),
-                        ),
-                      );
-                    },
-                    dismissText: NA.t('gotIt'),
+                    numbers: CoachTipNumbers.sino,
                   ),
                   tooltip: NA.t('information'),
                   icon: const Icon(Icons.info_outline),

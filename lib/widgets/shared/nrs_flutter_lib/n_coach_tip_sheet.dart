@@ -9,7 +9,7 @@ Future<void> showCoachTipSheet({
   String examplesTitle = '',
   List<NCoachTipExample> examples = const [],
   required String linkText,
-  required VoidCallback onLinkPressed,
+  required WidgetBuilder linkDestination,
   required String dismissText,
 }) {
   return showModalBottomSheet<void>(
@@ -27,7 +27,7 @@ Future<void> showCoachTipSheet({
         examplesTitle: examplesTitle,
         examples: examples,
         linkText: linkText,
-        onLinkPressed: onLinkPressed,
+        linkDestination: linkDestination,
         dismissText: dismissText,
       ),
     ),
@@ -54,7 +54,7 @@ class NCoachTipSheet extends StatelessWidget {
     required this.examplesTitle,
     required this.examples,
     required this.linkText,
-    required this.onLinkPressed,
+    required this.linkDestination,
     required this.dismissText,
   }) : super(key: key);
 
@@ -65,7 +65,10 @@ class NCoachTipSheet extends StatelessWidget {
   final String examplesTitle;
   final List<NCoachTipExample> examples;
   final String linkText;
-  final VoidCallback onLinkPressed;
+
+  /// The page the link opens. The sheet closes first, so the page opens on
+  /// top of the screen that showed the tip.
+  final WidgetBuilder linkDestination;
   final String dismissText;
 
   @override
@@ -182,7 +185,12 @@ class NCoachTipSheet extends StatelessWidget {
             ],
             const SizedBox(height: 24),
             TextButton.icon(
-              onPressed: onLinkPressed,
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator
+                    .push(MaterialPageRoute<void>(builder: linkDestination));
+              },
               icon: const Icon(Icons.format_list_bulleted),
               label: Text(linkText),
               style: TextButton.styleFrom(

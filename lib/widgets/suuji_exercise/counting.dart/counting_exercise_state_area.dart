@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_coach_tip_sheet.dart';
-import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
+import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
+import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 
 class CountingExerciseStateArea extends StatelessWidget {
   const CountingExerciseStateArea({
@@ -117,35 +117,12 @@ class CountingExerciseStateArea extends StatelessWidget {
                 ? countingGuidance
                 : '$countingGuidance\n\n'
                     '${NA.t('countExamples', inserts: [examples])}';
-            final numberExamples = state.isSino
-                ? const [
-                    NCoachTipExample(number: '1', reading: 'いち'),
-                    NCoachTipExample(number: '2', reading: 'に'),
-                    NCoachTipExample(number: '3', reading: 'さん'),
-                  ]
-                : const [
-                    NCoachTipExample(number: '1', reading: 'ひとつ'),
-                    NCoachTipExample(number: '2', reading: 'ふたつ'),
-                    NCoachTipExample(number: '3', reading: 'みっつ'),
-                  ];
-            showCoachTipSheet(
+            showNaCoachTipSheet(
               context: context,
-              coachLabel: NA.t('coachTip'),
-              avatar: '師',
               title: state.label,
               description: description,
-              examplesTitle: NA.t('sinoNumbersShort'),
-              examples: numberExamples,
-              linkText: NA.t('seeNumberChart'),
-              onLinkPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const NumberChart(),
-                  ),
-                );
-              },
-              dismissText: NA.t('gotIt'),
+              numbers:
+                  state.isSino ? CoachTipNumbers.sino : CoachTipNumbers.native,
             );
           },
           tooltip: NA.t('information'),
