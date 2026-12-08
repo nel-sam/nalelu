@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/services/lang-coach-service.dart';
+import 'package:nalelu/services/lang_coach_service.dart';
 
 /// Friendly error view with a retry button, shared by the question-loading
 /// and results-fetching states of the Coach.
@@ -10,11 +10,11 @@ class CoachError extends StatelessWidget {
   final VoidCallback onRetry;
 
   const CoachError({
-    Key? key,
+    super.key,
     required this.message,
     required this.error,
     required this.onRetry,
-  }) : super(key: key);
+  });
 
   bool get _isRateLimited =>
       error is LangCoachException &&

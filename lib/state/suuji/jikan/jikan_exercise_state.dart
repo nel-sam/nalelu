@@ -1,3 +1,5 @@
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+
 class JikanExerciseState {
   List<String> correctHours;
   String userHour = '';
@@ -5,6 +7,7 @@ class JikanExerciseState {
   String userMin = '';
   List<String> correctSecs;
   String userSec = '';
+  final AnswerAttempt attempt = AnswerAttempt();
   String hour;
   String min;
   String sec;
@@ -18,39 +21,47 @@ class JikanExerciseState {
     required this.correctSecs,
   });
 
-  clear() {
-    this.userHour = '';
-    this.userMin = '';
-    this.userSec = '';
+  // The inputs accept only the first spelling of each unit.
+  AnswerField get hourField => (
+        key: 'hour',
+        value: userHour,
+        correctValues: correctHours.take(1).toList()
+      );
+  AnswerField get minuteField => (
+        key: 'minute',
+        value: userMin,
+        correctValues: correctMins.take(1).toList()
+      );
+  AnswerField get secondField => (
+        key: 'second',
+        value: userSec,
+        correctValues: correctSecs.take(1).toList()
+      );
+
+  List<AnswerField> get answerFields => [hourField, minuteField, secondField];
+
+  /// Clears the typed answers only; [attempt] keeps its hints and wrong
+  /// answers.
+  void clear() {
+    userHour = '';
+    userMin = '';
+    userSec = '';
   }
 
-  bool getIsCorrect() {
-    return this.correctHours.contains(this.userHour) &&
-        this.correctMins.contains(this.userMin) &&
-        this.correctSecs.contains(this.userSec);
+  bool get isAnswerComplete =>
+      correctHours.contains(userHour) &&
+      correctMins.contains(userMin) &&
+      correctSecs.contains(userSec);
+
+  void updateHour(String input) {
+    userHour = input;
   }
 
-  bool getIsHourCorrect() {
-    return this.correctHours.contains(this.userHour);
+  void updateMin(String input) {
+    userMin = input;
   }
 
-  bool getIsSecCorrect() {
-    return this.correctSecs.contains(this.userSec);
-  }
-
-  bool getIsMinCorrect() {
-    return this.correctMins.contains(this.userMin);
-  }
-
-  updateHour(String input) {
-    this.userHour = input;
-  }
-
-  updateMin(String input) {
-    this.userMin = input;
-  }
-
-  updateSec(String input) {
-    this.userSec = input;
+  void updateSec(String input) {
+    userSec = input;
   }
 }

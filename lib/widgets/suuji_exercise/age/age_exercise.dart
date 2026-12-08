@@ -1,24 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/age/age_notifier.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nalelu/widgets/shared/home_button_wrapper.dart';
 import 'package:nalelu/widgets/shared/nav_header_wrapper.dart';
 import 'package:nalelu/widgets/suuji_exercise/age/age_exercise_state_area.dart';
-import 'package:nalelu/widgets/suuji_exercise/number_chart.dart';
+import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
+import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:provider/provider.dart';
 
 class AgeExercise extends StatelessWidget {
   final int numberOfAgeExercises;
 
-  AgeExercise({
+  const AgeExercise({
+    super.key,
     required this.numberOfAgeExercises,
   });
   @override
@@ -26,7 +24,7 @@ class AgeExercise extends StatelessWidget {
     Widget getContent(BuildContext context) {
       return ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (context) => ExerciseNavNotifier(
-            exerciseType: ExerciseType.Age,
+            exerciseType: ExerciseType.age,
             maxExerciseCount: numberOfAgeExercises),
         child: Consumer<ExerciseNavNotifier>(
           builder: (context, navNotifier, child) {
@@ -69,24 +67,15 @@ class AgeExercise extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               getContent(context),
-              AdCard(),
             ],
           ),
         ),
+        persistentFooterAlignment: AlignmentDirectional.center,
         persistentFooterButtons: [
-          NFooterMenu(buttons: [
-            HomeButtonWrapper(),
-            NFooterButton(
-              text: NA.t('numberChart'),
-              icon: Icons.list,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => NumberChart()),
-                );
-              },
-            ),
-          ])
+          NaChartButton(
+            text: NA.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          ),
         ],
       ),
     );

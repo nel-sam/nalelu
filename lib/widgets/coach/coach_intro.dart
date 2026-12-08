@@ -1,10 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nalelu/widgets/auth/login_button.dart';
 
 class CoachIntro extends StatelessWidget {
   final VoidCallback onNext;
 
-  const CoachIntro({Key? key, required this.onNext}) : super(key: key);
+  const CoachIntro({super.key, required this.onNext});
+
+  Future<({bool isLoggedIn})> _initialize() async {
+    final result = await AuthService().verifyAuth();
+    return (isLoggedIn: result);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +44,30 @@ class CoachIntro extends StatelessWidget {
                 NA.t('coach_intro_body'),
                 textAlign: TextAlign.center,
                 style: NA.fontStyleNormal(context),
+              ),
+              FutureBuilder<({bool isLoggedIn})>(
+                future: _initialize(),
+                builder: (context, snapshot) {
+                  final isLoggedIn = snapshot.data?.isLoggedIn ?? false;
+
+                  if (isLoggedIn) {
+                    return SizedBox();
+                  }
+
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        const Spacer(),
+                        Text(
+                          NA.t('coach_login_suggestion'),
+                          textAlign: TextAlign.center,
+                          style: NA.fontStyleNormal(context),
+                        ),
+                        LoginButton(),
+                      ],
+                    ),
+                  );
+                },
               ),
               const Spacer(),
               FilledButton.icon(

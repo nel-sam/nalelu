@@ -1,168 +1,195 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 
 class CountGenerator {
-  static createExercise(int index) {
-    var random = Nrs.getRandomNumber(min: 0, max: 12);
+  /// A question from a random one of [categories].
+  static CountExerciseState createRandomExercise(
+    Iterable<CountCategory> categories,
+  ) {
+    final options = categories.toList();
+    if (options.isEmpty) {
+      throw ArgumentError.value(categories, 'categories', 'Must not be empty.');
+    }
+    return createExercise(
+      options[Nrs.getRandomNumber(min: 0, max: options.length)],
+    );
+  }
 
-    switch (random) {
-      case 0:
+  static CountExerciseState createExercise(CountCategory category) {
+    switch (category) {
+      case CountCategory.months:
         final count = Nrs.getRandomNumber(min: 1, max: 11);
         return CountExerciseState(
           isSino: true,
           icon: Icons.calendar_month_outlined,
+          categoryKey: 'months',
           label: NA.t('months'),
           count: count,
           correctAnswers: getNumberOfMonthsAnswerList(count),
           counter: 'ヶ月',
         );
 
-      case 1:
+      case CountCategory.days:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
           icon: Icons.calendar_today_outlined,
+          categoryKey: 'days',
           label: NA.t('days'),
           count: count,
           correctAnswers: getNumberOfDaysAnswerList(count),
           counter: '日',
         );
 
-      case 2:
+      case CountCategory.years:
         final count = NA.getRandomSinoNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
-          icon: Icons.wb_twighlight,
+          icon: Icons.event_available,
+          categoryKey: 'years',
           label: NA.t('years'),
           count: count.digit,
           correctAnswers: [
-            count.written + 'ねん',
-            count.kanji + '年',
-            count.written + '年',
-            count.kanji + 'ねん',
+            '${count.written}ねん',
+            '${count.kanji}年',
+            '${count.written}年',
+            '${count.kanji}ねん',
           ],
           counter: '年',
         );
 
-      case 3:
+      case CountCategory.smallAnimals:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
           icon: Icons.pets,
+          categoryKey: 'small_animals',
           label: NA.t('small_animals'),
           count: count,
           correctAnswers: getNumberOfSmallAnimalsAnswerList(count),
           counter: '匹',
         );
 
-      case 4:
+      case CountCategory.bigAnimals:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
         return CountExerciseState(
           isSino: true,
-          icon: Icons.pets,
+          icon: Icons.cruelty_free,
+          categoryKey: 'big_animals',
           label: NA.t('big_animals'),
           count: count,
           correctAnswers: getNumberOfBigAnimalsAnswerList(count),
           counter: '頭',
         );
 
-      case 5:
+      case CountCategory.fishes:
         final count = NA.getRandomSinoNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
           icon: Icons.water,
+          categoryKey: 'fishes',
           label: NA.t('fishes'),
           count: count.digit,
           correctAnswers: [
-            count.written + 'び',
-            count.kanji + '尾',
-            count.written + '尾',
-            count.kanji + 'び',
+            '${count.written}び',
+            '${count.kanji}尾',
+            '${count.written}尾',
+            '${count.kanji}び',
           ],
           counter: '尾',
         );
 
-      case 6:
+      case CountCategory.birdsRabbits:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
-          icon: Icons.pets,
+          icon: Icons.flutter_dash,
+          categoryKey: 'birds_rabbits',
           label: NA.t('birds_rabbits'),
           count: count,
           correctAnswers: getNumberOfBirdsRabbitsAnswerList(count),
           counter: '羽',
         );
 
-      case 7:
+      case CountCategory.people:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
           icon: Icons.person,
+          categoryKey: 'people',
           label: NA.t('people'),
           count: count,
           correctAnswers: getNumberOfPeopleAnswerList(count),
           counter: '人',
         );
 
-      case 8:
+      case CountCategory.longThings:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
           icon: Icons.edit,
+          categoryKey: 'long_things',
           label: NA.t('long_things'),
+          examples: NA.t('long_things_examples'),
           count: count,
           correctAnswers: getNumberOfLongThingsAnswerList(count),
           counter: '本',
         );
 
-      case 9:
+      case CountCategory.books:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
           icon: Icons.book_outlined,
+          categoryKey: 'books',
           label: NA.t('books'),
           count: count,
           correctAnswers: getNumberOfBooksAnswerList(count),
           counter: '冊',
         );
 
-      case 10:
+      case CountCategory.slices:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
           icon: Icons.local_pizza_outlined,
+          categoryKey: 'slices',
           label: NA.t('slices'),
           count: count,
           correctAnswers: getNumberOfSlicesAnswerList(count),
           counter: '枚',
         );
 
-      case 11:
+      case CountCategory.machinesFurniture:
         final count = Nrs.getRandomNumber(min: 1, max: 16);
 
         return CountExerciseState(
           isSino: true,
-          icon: Icons.car_rental_outlined,
+          icon: Icons.directions_car_outlined,
+          categoryKey: 'machines_furniture',
           label: NA.t('machines_furniture'),
           count: count,
           correctAnswers: getNumberOfMachineFurnitureAnswerList(count),
           counter: '台',
         );
 
-      case 12:
+      case CountCategory.generalThings:
         final count = Nrs.getRandomNumber(min: 1, max: 9);
 
         return CountExerciseState(
           isSino: false,
-          icon: Icons.bike_scooter,
+          icon: Icons.category_outlined,
+          categoryKey: 'general_things',
           label: NA.t('general_things'),
           count: count,
           correctAnswers: getNumberOfGeneralThinsAnswerList(count),
@@ -170,6 +197,60 @@ class CountGenerator {
         );
     }
   }
+
+  static CountExerciseState restoreExercise(Map<String, dynamic> json) {
+    final categoryKey = json['categoryKey'];
+    final label = json['label'];
+    final examples = json['examples'];
+    final count = json['count'];
+    final correctAnswers = json['correctAnswers'];
+    final counter = json['counter'];
+    final isSino = json['isSino'];
+    final userInput = json['userInput'];
+    if (categoryKey is! String ||
+        label is! String ||
+        (examples != null && examples is! String) ||
+        count is! int ||
+        correctAnswers is! List ||
+        correctAnswers.isEmpty ||
+        !correctAnswers.every((answer) => answer is String) ||
+        counter is! String ||
+        isSino is! bool ||
+        userInput is! String) {
+      throw const FormatException('Invalid saved counting question.');
+    }
+
+    return CountExerciseState(
+      icon: _iconForCategory(categoryKey),
+      categoryKey: categoryKey,
+      label: label,
+      examples: examples as String?,
+      count: count,
+      correctAnswers: correctAnswers.cast<String>(),
+      counter: counter,
+      isSino: isSino,
+    )
+      ..userInput = userInput
+      ..attempt = AnswerAttempt.fromJson(json['attempt'])
+      ..resultRecorded = json['resultRecorded'] == true;
+  }
+
+  static IconData _iconForCategory(String categoryKey) => switch (categoryKey) {
+        'months' => Icons.calendar_month_outlined,
+        'days' => Icons.calendar_today_outlined,
+        'years' => Icons.event_available,
+        'small_animals' => Icons.pets,
+        'big_animals' => Icons.cruelty_free,
+        'fishes' => Icons.water,
+        'birds_rabbits' => Icons.flutter_dash,
+        'people' => Icons.person,
+        'long_things' => Icons.edit,
+        'books' => Icons.book_outlined,
+        'slices' => Icons.local_pizza_outlined,
+        'machines_furniture' => Icons.directions_car_outlined,
+        'general_things' => Icons.category_outlined,
+        _ => throw FormatException('Unknown counting category: $categoryKey'),
+      };
 
   static List<String> getNumberOfBigAnimalsAnswerList(int count) {
     List<String> answerList = [];
@@ -329,7 +410,7 @@ class CountGenerator {
       answerList.add('じゅうにさつ');
       answerList.add('十二冊');
     } else if (count == 13) {
-      answerList.add('じゅうさんほん');
+      answerList.add('じゅうさんさつ');
       answerList.add('十三冊');
     } else if (count == 14) {
       answerList.add('じゅうよんさつ');

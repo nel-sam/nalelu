@@ -1,75 +1,70 @@
-import 'package:flutter/material.dart';
-import 'package:nalelu/na_helpers.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
-import 'package:nalelu/state/kanji/kanji_notifier.dart';
-import 'package:nalelu/widgets/kanji.dart';
+import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
+import 'package:nalelu/state/kanji/kanji_study_item.dart';
+import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
-import 'package:nalelu/widgets/shared/nav_header_wrapper.dart';
-import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 import 'package:provider/provider.dart';
 
 class KanjiExercise extends StatelessWidget {
-  final List<Kanji> selectedKanjis;
-
-  final bool shuffle;
-  final ExerciseType exerciseType;
-
-  KanjiExercise({
-    required this.shuffle,
-    required this.exerciseType,
-    required this.selectedKanjis,
+  const KanjiExercise({
+    super.key,
+    required this.studyItems,
+    required this.store,
   });
+
+  final List<KanjiStudyItem> studyItems;
+  final KanjiStudyStore store;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        appBar: Nrs.NrsAppBar(title: NA.t('kanji'), context: context),
-        body: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  AdCard(),
-                  ChangeNotifierProvider<ExerciseNavNotifier>(
-                    create: (context) => ExerciseNavNotifier(
-                        exerciseType: exerciseType,
-                        selectedKanjis: selectedKanjis,
-                        shuffle: shuffle),
-                    child: Consumer<ExerciseNavNotifier>(
-                      builder: (context, navNotifier, child) {
-                        return Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              NavHeaderWrapper(navNotifier: navNotifier),
-                              ChangeNotifierProvider<KanjiNotifier>(
-                                create: (context) =>
-                                    KanjiNotifier(navNotifier.getActive),
-                                child: Consumer<KanjiNotifier>(
-                                  builder: (context, kanjiNotifier, child) {
-                                    return KanjiExerciseStateArea(
-                                      state: kanjiNotifier.getActive(),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
+        body: SafeArea(
+          child: ChangeNotifierProvider<ExerciseNavNotifier>(
+            create: (context) => ExerciseNavNotifier(
+              exerciseType: ExerciseType.kanji,
+              kanjiStudyItems: studyItems,
             ),
-          ],
+            child: Consumer<ExerciseNavNotifier>(
+              builder: (context, navNotifier, child) {
+                final state = navNotifier.getActive() as KanjiExerciseState;
+                return KanjiExerciseStateArea(
+                  key: ValueKey('${state.level.name}:${state.kanji.kanji}'),
+                  state: state,
+                  currentIndex: navNotifier.currentIndex,
+                  itemCount: navNotifier.itemCount,
+                  masteryCount: store.completedPracticeCount(
+                    state.level,
+                    state.kanji.kanji,
+                  ),
+                  isLastKanji: navNotifier.isLast,
+                  onCompleted: () async {
+                    await store.recordCompletedPractice(
+                      state.level,
+                      state.kanji.kanji,
+                    );
+                    return store.completedPracticeCount(
+                      state.level,
+                      state.kanji.kanji,
+                    );
+                  },
+                  onPrevious: navNotifier.setPrevious,
+                  onClear: navNotifier.clearInput,
+                  onNext: navNotifier.setNext,
+                  onNextKanji: () {
+                    if (navNotifier.isLast) {
+                      Navigator.of(context).pop();
+                    } else {
+                      navNotifier.setNext();
+                    }
+                  },
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

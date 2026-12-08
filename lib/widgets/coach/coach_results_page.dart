@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/services/coach_result.dart';
 import 'package:nalelu/widgets/coach/coach_error.dart';
+import 'package:nalelu/widgets/shared/furigana_text.dart';
 
 class CoachResultsPage extends StatelessWidget {
   final List<CoachAnswer> answers;
@@ -9,11 +11,11 @@ class CoachResultsPage extends StatelessWidget {
   final VoidCallback onRetry;
 
   const CoachResultsPage({
-    Key? key,
+    super.key,
     required this.answers,
     required this.feedbackFuture,
     required this.onRetry,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +117,7 @@ class _LoadingViewState extends State<_LoadingView>
 
 class _FeedbackView extends StatefulWidget {
   final List<CoachAnswer> answers;
-  final String feedback;
+  final List<FuriText> feedback;
 
   const _FeedbackView({required this.answers, required this.feedback});
 
@@ -331,7 +333,7 @@ class _ScoreRing extends StatelessWidget {
 
 /// The coach's feedback, presented as a shaded speech bubble.
 class _FeedbackCard extends StatelessWidget {
-  final String feedback;
+  final List<FuriText> feedback;
 
   const _FeedbackCard({required this.feedback});
 
@@ -344,7 +346,7 @@ class _FeedbackCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(4),
+          topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
           bottomLeft: Radius.circular(24),
           bottomRight: Radius.circular(24),
@@ -360,7 +362,6 @@ class _FeedbackCard extends StatelessWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -376,9 +377,9 @@ class _FeedbackCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            feedback,
-            style: NA.fontStyleNormal(context).copyWith(height: 1.5),
+          FuriganaText(
+            fontSize: 14,
+            furiTexts: feedback,
           ),
         ],
       ),

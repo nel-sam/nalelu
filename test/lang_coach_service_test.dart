@@ -1,40 +1,31 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nalelu/services/coach_result.dart';
-import 'package:nalelu/services/lang-coach-service.dart';
+import 'package:nalelu/services/lang_coach_service.dart';
+
+// TODO: update to reflect new API changes
+
+const _secureStorageChannel =
+    MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_secureStorageChannel, (_) async => null);
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_secureStorageChannel, null);
+  });
+
   group('LangCoachService', () {
-    test('getQuestions parses the question list', () async {
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path, '/api/questions/jp');
-        return http.Response(
-          jsonEncode([
-            {
-              'question': 'わたし ___ がくせいです。',
-              'tested-abilities': ['particles'],
-              'correct-answer-index': 0,
-              'choices': ['は', 'を', "I don't know"],
-            }
-          ]),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      });
-
-      final service = LangCoachService(client: client, baseUrl: 'http://x');
-      final questions = await service.getQuestions();
-
-      expect(questions, hasLength(1));
-      expect(questions.single.question, 'わたし ___ がくせいです。');
-      expect(questions.single.correctAnswer, 'は');
-      expect(questions.single.testedAbilities, ['particles']);
-    });
-
     test('postResults sends the expected body and parses feedback', () async {
       late Map<String, dynamic> sentBody;
       final client = MockClient((request) async {
@@ -61,7 +52,10 @@ void main() {
         nativeLanguage: 'ES',
       );
 
-      expect(feedback.feedback, 'Focus on は.');
+      expect(
+        feedback.feedback.map((part) => part.text),
+        ['Focus ', 'on ', 'は.'],
+      );
       expect(sentBody, {
         'TargetLanguage': 'JP',
         'NativeLanguage': 'ES',
@@ -80,7 +74,7 @@ void main() {
       final service = LangCoachService(client: client, baseUrl: 'http://x');
 
       await expectLater(
-        service.getQuestions(),
+        service.postResults(const [], nativeLanguage: 'ES'),
         throwsA(isA<LangCoachException>()
             .having((e) => e.statusCode, 'statusCode', 500)),
       );

@@ -9,7 +9,9 @@
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
-       "toolArgs": ["--dart-define=LANG_COACH_API_HOST=http://localhost:5030"]
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ]
     },
     {
       "name": "nalelu - Android Emulator",
@@ -17,23 +19,40 @@
       "type": "dart",
       "flutterMode": "debug",
       "emulatorId": "Pixel6Android16SDK36",
-       "toolArgs": ["--dart-define=LANG_COACH_API_HOST=http://localhost:5030"]
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ]
     },
     {
       "name": "nalelu - iPhone Simulator",
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
-      "toolArgs": ["--dart-define=LANG_COACH_API_HOST=http://localhost:5030"],
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ],
       // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
-      "deviceId": "EE4CBEF2-0811-42B2-B7BD-AA617951E5DF",
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37",
+    },
+    {
+      "name": "nalelu - iPad Simulator",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+      ],
+      // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
+      "deviceId": "B32E8125-190C-4EF3-9A65-39AB93651A16",
     },
     {
       "name": "nalelu - Android Physical Device",
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
-      "toolArgs": ["--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms"],
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms"
+      ],
       "deviceId": "PM1LHMA850901323"
     },
     {
@@ -41,9 +60,51 @@
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
-      "toolArgs": ["--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms"],
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=https://m23pkt5c-5030.uks1.devtunnels.ms"
+      ],
       // Update this ID from `flutter devices` when switching iPhones.
       "deviceId": "00008101-000554541168001E"
+    },
+    {
+      "name": "nalelu - chrome",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030",
+        "--web-port=5173"
+      ],
+      "deviceId": "chrome",
+    },
+    {
+      // Debugs the integration test open in the editor. Pinned to a simulator
+      // because the tests clear the app's SharedPreferences.
+      "name": "Integration test: current file (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "${file}",
+      // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
+      "name": "Integration tests: all (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "integration_test/",
+      // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
+      "name": "Widgetbook (chrome)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "cwd": "${workspaceFolder}/widgetbook",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
     },
   ],
   "inputs": [

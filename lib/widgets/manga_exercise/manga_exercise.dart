@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/manga/manga_notifier.dart';
 import 'package:nalelu/widgets/manga_exercise/manga_exercise_state_area.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/nav_header_wrapper.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 import 'package:provider/provider.dart';
@@ -12,14 +11,14 @@ import 'package:provider/provider.dart';
 class MangaExercise extends StatelessWidget {
   final bool mangaShuffle;
 
-  MangaExercise({required this.mangaShuffle});
+  const MangaExercise({super.key, required this.mangaShuffle});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        appBar: Nrs.NrsAppBar(title: '${NA.t('Manga')}', context: context),
+        appBar: Nrs.NrsAppBar(title: NA.t('Manga'), context: context),
         body: Center(
           child: CustomScrollView(
             slivers: [
@@ -30,7 +29,7 @@ class MangaExercise extends StatelessWidget {
                   children: [
                     ChangeNotifierProvider<ExerciseNavNotifier>(
                       create: (context) => ExerciseNavNotifier(
-                          exerciseType: ExerciseType.Manga,
+                          exerciseType: ExerciseType.manga,
                           shuffle: mangaShuffle),
                       child: Consumer<ExerciseNavNotifier>(
                         builder: (context, navNotifier, child) {
@@ -55,7 +54,6 @@ class MangaExercise extends StatelessWidget {
                         },
                       ),
                     ),
-                    AdCard(),
                   ],
                 ),
               ),

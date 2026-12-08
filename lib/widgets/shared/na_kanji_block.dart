@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NAKanjiBlock extends StatelessWidget {
   final String kanji;
 
   const NAKanjiBlock({
-    Key? key,
+    super.key,
     required this.kanji,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

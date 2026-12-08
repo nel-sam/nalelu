@@ -1,36 +1,117 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 
 class ChartRow extends StatelessWidget {
-  final String label;
-  final List<FuriText> furiText;
-
   const ChartRow({
-    Key? key,
+    super.key,
     required this.label,
-    required this.furiText,
-  }) : super(key: key);
+    required this.positiveFuriText,
+    required this.negativeFuriText,
+  });
+
+  final String label;
+  final List<FuriText> positiveFuriText;
+  final List<FuriText> negativeFuriText;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 20.0),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$label :'),
-            FuriganaText(
-              furiTexts: furiText,
+    final theme = Theme.of(context);
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 112),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 16, 2),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: theme.colorScheme.primary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ],
-        ),
+          ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _ChartConjugation(
+                    label: NA.t('positive').toUpperCase(),
+                    furiText: positiveFuriText,
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  color: theme.colorScheme.outlineVariant,
+                ),
+                Expanded(
+                  child: _ChartConjugation(
+                    label: NA.t('negative').toUpperCase(),
+                    furiText: negativeFuriText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChartConjugation extends StatelessWidget {
+  const _ChartConjugation({
+    required this.label,
+    required this.furiText,
+  });
+
+  final String label;
+  final List<FuriText> furiText;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 10),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 2),
+          FuriganaText(
+            fontSize: 13,
+            textColor: theme.colorScheme.primaryContainer,
+            furiTexts: furiText,
+          ),
+        ],
       ),
     );
   }
@@ -40,58 +121,116 @@ class VerbChart extends StatelessWidget {
   final Doushi doushi;
 
   const VerbChart({
-    Key? key,
+    super.key,
     required this.doushi,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final titleFuriText = doushi.casual.present.toFuriTexts();
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: Nrs.NrsAppBar(title: doushi.infinitive, context: context),
+      appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+        toolbarHeight: 72,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          color: theme.colorScheme.onSurface,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              NA.t('verbChart'),
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: AdCard(),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Container(
+                  height: 116,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.onSecondary,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: theme.colorScheme.primary,
+                        width: 8,
+                      ),
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FuriganaText(
+                          fontSize: 26,
+                          textColor: theme.colorScheme.secondary,
+                          furiTexts: titleFuriText,
+                        ),
+                        Transform.translate(
+                          offset: const Offset(0, -5),
+                          child: Text(
+                            doushi.translation,
+                            style: TextStyle(
+                              color: theme.colorScheme.secondary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 ChartRow(
-                    label: NA.t('present'),
-                    furiText: doushi.casual.present.toFuriTexts()),
+                  label: NA.t('present'),
+                  positiveFuriText: doushi.casual.present.toFuriTexts(),
+                  negativeFuriText: doushi.casual.negative.toFuriTexts(),
+                ),
+                const SizedBox(height: 16),
                 ChartRow(
-                    label: NA.t('past'),
-                    furiText: doushi.casual.pastSimple.toFuriTexts()),
+                  label: NA.t('past'),
+                  positiveFuriText: doushi.casual.pastSimple.toFuriTexts(),
+                  negativeFuriText: doushi.casual.negativePast.toFuriTexts(),
+                ),
+                if (doushi.casual.presentProgressive.kanaWord.isNotEmpty ||
+                    doushi.casual.negativePresentProgressive.kanaWord
+                        .isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  ChartRow(
+                    label: NA.t('presentProgressive'),
+                    positiveFuriText:
+                        doushi.casual.presentProgressive.toFuriTexts(),
+                    negativeFuriText:
+                        doushi.casual.negativePresentProgressive.toFuriTexts(),
+                  ),
+                ],
+                const SizedBox(height: 16),
                 ChartRow(
-                    label: NA.t('negative'),
-                    furiText: doushi.casual.negative.toFuriTexts()),
-                ChartRow(
-                    label: NA.t('negativePast'),
-                    furiText: doushi.casual.negativePast.toFuriTexts()),
-                doushi.casual.presentProgressive.kanaWord.isEmpty
-                    ? Container()
-                    : ChartRow(
-                        label: NA.t('presentProgressive'),
-                        furiText:
-                            doushi.casual.presentProgressive.toFuriTexts()),
-                doushi.casual.negativePresentProgressive.kanaWord.isEmpty
-                    ? Container()
-                    : ChartRow(
-                        label: NA.t('negativePresentProgressive'),
-                        furiText: doushi.casual.negativePresentProgressive
-                            .toFuriTexts()),
-                ChartRow(
-                    label: NA.t('teform'),
-                    furiText: doushi.casual.teForm.toFuriTexts()),
-                ChartRow(
-                    label: NA.t('negativeteform'),
-                    furiText: doushi.casual.negativeTeForm.toFuriTexts()),
-              ],
+                  label: NA.t('teform'),
+                  positiveFuriText: doushi.casual.teForm.toFuriTexts(),
+                  negativeFuriText: doushi.casual.negativeTeForm.toFuriTexts(),
+                ),
+              ]),
             ),
-          )
+          ),
         ],
       ),
     );

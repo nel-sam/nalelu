@@ -1,10 +1,10 @@
 name: nalelu
 description: A new Flutter project.
 publish_to: "none"
-version: 1.2.2+1.2.2
+version: 1.3.0+1
 
 environment:
-  sdk: ">=2.16.0 <3.0.0"
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -23,9 +23,17 @@ dependencies:
   nrs_flutter_lib:
     path: ../nrs-flutter-lib
   http: ^1.6.0
+  flutter_appauth: ^13.0.0
+
+  material_ui: any
+  cupertino_ui: any
+  flutter_svg: ^2.5.1
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
@@ -38,7 +46,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/banners/
-    - assets/manga/
+    #- assets/manga/
+    - lib/lang_data/coach/question-data.json
     - lib/i18n/
 
 flutter_intl:
@@ -55,9 +64,9 @@ flutter_icons:
 
 # flutter clean && flutter pub get && flutter pub run flutter_native_splash:create
 flutter_native_splash:
-  color: "#ff2f00"
+  color: "##ff6347"
   image: assets/splash.png
-  color_dark: "#ff2f00"
+  color_dark: "##ff6347"
   android: true
   ios: true
 

@@ -1,0 +1,42 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:material_ui/material_ui.dart' show ChangeNotifier;
+import 'package:nalelu/services/config_service.dart';
+import 'package:nalelu/state/config/config_state.dart';
+
+class ConfigNotifier extends ChangeNotifier {
+  ConfigNotifier({ConfigService? configService})
+      : _configService = configService ?? ConfigService();
+
+  final ConfigService _configService;
+  ConfigState _state = const ConfigState();
+
+  ConfigState get state => _state;
+
+  Future<void> load() async {
+    try {
+      final config = await _configService.getConfig();
+      _state = ConfigState(config: config, isLoaded: true);
+    } on ConfigServiceException catch (error) {
+      _setFallback(error.message);
+    } on FormatException catch (error) {
+      _setFallback(error.message);
+    }
+
+    notifyListeners();
+  }
+
+  void _setFallback(String message) {
+    debugPrint('Config load failed; using defaults: $message');
+    _state = ConfigState(
+      config: const Config(),
+      isLoaded: true,
+      loadError: message,
+    );
+  }
+
+  @override
+  void dispose() {
+    _configService.dispose();
+    super.dispose();
+  }
+}

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nrs_flutter_lib/constants.dart';
@@ -8,11 +8,11 @@ class NAMenuHeader extends StatelessWidget {
   final String transLabel;
   final List<FuriText> label;
   const NAMenuHeader({
-    Key? key,
+    super.key,
     required this.icon,
     required this.transLabel,
     required this.label,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
