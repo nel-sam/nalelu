@@ -5,11 +5,11 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
 class JikanExercise extends StatelessWidget {
