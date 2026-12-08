@@ -165,7 +165,7 @@ class _JikanExerciseScreen extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            NA.t('numbers'),
+            NA.t('time'),
             style: theme.textTheme.titleLarge?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
