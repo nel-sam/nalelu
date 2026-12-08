@@ -18,7 +18,7 @@ class MangaExercise extends StatelessWidget {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        appBar: Nrs.NrsAppBar(title: NA.t('Manga'), context: context),
+        appBar: Nrs.NrsAppBar(title: NA.t('manga'), context: context),
         body: Center(
           child: CustomScrollView(
             slivers: [

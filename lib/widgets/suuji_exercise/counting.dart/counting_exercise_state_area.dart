@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
+import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 
 class CountingExerciseStateArea extends StatelessWidget {
   const CountingExerciseStateArea({
@@ -105,7 +107,24 @@ class CountingExerciseStateArea extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         IconButton(
-          onPressed: () => _showInfo(context),
+          onPressed: () {
+            final countingGuidance = NA.t(
+              state.isSino ? 'use_sino' : 'use_native',
+              inserts: [state.label.toLowerCase()],
+            );
+            final examples = state.examples;
+            final description = examples == null
+                ? countingGuidance
+                : '$countingGuidance\n\n'
+                    '${NA.t('countExamples', inserts: [examples])}';
+            showNaCoachTipSheet(
+              context: context,
+              title: state.label,
+              description: description,
+              numbers:
+                  state.isSino ? CoachTipNumbers.sino : CoachTipNumbers.native,
+            );
+          },
           tooltip: NA.t('information'),
           style: IconButton.styleFrom(
             backgroundColor: colorScheme.primaryContainer,
@@ -115,25 +134,6 @@ class CountingExerciseStateArea extends StatelessWidget {
           icon: const Icon(Icons.info_outline, size: 20),
         ),
       ],
-    );
-  }
-
-  Future<void> _showInfo(BuildContext context) {
-    final text = StringBuffer(
-      state.isSino ? NA.t('use_sino') : NA.t('use_native'),
-    )..write(' ${state.label.toLowerCase()}: ${state.count}${state.counter}');
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(state.label),
-        content: Text(text.toString()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
-      ),
     );
   }
 

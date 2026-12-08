@@ -5,6 +5,8 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
+import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
+import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
@@ -167,7 +169,7 @@ class _JikanExerciseScreen extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            NA.t('numbers'),
+            NA.t('time'),
             style: theme.textTheme.titleLarge?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
@@ -264,7 +266,12 @@ class _JikanExerciseScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => _showInfo(context),
+                  onPressed: () => showNaCoachTipSheet(
+                    context: context,
+                    title: NA.t('typeTheTime'),
+                    description: NA.t('timeDesc'),
+                    numbers: CoachTipNumbers.sino,
+                  ),
                   tooltip: NA.t('information'),
                   icon: const Icon(Icons.info_outline),
                   color: colors.primary,
@@ -277,22 +284,6 @@ class _JikanExerciseScreen extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Future<void> _showInfo(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(NA.t('typeTheTime')),
-        content: Text(NA.t('timeDesc')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
-      ),
     );
   }
 }

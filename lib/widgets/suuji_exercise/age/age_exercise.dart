@@ -61,7 +61,7 @@ class AgeExercise extends StatelessWidget {
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: Nrs.NrsAppBar(title: NA.t('numbers'), context: context),
+        appBar: Nrs.NrsAppBar(title: NA.t('age'), context: context),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
