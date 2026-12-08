@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
+import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
@@ -47,38 +50,34 @@ void main() {
   });
 
   group('Counting', () {
-    // Counting doesn't pass examples to the sheet yet: it appends them to the
-    // description as text, so the example cards are missing. A fix is in
-    // progress; remove the skip once it lands.
-    testWidgets(
-      'the coach tip looks like the Time one, with example cards',
-      (tester) async {
-        await _openCounting(tester);
-        final question = tester
-            .widget<CountingExerciseStateArea>(
-              find.byType(CountingExerciseStateArea),
-            )
-            .state;
-        await _openCoachTip(tester);
+    testWidgets('a Sino category shows Sino number cards', (tester) async {
+      await _openCounting(tester, only: CountCategory.people);
+      await _openCoachTip(tester);
 
-        final sheet = _sheet(tester);
-        _expectCommonParts(tester, sheet);
-        expect(sheet.title, question.label);
-        expect(sheet.examplesTitle, isNotEmpty);
-        expect(
-          find.text(sheet.examplesTitle.toUpperCase()),
-          findsOneWidget,
-        );
-        expect(sheet.examples, isNotEmpty);
-        for (final example in sheet.examples) {
-          expect(_inSheet(find.text(example.number)), findsWidgets);
-          expect(_inSheet(find.text(example.reading)), findsWidgets);
-        }
-        // The examples live in the cards, not appended to the guidance.
-        expect(sheet.description, isNot(contains('\n\n')));
-      },
-      skip: true,
-    );
+      final sheet = _sheet(tester);
+      _expectCommonParts(tester, sheet);
+      expect(sheet.title, _activeQuestion(tester).label);
+      _expectExamples(
+        heading: NA.t('sinoNumbersShort'),
+        readings: ['いち', 'に', 'さん'],
+      );
+    });
+
+    testWidgets('General things shows native number cards', (tester) async {
+      await _openCounting(tester, only: CountCategory.generalThings);
+      expect(_activeQuestion(tester).isSino, isFalse);
+      await _openCoachTip(tester);
+
+      _expectCommonParts(tester, _sheet(tester));
+      _expectExamples(
+        heading: NA.t('nativeNumbers'),
+        readings: ['ひとつ', 'ふたつ', 'みっつ'],
+      );
+      expect(
+        _inSheet(find.text(NA.t('sinoNumbersShort').toUpperCase())),
+        findsNothing,
+      );
+    });
 
     testWidgets('Got it closes the tip', (tester) async {
       await _openCounting(tester);
@@ -107,9 +106,33 @@ Future<void> _openJikan(WidgetTester tester) async {
   await tapAndSettle(tester, find.widgetWithText(SquareMenuCard, NA.t('time')));
 }
 
-Future<void> _openCounting(WidgetTester tester) async {
+/// Opens Counting with every category, or with [only] that one selected.
+Future<void> _openCounting(WidgetTester tester, {CountCategory? only}) async {
   await _openNumbers(tester);
   await tapAndSettle(tester, find.text(NA.t('counting')));
+  if (only != null) {
+    await tapAndSettle(tester, find.text(NA.t('clear')));
+    await tapAndSettle(
+      tester,
+      find.byKey(ValueKey('counting-category-${only.key}')),
+    );
+  }
+  await tapAndSettle(tester, find.text(NA.t('start')));
+}
+
+CountExerciseState _activeQuestion(WidgetTester tester) => tester
+    .widget<CountingExerciseStateArea>(find.byType(CountingExerciseStateArea))
+    .state;
+
+void _expectExamples({
+  required String heading,
+  required List<String> readings,
+}) {
+  expect(_inSheet(find.text(heading.toUpperCase())), findsOneWidget);
+  for (final (index, reading) in readings.indexed) {
+    expect(_inSheet(find.text('${index + 1}')), findsOneWidget);
+    expect(_inSheet(find.text(reading)), findsOneWidget);
+  }
 }
 
 Future<void> _openCoachTip(WidgetTester tester) async {

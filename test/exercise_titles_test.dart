@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
+import 'package:nalelu/state/suuji/count/count_study_store.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
@@ -114,7 +116,11 @@ void main() {
   });
 
   testWidgets('Counting', (tester) async {
-    await pumpExercise(tester, const CountingExercise());
+    final store = await CountStudyStore.load();
+    await pumpExercise(
+      tester,
+      CountingExercise(store: store, categories: CountCategory.values),
+    );
     expectTitle(tester, 'counting');
   });
 
