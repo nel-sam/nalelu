@@ -133,6 +133,8 @@ Future<void> _openCounting(WidgetTester tester) async {
     find.widgetWithText(SquareMenuCard, NA.t('numbersExercise')),
   );
   await tapAndSettle(tester, find.text(NA.t('counting')));
+  // The categories screen comes first; all categories are selected.
+  await tapAndSettle(tester, find.text(NA.t('start')));
 }
 
 CountExerciseState _activeQuestion(WidgetTester tester) => tester

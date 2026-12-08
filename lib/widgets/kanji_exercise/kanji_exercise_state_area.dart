@@ -122,6 +122,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     }
   }
 
+  /// Only Next (or finishing) counts as leaving a question; Previous is free.
   void _leaveQuestion(VoidCallback leave) {
     widget.state.attempt.leaveQuestion(widget.state.answerFields);
     leave();
@@ -496,7 +497,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
               width: 52,
               height: 52,
               child: OutlinedButton(
-                onPressed: () => _leaveQuestion(widget.onPrevious),
+                onPressed: widget.onPrevious,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colorScheme.primary,
                   side: BorderSide(color: colorScheme.outlineVariant),

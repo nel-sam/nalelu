@@ -1,20 +1,30 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CountExerciseSession extends ChangeNotifier {
-  CountExerciseSession({required this.itemCount}) {
+  CountExerciseSession({
+    required this.itemCount,
+    required Iterable<CountCategory> categories,
+  }) : categories = Set.unmodifiable(categories) {
     if (itemCount < 1) {
       throw ArgumentError.value(itemCount, 'itemCount', 'Must be positive.');
+    }
+    if (this.categories.isEmpty) {
+      throw ArgumentError.value(categories, 'categories', 'Must not be empty.');
     }
   }
 
   static const _preferenceKey = 'counting_exercise_session';
 
   final int itemCount;
+
+  /// Questions only come from these categories.
+  final Set<CountCategory> categories;
   late List<CountExerciseState> _states;
   int _currentIndex = 0;
   bool _isInitialized = false;
@@ -70,7 +80,7 @@ class CountExerciseSession extends ChangeNotifier {
     //   }
     // }
 
-    _states = [CountGenerator.createExercise(0)];
+    _states = [CountGenerator.createRandomExercise(categories)];
     _currentIndex = 0;
     _isInitialized = true;
     notifyListeners();
@@ -100,7 +110,7 @@ class CountExerciseSession extends ChangeNotifier {
     activeState.attempt.leaveQuestion([activeState.answerField]);
     _currentIndex++;
     if (_currentIndex == _states.length) {
-      _states.add(CountGenerator.createExercise(_currentIndex));
+      _states.add(CountGenerator.createRandomExercise(categories));
     }
     notifyListeners();
   }
@@ -108,7 +118,6 @@ class CountExerciseSession extends ChangeNotifier {
   void setPrevious() {
     _ensureInitialized();
     if (!canGoPrevious) return;
-    activeState.attempt.leaveQuestion([activeState.answerField]);
     _currentIndex--;
     notifyListeners();
   }

@@ -3,14 +3,27 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
+import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
+import 'package:nalelu/state/suuji/count/count_study_store.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
 
 class CountingExercise extends StatefulWidget {
-  const CountingExercise({super.key});
+  const CountingExercise({
+    super.key,
+    required this.store,
+    required this.categories,
+  });
+
+  /// Receives each question's result for its category's % correct.
+  final CountStudyStore store;
+
+  /// Questions only come from these categories. Must not be empty.
+  final Iterable<CountCategory> categories;
 
   static const itemCount = 12;
 
@@ -27,6 +40,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     super.initState();
     _session = CountExerciseSession(
       itemCount: CountingExercise.itemCount,
+      categories: widget.categories,
     );
     unawaited(_loadSession());
   }
@@ -130,6 +144,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     // Marked synchronously so repeated onChanged calls can't open a second
     // sheet, and the sheet opens before the user can navigate away.
     _session.markCompleted();
+    _recordResult(state, correct: state.attempt.countsTowardMastery);
     unawaited(_saveProgress());
 
     // Let the input finish handling the change (a hint tap refocuses the
@@ -153,17 +168,48 @@ class _CountingExerciseState extends State<CountingExercise> {
 
   void _goNext() {
     if (_session.isLast) {
+      _recordIfUnfinished(_session.activeState);
       FocusManager.instance.primaryFocus?.unfocus();
       Navigator.of(context).maybePop();
       return;
     }
+    _recordIfUnfinished(_session.activeState);
     _changeQuestion(_session.setNext);
   }
 
+  /// Only Next counts as leaving a question: going back to look at an
+  /// earlier one is free.
   void _changeQuestion(VoidCallback changeQuestion) {
     FocusManager.instance.primaryFocus?.unfocus();
     changeQuestion();
     unawaited(_saveProgress());
+  }
+
+  /// Moving on with Next without finishing a question counts as incorrect.
+  void _recordIfUnfinished(CountExerciseState state) {
+    if (!state.attempt.completionHandled) _recordResult(state, correct: false);
+  }
+
+  /// Each question counts once toward its category's % correct.
+  void _recordResult(CountExerciseState state, {required bool correct}) {
+    if (state.resultRecorded) return;
+    state.resultRecorded = true;
+    unawaited(_saveResult(state.category, correct: correct));
+  }
+
+  Future<void> _saveResult(
+    CountCategory category, {
+    required bool correct,
+  }) async {
+    try {
+      await widget.store.recordResult(category, correct: correct);
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(NA.t('count_progress_error'))),
+        );
+      }
+    }
   }
 
   Widget _buildHeader(BuildContext context) {
