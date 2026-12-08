@@ -211,23 +211,38 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
   Widget _buildEndingHeader(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
+    return Row(
       children: [
-        Text(
-          NA.t('doushi_ending').toUpperCase(),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(
+                NA.t('doushi_ending').toUpperCase(),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              Text(
+                NA.t('doushi_ending_description'),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
-        Text(
-          NA.t('doushi_ending_description'),
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+        TextButton(
+          key: const ValueKey('doushi-endings-clear-all'),
+          // No endings selected already means every ending.
+          onPressed: _filters.endings.isEmpty
+              ? null
+              : () => _updateFilters(_filters.copyWith(endings: {})),
+          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+          child: Text(NA.t('clearall')),
         ),
       ],
     );
@@ -293,7 +308,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
   Widget _buildPreviewCard(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final previewVerbs = _plan.verbs.take(20).toList();
+    final previewVerbs = _plan.verbs.take(14).toList();
     final overflow = _plan.matchingCount - previewVerbs.length;
 
     return Material(
