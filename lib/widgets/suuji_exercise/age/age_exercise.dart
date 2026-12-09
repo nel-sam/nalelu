@@ -360,7 +360,9 @@ class _FloatingBalloonsState extends State<_FloatingBalloons>
               child: _Balloon(
                 color: colors.secondary,
                 size: 68,
-                foreground: colors.onSecondary,
+                // Only the string uses this (no age shown); it has to read
+                // against the dark hero card.
+                foreground: colors.secondary,
                 showAge: false,
               ),
             ),
@@ -386,42 +388,108 @@ class _Balloon extends StatelessWidget {
   final int? age;
   final bool showAge;
 
+  /// The body is a little taller than wide, plus the knot underneath.
+  static const _heightRatio = 1.22;
+  static const _knotSize = 5.0;
+
   @override
   Widget build(BuildContext context) {
+    final bodyHeight = size * _heightRatio;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
+        CustomPaint(
+          size: Size(size, bodyHeight + _knotSize),
+          painter: _BalloonPainter(
             color: color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.28),
-                blurRadius: 14,
-              ),
-            ],
+            highlight: Theme.of(context).colorScheme.onPrimary,
+            knotSize: _knotSize,
           ),
-          child: showAge
-              ? Text(
-                  '${age ?? ''}',
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w900,
-                      ),
-                )
-              : null,
+          child: SizedBox(
+            width: size,
+            // The age sits in the round upper part, above the taper.
+            height: bodyHeight * 0.92,
+            child: showAge
+                ? Center(
+                    child: Text(
+                      '${age ?? ''}',
+                      style:
+                          Theme.of(context).textTheme.displayMedium?.copyWith(
+                                color: foreground,
+                                fontWeight: FontWeight.w900,
+                              ),
+                    ),
+                  )
+                : null,
+          ),
         ),
         CustomPaint(
-          size: const Size(2, 58),
+          size: const Size(2, 54),
           painter: _BalloonStringPainter(foreground),
         ),
       ],
     );
   }
+}
+
+/// A balloon: a body wider at the top that tapers to a knot, a soft glow,
+/// and a spot of [highlight] near the top left like light on the rubber.
+class _BalloonPainter extends CustomPainter {
+  const _BalloonPainter({
+    required this.color,
+    required this.highlight,
+    required this.knotSize,
+  });
+
+  final Color color;
+  final Color highlight;
+  final double knotSize;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height - knotSize;
+
+    final body = Path()
+      ..moveTo(w / 2, 0)
+      ..cubicTo(w * 0.78, 0, w, h * 0.18, w, h * 0.42)
+      ..cubicTo(w, h * 0.68, w * 0.7, h * 0.9, w / 2, h)
+      ..cubicTo(w * 0.3, h * 0.9, 0, h * 0.68, 0, h * 0.42)
+      ..cubicTo(0, h * 0.18, w * 0.22, 0, w / 2, 0)
+      ..close();
+
+    final knot = Path()
+      ..moveTo(w / 2, h - 1)
+      ..lineTo(w / 2 + knotSize, h + knotSize)
+      ..lineTo(w / 2 - knotSize, h + knotSize)
+      ..close();
+
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = color.withValues(alpha: 0.28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
+    final fill = Paint()..color = color;
+    canvas.drawPath(body, fill);
+    canvas.drawPath(knot, fill);
+
+    // Tilted oval reflection on the upper left of the body.
+    canvas.save();
+    canvas.translate(w * 0.3, h * 0.24);
+    canvas.rotate(-0.5);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: w * 0.13, height: h * 0.22),
+      Paint()..color = highlight.withValues(alpha: 0.35),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _BalloonPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.highlight != highlight ||
+      oldDelegate.knotSize != knotSize;
 }
 
 class _BalloonStringPainter extends CustomPainter {
