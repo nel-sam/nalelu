@@ -91,6 +91,33 @@ void main() {
       await _expectLinkOpensNumberChart(tester);
     });
   });
+
+  group('Age', () {
+    testWidgets('the coach tip shows Sino number examples', (tester) async {
+      await _openAge(tester);
+      await _openCoachTip(tester);
+
+      _expectCommonParts(tester, _sheet(tester));
+      expect(_inSheet(find.text(NA.t('age'))), findsOneWidget);
+      expect(_inSheet(find.text(NA.t('ageDesc'))), findsOneWidget);
+      _expectExamples(
+        heading: NA.t('sinoNumbersShort'),
+        readings: ['いち', 'に', 'さん'],
+      );
+    });
+
+    testWidgets('Got it closes the tip', (tester) async {
+      await _openAge(tester);
+      await _openCoachTip(tester);
+      await _expectGotItCloses(tester);
+    });
+
+    testWidgets('the link opens the Number chart', (tester) async {
+      await _openAge(tester);
+      await _openCoachTip(tester);
+      await _expectLinkOpensNumberChart(tester);
+    });
+  });
 }
 
 Future<void> _openNumbers(WidgetTester tester) async {
@@ -104,6 +131,11 @@ Future<void> _openNumbers(WidgetTester tester) async {
 Future<void> _openJikan(WidgetTester tester) async {
   await _openNumbers(tester);
   await tapAndSettle(tester, find.widgetWithText(SquareMenuCard, NA.t('time')));
+}
+
+Future<void> _openAge(WidgetTester tester) async {
+  await _openNumbers(tester);
+  await tapAndSettle(tester, find.widgetWithText(SquareMenuCard, NA.t('age')));
 }
 
 /// Opens Counting with every category, or with [only] that one selected.
