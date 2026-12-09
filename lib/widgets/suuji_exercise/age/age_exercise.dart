@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
@@ -223,41 +224,35 @@ class AgeExercise extends StatelessWidget {
   Widget _buildHero(BuildContext context, int age, String kanjiAge) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
+    return NaHeroCard(
       key: const ValueKey('age-balloons-hero'),
-      width: double.infinity,
-      height: 310,
-      decoration: BoxDecoration(
-        color: colors.scrim,
-        borderRadius: BorderRadius.circular(30),
-        border: Border(
-          bottom: BorderSide(color: colors.primary, width: 8),
+      child: SizedBox(
+        height: 302,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: 190,
+              child: _FloatingBalloons(age: age),
+            ),
+            Text(
+              kanjiAge,
+              style: theme.textTheme.displaySmall?.copyWith(
+                color: colors.onPrimary,
+                fontWeight: FontWeight.w900,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              NA.t('write_reading_in_hiragana'),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.primaryContainer,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            height: 190,
-            child: _FloatingBalloons(age: age),
-          ),
-          Text(
-            kanjiAge,
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: colors.onPrimary,
-              fontWeight: FontWeight.w900,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            NA.t('write_reading_in_hiragana'),
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colors.primaryContainer,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
       ),
     );
   }
