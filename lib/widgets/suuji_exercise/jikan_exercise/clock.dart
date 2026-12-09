@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 
 class Clock extends StatefulWidget {
   const Clock({super.key, required this.time});
@@ -55,13 +56,8 @@ class _ClockState extends State<Clock> with SingleTickerProviderStateMixin {
 
     return TickerMode(
       enabled: !reduceMotion,
-      child: Container(
-        width: double.infinity,
+      child: NaHeroCard(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colors.scrim,
-          borderRadius: BorderRadius.circular(26),
-        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -131,7 +131,12 @@ void main() {
   });
 
   testWidgets('Age', (tester) async {
-    await pumpExercise(tester, const AgeExercise(numberOfAgeExercises: 10));
+    // The balloons keep floating, so it never settles.
+    await pumpExercise(
+      tester,
+      const AgeExercise(numberOfAgeExercises: 10),
+      settles: false,
+    );
     expectTitle(tester, 'age');
   });
 }

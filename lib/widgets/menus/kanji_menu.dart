@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
+
 class KanjiMenu extends StatefulWidget {
   const KanjiMenu({super.key});
 
@@ -215,110 +217,105 @@ class _TodaySessionCard extends StatelessWidget {
     final previewItems = selectedItems.take(6).toList();
     final overflowCount = selectedItems.length - previewItems.length;
 
-    return Material(
-      color: colorScheme.onSurface,
-      borderRadius: BorderRadius.circular(28),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              NA.t('kanji_todays_session').toUpperCase(),
-              style: theme.textTheme.labelLarge?.copyWith(
+    return NaHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            NA.t('kanji_todays_session').toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colorScheme.secondary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${selectedItems.length} ${NA.t('kanji')}',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: colorScheme.surface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 12,
+            children: [
+              _SessionCount(
+                label: NA.t('kanji_to_review'),
+                count: reviewCount,
                 color: colorScheme.secondary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${selectedItems.length} ${NA.t('kanji')}',
-              style: theme.textTheme.headlineMedium?.copyWith(
+              _SessionCount(
+                label: NA.t('kanji_new'),
+                count: newCount,
                 color: colorScheme.surface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 12,
-              children: [
-                _SessionCount(
-                  label: NA.t('kanji_to_review'),
-                  count: reviewCount,
-                  color: colorScheme.secondary,
-                ),
-                _SessionCount(
-                  label: NA.t('kanji_new'),
-                  count: newCount,
-                  color: colorScheme.surface,
-                ),
-              ],
-            ),
-            if (previewItems.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final item in previewItems)
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 34),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        item.kanji.kanji,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: colorScheme.surface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  if (overflowCount > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.secondary,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '+$overflowCount',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSecondary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
               ),
             ],
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onStart,
-                icon: const Icon(Icons.arrow_forward),
-                label: Text(NA.t('start')),
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.secondary,
-                  foregroundColor: colorScheme.onSecondary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
+          ),
+          if (previewItems.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final item in previewItems)
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 34),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      item.kanji.kanji,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.surface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (overflowCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '+$overflowCount',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
-        ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(NA.t('start')),
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

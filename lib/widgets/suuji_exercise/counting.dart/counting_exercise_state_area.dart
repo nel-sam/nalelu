@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
@@ -140,16 +141,8 @@ class CountingExerciseStateArea extends StatelessWidget {
   Widget _buildQuestion(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
+    return NaHeroCard(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-      decoration: BoxDecoration(
-        color: colorScheme.scrim.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(30),
-        border: Border(
-          bottom: BorderSide(color: colorScheme.primary, width: 8),
-        ),
-      ),
       child: Column(
         children: [
           Row(
