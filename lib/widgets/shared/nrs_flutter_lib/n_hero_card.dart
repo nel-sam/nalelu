@@ -14,6 +14,7 @@ class NHeroCard extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.ledgeHeight = 8,
     this.radius = 28,
+    this.borderColor,
   });
 
   final Color color;
@@ -23,9 +24,13 @@ class NHeroCard extends StatelessWidget {
   final double ledgeHeight;
   final double radius;
 
+  /// An optional thin outline around the card, above the ledge.
+  final Color? borderColor;
+
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(radius);
+    final border = borderColor;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(bottom: ledgeHeight),
@@ -33,7 +38,10 @@ class NHeroCard extends StatelessWidget {
       // Material so buttons inside the card get ink splashes, clipped to it.
       child: Material(
         color: color,
-        borderRadius: borderRadius,
+        shape: RoundedRectangleBorder(
+          borderRadius: borderRadius,
+          side: border == null ? BorderSide.none : BorderSide(color: border),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Padding(padding: padding, child: child),
       ),

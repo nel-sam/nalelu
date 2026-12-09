@@ -225,7 +225,7 @@ class _TodaySessionCard extends StatelessWidget {
           Text(
             NA.t('kanji_todays_session').toUpperCase(),
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.secondary,
+              color: colorScheme.inversePrimary,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
             ),
@@ -234,7 +234,7 @@ class _TodaySessionCard extends StatelessWidget {
           Text(
             '${selectedItems.length} ${NA.t('kanji')}',
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: colorScheme.surface,
+              color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -245,12 +245,12 @@ class _TodaySessionCard extends StatelessWidget {
               _SessionCount(
                 label: NA.t('kanji_to_review'),
                 count: reviewCount,
-                color: colorScheme.secondary,
+                color: colorScheme.inversePrimary,
               ),
               _SessionCount(
                 label: NA.t('kanji_new'),
                 count: newCount,
-                color: colorScheme.surface,
+                color: colorScheme.onInverseSurface,
               ),
             ],
           ),
@@ -268,14 +268,15 @@ class _TodaySessionCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: colorScheme.surface.withValues(alpha: 0.12),
+                      color:
+                          colorScheme.onInverseSurface.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       item.kanji.kanji,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: colorScheme.surface,
+                        color: colorScheme.onInverseSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -342,7 +343,7 @@ class _SessionCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
+                color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -371,7 +372,7 @@ class _LevelProgressCard extends StatelessWidget {
     final completeRatio = total == 0 ? 0.0 : mastered / total;
 
     return Material(
-      color: colorScheme.onPrimary,
+      color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -384,7 +385,7 @@ class _LevelProgressCard extends StatelessWidget {
                 Text(
                   '${NA.t('kanji')} ${level.label} ${NA.t('kanji_progress')}',
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSecondary,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -456,7 +457,7 @@ class _ProgressCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
         ),
@@ -478,7 +479,7 @@ class _ChooseKanjiCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Material(
-      color: colorScheme.onTertiary,
+      color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
@@ -511,7 +512,7 @@ class _ChooseKanjiCard extends StatelessWidget {
                     Text(
                       NA.t('kanji_choose'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onSecondary,
+                        color: colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

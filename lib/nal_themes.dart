@@ -55,6 +55,32 @@ const _success = Color(0xFF14804D);
 const _successLight = Color(0xFFDDF5E8);
 const _successDark = Color(0xFF0F6B40);
 
+// Light surface levels, warmer and darker than _cream as they go up.
+const _creamContainer = Color(0xFFFDEBDC);
+const _creamContainerHigh = Color(0xFFF9E1CE);
+const _creamContainerHighest = Color(0xFFF5D7C0);
+
+// Dark theme, sampled from the dark mock: warm neutral surfaces, an orange
+// primary with dark text, and a brown hero card.
+const _darkCharcoal = Color(0xFF0E0C0B);
+const _darkContainerLow = Color(0xFF1D1B19);
+const _darkContainer = Color(0xFF292622);
+const _darkContainerHigh = Color(0xFF33302B);
+const _darkContainerHighest = Color(0xFF393430);
+const _darkOrange = Color(0xFFF0904F);
+const _darkOnOrange = Color(0xFF260F08);
+const _darkCream = Color(0xFFFAE3BD);
+const _darkRust = Color(0xFF933419);
+const _darkOnRust = Color(0xFFF9DDC5);
+const _darkMutedText = Color(0xFFC9C2B9);
+const _darkOutline = Color(0xFF6B635B);
+const _darkHero = Color(0xFF361A12);
+const _darkSuccess = Color(0xFF55A46F);
+const _darkOnSuccess = Color(0xFF0B1F12);
+const _darkSuccessContainer = Color(0xFF17291E);
+const _darkOnSuccessContainer = Color(0xFFA2E1B9);
+const _darkHintedCorrect = Color(0xFFF6CA5A);
+
 final naleluLightTheme = ThemeData(
   brightness: Brightness.light,
   scaffoldBackgroundColor: _cream,
@@ -72,11 +98,19 @@ final naleluLightTheme = ThemeData(
     tertiaryContainer: _successLight,
     onTertiaryContainer: _successDark,
     surface: _cream,
+    surfaceContainerLowest: Colors.white,
     surfaceContainerLow: Colors.white,
+    surfaceContainer: _creamContainer,
+    surfaceContainerHigh: _creamContainerHigh,
+    surfaceContainerHighest: _creamContainerHighest,
     onSurface: _ink,
     onSurfaceVariant: _mutedText,
     outline: _strongBorder,
     outlineVariant: _softBorder,
+    // The dark "hero" cards, in both themes.
+    inverseSurface: _darkInk,
+    onInverseSurface: Colors.white,
+    inversePrimary: _brightOrange,
   ),
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeLight,
@@ -104,44 +138,52 @@ final naleluDarkTheme = ThemeData(
   brightness: Brightness.dark,
   scaffoldBackgroundColor: _charcoal,
   colorScheme: ColorScheme.dark(
-    primary: _vermilion,
-    onPrimary: Colors.white,
-    primaryContainer: _peach,
-    onPrimaryContainer: _brownRed,
+    primary: _darkOrange,
+    onPrimary: _darkOnOrange,
+    primaryContainer: _darkContainer,
+    onPrimaryContainer: _darkCream,
     secondary: _brightOrange,
     onSecondary: _darkInk,
-    secondaryContainer: _peach,
-    onSecondaryContainer: _brownRed,
-    tertiary: _success,
-    onTertiary: Colors.white,
-    tertiaryContainer: _successLight,
-    onTertiaryContainer: _successDark,
+    secondaryContainer: _darkRust,
+    onSecondaryContainer: _darkOnRust,
+    tertiary: _darkSuccess,
+    onTertiary: _darkOnSuccess,
+    tertiaryContainer: _darkSuccessContainer,
+    onTertiaryContainer: _darkOnSuccessContainer,
     surface: _charcoal,
-    surfaceContainerLow: _ink,
+    surfaceContainerLowest: _darkCharcoal,
+    surfaceContainerLow: _darkContainerLow,
+    surfaceContainer: _darkContainer,
+    surfaceContainerHigh: _darkContainerHigh,
+    surfaceContainerHighest: _darkContainerHighest,
     onSurface: _cream,
-    onSurfaceVariant: const Color.fromARGB(255, 145, 107, 85),
-    outline: _strongBorder,
-    outlineVariant: _softBorder,
+    onSurfaceVariant: _darkMutedText,
+    outline: _darkOutline,
+    outlineVariant: _darkContainerHighest,
+    // The hero cards.
+    inverseSurface: _darkHero,
+    onInverseSurface: _darkCream,
+    inversePrimary: _darkOrange,
   ),
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeDark,
   extensions: const [
     NaleluThemeColors(
       kanjiStar: _kanjiStar,
-      hintedCorrect: _hintedCorrect,
-      onHintedCorrect: Colors.white,
+      hintedCorrect: _darkHintedCorrect,
+      onHintedCorrect: _darkOnOrange,
     ),
   ],
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStatePropertyAll(Colors.white),
     trackColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.selected)
-          ? _brightOrange
-          : Color(0xFF4A2A1C),
+          ? _darkOrange
+          : _darkContainerHighest,
     ),
   ),
   progressIndicatorTheme: ProgressIndicatorThemeData(
-    color: _brightOrange,
-    linearTrackColor: Color(0xFF4A2A1C),
+    color: _darkOrange,
+    linearTrackColor: _darkContainerHighest,
   ),
 );

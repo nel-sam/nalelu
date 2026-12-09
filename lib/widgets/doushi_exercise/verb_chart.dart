@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/na_helpers.dart';
@@ -108,7 +109,7 @@ class _ChartConjugation extends StatelessWidget {
           const SizedBox(height: 2),
           FuriganaText(
             fontSize: 13,
-            textColor: theme.colorScheme.primaryContainer,
+            textColor: theme.colorScheme.primary,
             furiTexts: furiText,
           ),
         ],
@@ -162,40 +163,34 @@ class VerbChart extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                Container(
-                  height: 116,
-                  margin: const EdgeInsets.only(bottom: 18),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSecondary,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: theme.colorScheme.primary,
-                        width: 8,
-                      ),
-                    ),
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FuriganaText(
-                          fontSize: 26,
-                          textColor: theme.colorScheme.secondary,
-                          furiTexts: titleFuriText,
-                        ),
-                        Transform.translate(
-                          offset: const Offset(0, -5),
-                          child: Text(
-                            doushi.translation,
-                            style: TextStyle(
-                              color: theme.colorScheme.secondary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: NaHeroCard(
+                    child: SizedBox(
+                      height: 108,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FuriganaText(
+                              fontSize: 26,
+                              textColor: theme.colorScheme.inversePrimary,
+                              furiTexts: titleFuriText,
                             ),
-                          ),
+                            Transform.translate(
+                              offset: const Offset(0, -5),
+                              child: Text(
+                                doushi.translation,
+                                style: TextStyle(
+                                  color: theme.colorScheme.onInverseSurface,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

@@ -181,7 +181,7 @@ class KeyboardMessage extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
         ),
         foregroundColor: colorScheme.onSurface,
-        backgroundColor: colorScheme.surfaceContainerLowest,
+        backgroundColor: colorScheme.surfaceContainerLow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

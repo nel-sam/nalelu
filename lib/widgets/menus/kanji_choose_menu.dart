@@ -206,7 +206,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
       label: Text(label),
       selected: selected,
       onSelected: (_) => setState(() => _filter = filter),
-      backgroundColor: colorScheme.surfaceContainerLowest,
+      backgroundColor: colorScheme.surfaceContainerLow,
       selectedColor: colorScheme.primary,
       shape: const StadiumBorder(),
       labelStyle: TextStyle(
@@ -331,7 +331,7 @@ class _LevelSectionHeader extends StatelessWidget {
             '$learningCount ${NA.t('kanji_learning')}';
 
     return Material(
-      color: colorScheme.surfaceContainerLowest,
+      color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -426,7 +426,7 @@ class _KanjiTile extends StatelessWidget {
           colorScheme.onPrimaryContainer,
         ),
       KanjiProgressStatus.newKanji => (
-          colorScheme.surfaceContainerLowest,
+          colorScheme.surfaceContainerLow,
           colorScheme.onSurface,
         ),
     };

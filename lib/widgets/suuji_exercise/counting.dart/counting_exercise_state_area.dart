@@ -153,13 +153,13 @@ class CountingExerciseStateArea extends StatelessWidget {
               Text(
                 state.count.toString(),
                 style: theme.textTheme.displayLarge?.copyWith(
-                  color: colorScheme.secondary,
+                  color: colorScheme.inversePrimary,
                   fontSize: 76,
                   height: 1,
                   fontWeight: FontWeight.w900,
                   shadows: [
                     Shadow(
-                      color: colorScheme.secondary.withValues(alpha: 0.35),
+                      color: colorScheme.inversePrimary.withValues(alpha: 0.35),
                       blurRadius: 18,
                     ),
                   ],
@@ -169,7 +169,7 @@ class CountingExerciseStateArea extends StatelessWidget {
                 Text(
                   state.counter,
                   style: theme.textTheme.headlineLarge?.copyWith(
-                    color: colorScheme.primaryContainer,
+                    color: colorScheme.onInverseSurface,
                     fontSize: 44,
                     height: 1,
                     fontWeight: FontWeight.w800,
@@ -182,7 +182,7 @@ class CountingExerciseStateArea extends StatelessWidget {
             NA.t('write_reading_in_hiragana'),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.primaryContainer,
+              color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w800,
             ),
           ),

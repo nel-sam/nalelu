@@ -340,7 +340,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
           children: [
             FuriganaText(
               fontSize: 30,
-              textColor: colorScheme.primary,
+              textColor: colorScheme.inversePrimary,
               showFurigana: _showFurigana,
               furiTexts: widget.state.doushi.casual.present.toFuriTexts(),
             ),
@@ -350,7 +350,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
                 child: Text(
                   widget.state.doushi.translation,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: colorScheme.primary,
+                    color: colorScheme.onInverseSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -362,7 +362,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
                 Text(
                   NA.t('mastery'),
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: colorScheme.onInverseSurface,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -372,6 +372,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
                   segmentWidth: 18,
                   segmentHeight: 7,
                   spacing: 4,
+                  filledColor: colorScheme.inversePrimary,
+                  emptyColor:
+                      colorScheme.onInverseSurface.withValues(alpha: 0.25),
                 ),
               ],
             ),
@@ -527,8 +530,8 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final clearButtonStyle = FilledButton.styleFrom(
-      backgroundColor: colorScheme.secondaryContainer,
-      foregroundColor: colorScheme.onSecondaryContainer,
+      backgroundColor: colorScheme.primaryContainer,
+      foregroundColor: colorScheme.onPrimaryContainer,
       padding: const EdgeInsets.symmetric(vertical: 14),
     );
 

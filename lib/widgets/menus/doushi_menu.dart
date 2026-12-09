@@ -246,7 +246,7 @@ class _TodaySessionCard extends StatelessWidget {
           Text(
             NA.t('kanji_todays_session').toUpperCase(),
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.secondary,
+              color: colorScheme.inversePrimary,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
             ),
@@ -255,7 +255,7 @@ class _TodaySessionCard extends StatelessWidget {
           Text(
             '${verbs.length} ${NA.t('doushi_verb_count')}',
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: colorScheme.onPrimary,
+              color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -266,12 +266,12 @@ class _TodaySessionCard extends StatelessWidget {
               _SessionCount(
                 label: NA.t('kanji_to_review'),
                 count: reviewCount,
-                color: colorScheme.secondary,
+                color: colorScheme.inversePrimary,
               ),
               _SessionCount(
                 label: NA.t('kanji_new'),
                 count: newCount,
-                color: colorScheme.onPrimary,
+                color: colorScheme.onInverseSurface,
               ),
             ],
           ),
@@ -289,14 +289,15 @@ class _TodaySessionCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: colorScheme.onPrimary.withValues(alpha: 0.12),
+                      color:
+                          colorScheme.onInverseSurface.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       verb.infinitive,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onPrimary,
+                        color: colorScheme.onInverseSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -364,7 +365,7 @@ class _SessionCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onPrimary,
+                color: colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -543,7 +544,7 @@ class _ChooseVerbsCard extends StatelessWidget {
                 ),
                 child: Icon(
                   Icons.tune,
-                  color: colorScheme.primary,
+                  color: colorScheme.onSecondaryContainer,
                 ),
               ),
               const SizedBox(width: 12),

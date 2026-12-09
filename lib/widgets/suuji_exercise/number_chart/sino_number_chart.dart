@@ -66,9 +66,9 @@ class SinoNumberChart extends StatelessWidget {
                     furiTexts: [
                       FuriText(text: number.kanji, furigana: number.written),
                     ],
-                    tileColor: colorScheme.onSecondary,
-                    digitColor: colorScheme.secondary,
-                    textColor: colorScheme.onPrimary,
+                    tileColor: colorScheme.inverseSurface,
+                    digitColor: colorScheme.inversePrimary,
+                    textColor: colorScheme.onInverseSurface,
                   );
                 },
               ),

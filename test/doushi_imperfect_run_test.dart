@@ -82,7 +82,11 @@ void main() {
           )
           .map((segment) => (segment.decoration! as BoxDecoration).color)
           .toList(),
-      List.filled(3, naleluLightTheme.colorScheme.outlineVariant),
+      // Empty dashes on the dark hero card.
+      List.filled(
+        3,
+        naleluLightTheme.colorScheme.onInverseSurface.withValues(alpha: 0.25),
+      ),
     );
     expect(
       find.text(

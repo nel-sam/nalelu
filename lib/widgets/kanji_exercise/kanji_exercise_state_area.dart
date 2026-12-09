@@ -300,7 +300,11 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
                 borderRadius: BorderRadius.circular(28),
                 border: Border(
                   bottom: BorderSide(
-                    color: colorScheme.onPrimaryContainer,
+                    // A darker shade of the tile, like the hero card ledge.
+                    color: Color.alphaBlend(
+                      colorScheme.shadow.withValues(alpha: 0.35),
+                      colorScheme.primary,
+                    ),
                     width: 7,
                   ),
                 ),
@@ -482,8 +486,8 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     final colorScheme = theme.colorScheme;
     final hasEnteredAnswer = _hasEnteredAnswer;
     final clearButtonStyle = FilledButton.styleFrom(
-      backgroundColor: colorScheme.secondaryContainer,
-      foregroundColor: colorScheme.onSecondaryContainer,
+      backgroundColor: colorScheme.primaryContainer,
+      foregroundColor: colorScheme.onPrimaryContainer,
       padding: const EdgeInsets.symmetric(vertical: 14),
     );
 

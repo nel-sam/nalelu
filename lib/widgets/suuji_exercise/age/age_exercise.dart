@@ -238,7 +238,7 @@ class AgeExercise extends StatelessWidget {
             Text(
               kanjiAge,
               style: theme.textTheme.displaySmall?.copyWith(
-                color: colors.onPrimary,
+                color: colors.onInverseSurface,
                 fontWeight: FontWeight.w900,
                 height: 1,
               ),
@@ -247,7 +247,7 @@ class AgeExercise extends StatelessWidget {
             Text(
               NA.t('write_reading_in_hiragana'),
               style: theme.textTheme.labelLarge?.copyWith(
-                color: colors.primaryContainer,
+                color: colors.onInverseSurface,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -339,10 +339,8 @@ class _FloatingBalloonsState extends State<_FloatingBalloons>
               left: 42 - drift,
               bottom: 46,
               child: _Balloon(
-                color: colors.primaryContainer,
+                color: colors.onInverseSurface,
                 size: 68,
-                foreground: colors.onPrimaryContainer,
-                showAge: false,
               ),
             ),
             Positioned(
@@ -350,7 +348,7 @@ class _FloatingBalloonsState extends State<_FloatingBalloons>
               child: _Balloon(
                 color: colors.primary,
                 size: 118,
-                foreground: colors.onPrimary,
+                ageColor: colors.onPrimary,
                 age: widget.age,
               ),
             ),
@@ -358,12 +356,8 @@ class _FloatingBalloonsState extends State<_FloatingBalloons>
               right: 42 + drift,
               bottom: 46,
               child: _Balloon(
-                color: colors.secondary,
+                color: colors.inversePrimary,
                 size: 68,
-                // Only the string uses this (no age shown); it has to read
-                // against the dark hero card.
-                foreground: colors.secondary,
-                showAge: false,
               ),
             ),
           ],
@@ -377,16 +371,16 @@ class _Balloon extends StatelessWidget {
   const _Balloon({
     required this.color,
     required this.size,
-    required this.foreground,
+    this.ageColor,
     this.age,
-    this.showAge = true,
   });
 
   final Color color;
   final double size;
-  final Color foreground;
+
+  /// Shows [age] on the balloon in [ageColor] when both are given.
+  final Color? ageColor;
   final int? age;
-  final bool showAge;
 
   /// The body is a little taller than wide, plus the knot underneath.
   static const _heightRatio = 1.22;
@@ -409,13 +403,13 @@ class _Balloon extends StatelessWidget {
             width: size,
             // The age sits in the round upper part, above the taper.
             height: bodyHeight * 0.92,
-            child: showAge
+            child: age != null && ageColor != null
                 ? Center(
                     child: Text(
-                      '${age ?? ''}',
+                      '$age',
                       style:
                           Theme.of(context).textTheme.displayMedium?.copyWith(
-                                color: foreground,
+                                color: ageColor,
                                 fontWeight: FontWeight.w900,
                               ),
                     ),
@@ -425,7 +419,8 @@ class _Balloon extends StatelessWidget {
         ),
         CustomPaint(
           size: const Size(2, 54),
-          painter: _BalloonStringPainter(foreground),
+          // The string matches the balloon so it shows on the dark card.
+          painter: _BalloonStringPainter(color),
         ),
       ],
     );

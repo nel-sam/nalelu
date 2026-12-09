@@ -76,7 +76,7 @@ class _NumberSectionHeader extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final indicatorColor = switch (section) {
       _NumberChartSection.native => colorScheme.primary,
-      _NumberChartSection.sino => colorScheme.onSecondary,
+      _NumberChartSection.sino => colorScheme.inverseSurface,
     };
 
     return Semantics(

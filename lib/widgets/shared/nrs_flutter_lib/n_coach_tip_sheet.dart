@@ -91,7 +91,7 @@ class NCoachTipSheet extends StatelessWidget {
                   width: 72,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: colors.primaryContainer,
+                    color: colors.outlineVariant,
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
@@ -118,7 +118,7 @@ class NCoachTipSheet extends StatelessWidget {
                         Text(
                           coachLabel.toUpperCase(),
                           style: theme.textTheme.labelLarge?.copyWith(
-                            color: colors.onPrimaryContainer,
+                            color: colors.primary,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.4,
                           ),
@@ -159,7 +159,7 @@ class NCoachTipSheet extends StatelessWidget {
                       Text(
                         examplesTitle.toUpperCase(),
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: colors.onPrimaryContainer,
+                          color: colors.primary,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.2,
                         ),

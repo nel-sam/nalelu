@@ -30,7 +30,7 @@ class CountingPracticeMixCard extends StatelessWidget {
           Text(
             NA.t('counting_practice_mix').toUpperCase(),
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.secondary,
+              color: colorScheme.inversePrimary,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
             ),
@@ -42,7 +42,7 @@ class CountingPracticeMixCard extends StatelessWidget {
               inserts: [selectedCount.toString(), totalCount.toString()],
             ),
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: colorScheme.onPrimary,
+              color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w800,
             ),
           ),
