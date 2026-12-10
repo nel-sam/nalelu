@@ -32,7 +32,7 @@ class WideMenuCard extends StatelessWidget {
         final borderRadius = BorderRadius.circular(radius);
 
         return Material(
-          color: theme.colorScheme.onPrimary,
+          color: theme.colorScheme.surfaceContainerLow,
           borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -69,7 +69,7 @@ class WideMenuCard extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 style: TextStyle(
-                                  color: theme.colorScheme.onSecondaryContainer,
+                                  color: theme.colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.bold,
                                   fontSize: labelFontSize,
                                   letterSpacing: menuCardLetterSpacing,
@@ -82,7 +82,7 @@ class WideMenuCard extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: FuriganaText(
-                              textColor: theme.colorScheme.onSecondary,
+                              textColor: theme.colorScheme.onSurface,
                               boldText: true,
                               fontSize: furiSize,
                               furiTexts: [
@@ -134,7 +134,7 @@ class _WideArrowCircle extends StatelessWidget {
       ),
       child: Icon(
         Icons.arrow_forward,
-        color: theme.colorScheme.onSecondaryContainer,
+        color: theme.colorScheme.onPrimaryContainer,
         size: size * 0.43,
       ),
     );

@@ -1,23 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
-import 'package:nalelu/widgets/shared/settings_screen.dart';
 import 'package:nalelu/widgets/menus/counting_categories/counting_categories_menu.dart';
+import 'package:nalelu/widgets/suuji_exercise/age/age_exercise.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 
 class NumbersMenu extends StatelessWidget {
   const NumbersMenu({super.key});
-
-  void _openSettings(BuildContext context, ExerciseType exerciseType) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SettingsScreen(exerciseType: exerciseType),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +84,15 @@ class NumbersMenu extends StatelessWidget {
                             watermarkChar: '年',
                             isBoldMode: true,
                             height: cardHeight,
-                            onTap: () =>
-                                _openSettings(context, ExerciseType.age),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const AgeExercise(
+                                    numberOfAgeExercises: 10,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],

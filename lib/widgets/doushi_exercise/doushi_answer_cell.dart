@@ -42,7 +42,8 @@ class DoushiAnswerCell extends StatelessWidget {
         ? isHinted
             ? correctColor
             : colorScheme.onTertiaryContainer
-        : colorScheme.secondary;
+        // The "?" placeholder.
+        : colorScheme.onSurface.withValues(alpha: 0.5);
 
     return SizedBox(
       height: 44,

@@ -101,8 +101,8 @@ class _LoginButtonState extends State<LoginButton>
           ? null
           : () => isLoggedIn ? _logout(authNotifier) : _login(authNotifier),
       style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.onPrimary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+        foregroundColor: Theme.of(context).colorScheme.primary,
         elevation: 0,
         textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         minimumSize: const Size(110, 42),

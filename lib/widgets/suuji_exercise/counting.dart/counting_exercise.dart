@@ -245,7 +245,7 @@ class _CountingExerciseState extends State<CountingExercise> {
           child: Text(
             '${_session.currentIndex + 1} / ${_session.itemCount}',
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.onPrimaryContainer,
+              color: colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
           ),

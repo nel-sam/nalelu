@@ -56,12 +56,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The dashes sit on the dark hero card.
     final colors = naleluLightTheme.colorScheme;
-    expect(_masterySegmentColors(tester), [
-      colors.outlineVariant,
-      colors.outlineVariant,
-      colors.outlineVariant,
-    ]);
+    final empty = colors.onInverseSurface.withValues(alpha: 0.25);
+    expect(_masterySegmentColors(tester), [empty, empty, empty]);
 
     await tester.enterText(find.byType(TextField), 'え');
     await tester.pump();
@@ -76,9 +74,9 @@ void main() {
     expect(state.attempt.hadIncorrectAnswer, isFalse);
     expect(state.attempt.usedHint, isFalse);
     expect(_masterySegmentColors(tester), [
-      colors.primary,
-      colors.outlineVariant,
-      colors.outlineVariant,
+      colors.inversePrimary,
+      empty,
+      empty,
     ]);
 
     final reloadedStore = await DoushiStudyStore.load();

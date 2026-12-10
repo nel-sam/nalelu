@@ -166,7 +166,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
     return Text(
       NA.t(key).toUpperCase(),
       style: theme.textTheme.labelLarge?.copyWith(
-        color: theme.colorScheme.onPrimaryContainer,
+        color: theme.colorScheme.primary,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.8,
       ),
@@ -221,7 +221,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
               Text(
                 NA.t('doushi_ending').toUpperCase(),
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.onPrimaryContainer,
+                  color: colorScheme.primary,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
                 ),
@@ -364,7 +364,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
                     ),
                   if (overflow > 0)
                     Material(
-                      color: colorScheme.onSecondary,
+                      color: colorScheme.inverseSurface,
                       borderRadius: BorderRadius.circular(10),
                       child: InkWell(
                         key: const ValueKey('doushi-overflow-button'),
@@ -381,7 +381,7 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
                           child: Text(
                             '+$overflow',
                             style: theme.textTheme.titleSmall?.copyWith(
-                              color: colorScheme.onPrimary,
+                              color: colorScheme.onInverseSurface,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

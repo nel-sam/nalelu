@@ -31,9 +31,8 @@ class SquareMenuCard extends StatelessWidget {
     final textColor = isBoldMode
         ? theme.colorScheme.onPrimary
         : theme.colorScheme.onSecondaryContainer;
-    final watermarkColor = isBoldMode
-        ? theme.colorScheme.outlineVariant.withAlpha(45)
-        : theme.colorScheme.outlineVariant.withAlpha(190);
+    // A faint tint of the text color, so it works on either background.
+    final watermarkColor = textColor.withAlpha(isBoldMode ? 45 : 30);
 
     return LayoutBuilder(
       builder: (context, constraints) {

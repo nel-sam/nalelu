@@ -11,6 +11,8 @@ class NaMasteryDashes extends StatelessWidget {
     this.segmentHeight = 8,
     this.spacing = 3,
     this.radius = 5,
+    this.filledColor,
+    this.emptyColor,
   });
 
   final int completedCount;
@@ -18,6 +20,10 @@ class NaMasteryDashes extends StatelessWidget {
   final double segmentHeight;
   final double spacing;
   final double radius;
+
+  /// Override the theme defaults, e.g. on a hero card.
+  final Color? filledColor;
+  final Color? emptyColor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,8 @@ class NaMasteryDashes extends StatelessWidget {
       segmentHeight: segmentHeight,
       spacing: spacing,
       radius: radius,
+      filledColor: filledColor,
+      emptyColor: emptyColor,
     );
   }
 }

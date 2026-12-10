@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/doushi/doushi_session_builder.dart';
@@ -237,117 +238,106 @@ class _TodaySessionCard extends StatelessWidget {
     final previewVerbs = verbs.take(6).toList();
     final overflow = verbs.length - previewVerbs.length;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.primary,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: colorScheme.onSecondary,
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return NaHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            NA.t('kanji_todays_session').toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colorScheme.inversePrimary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${verbs.length} ${NA.t('doushi_verb_count')}',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: colorScheme.onInverseSurface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 12,
             children: [
-              Text(
-                NA.t('kanji_todays_session').toUpperCase(),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.secondary,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
-                ),
+              _SessionCount(
+                label: NA.t('kanji_to_review'),
+                count: reviewCount,
+                color: colorScheme.inversePrimary,
               ),
-              const SizedBox(height: 6),
-              Text(
-                '${verbs.length} ${NA.t('doushi_verb_count')}',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: colorScheme.onPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 12,
-                children: [
-                  _SessionCount(
-                    label: NA.t('kanji_to_review'),
-                    count: reviewCount,
-                    color: colorScheme.secondary,
-                  ),
-                  _SessionCount(
-                    label: NA.t('kanji_new'),
-                    count: newCount,
-                    color: colorScheme.onPrimary,
-                  ),
-                ],
-              ),
-              if (verbs.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final verb in previewVerbs)
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 34),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.onPrimary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          verb.infinitive,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    if (overflow > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.secondary,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '+$overflow',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: onStart,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: Text(NA.t('start')),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colorScheme.secondary,
-                    foregroundColor: colorScheme.onSecondary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                ),
+              _SessionCount(
+                label: NA.t('kanji_new'),
+                count: newCount,
+                color: colorScheme.onInverseSurface,
               ),
             ],
           ),
-        ),
+          if (verbs.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final verb in previewVerbs)
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 34),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          colorScheme.onInverseSurface.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      verb.infinitive,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onInverseSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (overflow > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '+$overflow',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(NA.t('start')),
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -375,7 +365,7 @@ class _SessionCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onPrimary,
+                color: colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -554,7 +544,7 @@ class _ChooseVerbsCard extends StatelessWidget {
                 ),
                 child: Icon(
                   Icons.tune,
-                  color: colorScheme.primary,
+                  color: colorScheme.onSecondaryContainer,
                 ),
               ),
               const SizedBox(width: 12),

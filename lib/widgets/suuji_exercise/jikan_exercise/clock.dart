@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 
 class Clock extends StatefulWidget {
   const Clock({super.key, required this.time});
@@ -55,13 +56,8 @@ class _ClockState extends State<Clock> with SingleTickerProviderStateMixin {
 
     return TickerMode(
       enabled: !reduceMotion,
-      child: Container(
-        width: double.infinity,
+      child: NaHeroCard(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colors.scrim,
-          borderRadius: BorderRadius.circular(26),
-        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -80,13 +76,13 @@ class _ClockState extends State<Clock> with SingleTickerProviderStateMixin {
                     child: Text(
                       ':',
                       style: theme.textTheme.displayMedium?.copyWith(
-                        color: colors.secondary,
+                        color: colors.inversePrimary,
                         fontSize: 44,
                         fontWeight: FontWeight.w900,
                         height: 1,
                         shadows: [
                           Shadow(
-                            color: colors.secondary.withValues(alpha: 0.5),
+                            color: colors.inversePrimary.withValues(alpha: 0.5),
                             blurRadius: 16,
                           ),
                         ],
@@ -101,13 +97,14 @@ class _ClockState extends State<Clock> with SingleTickerProviderStateMixin {
                       timeParts[index],
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displayMedium?.copyWith(
-                        color: colors.secondary,
+                        color: colors.inversePrimary,
                         fontSize: 48,
                         height: 1,
                         fontWeight: FontWeight.w900,
                         shadows: [
                           Shadow(
-                            color: colors.secondary.withValues(alpha: 0.55),
+                            color:
+                                colors.inversePrimary.withValues(alpha: 0.55),
                             blurRadius: 18,
                           ),
                         ],
@@ -117,7 +114,7 @@ class _ClockState extends State<Clock> with SingleTickerProviderStateMixin {
                     Text(
                       units[index],
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: colors.primaryContainer,
+                        color: colors.onInverseSurface,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
@@ -330,58 +331,55 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 122),
+    return NaHeroCard(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: colorScheme.onSecondary,
-        borderRadius: BorderRadius.circular(28),
-        border: Border(
-          bottom: BorderSide(color: colorScheme.primary, width: 7),
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FuriganaText(
-            fontSize: 30,
-            textColor: colorScheme.primary,
-            showFurigana: _showFurigana,
-            furiTexts: widget.state.doushi.casual.present.toFuriTexts(),
-          ),
-          if (_showTranslations)
-            Transform.translate(
-              offset: const Offset(0, -4),
-              child: Text(
-                widget.state.doushi.translation,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 91),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FuriganaText(
+              fontSize: 30,
+              textColor: colorScheme.inversePrimary,
+              showFurigana: _showFurigana,
+              furiTexts: widget.state.doushi.casual.present.toFuriTexts(),
             ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                NA.t('mastery'),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w800,
+            if (_showTranslations)
+              Transform.translate(
+                offset: const Offset(0, -4),
+                child: Text(
+                  widget.state.doushi.translation,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colorScheme.onInverseSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              NaMasteryDashes(
-                completedCount: _masteryCount,
-                segmentWidth: 18,
-                segmentHeight: 7,
-                spacing: 4,
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  NA.t('mastery'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onInverseSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                NaMasteryDashes(
+                  completedCount: _masteryCount,
+                  segmentWidth: 18,
+                  segmentHeight: 7,
+                  spacing: 4,
+                  filledColor: colorScheme.inversePrimary,
+                  emptyColor:
+                      colorScheme.onInverseSurface.withValues(alpha: 0.25),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -532,8 +530,8 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final clearButtonStyle = FilledButton.styleFrom(
-      backgroundColor: colorScheme.secondaryContainer,
-      foregroundColor: colorScheme.onSecondaryContainer,
+      backgroundColor: colorScheme.primaryContainer,
+      foregroundColor: colorScheme.onPrimaryContainer,
       padding: const EdgeInsets.symmetric(vertical: 14),
     );
 

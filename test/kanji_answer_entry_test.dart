@@ -96,9 +96,10 @@ void main() {
       ),
     );
 
+    // Dark mode uses a brighter gold than light mode, as in the dark mock.
     expect(
       themeColors.hintedCorrect,
-      naleluLightTheme.extension<NaleluThemeColors>()!.hintedCorrect,
+      isNot(naleluLightTheme.extension<NaleluThemeColors>()!.hintedCorrect),
     );
     expect(
       tester.widget<TextField>(find.byType(TextField)).style!.color,

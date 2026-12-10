@@ -36,12 +36,13 @@ class LoginPage extends StatelessWidget {
                   Positioned(
                     top: MediaQuery.of(context).padding.top + 24,
                     left: 24,
-                    child: const Text(
+                    child: Text(
                       'nalelu',
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        // The banner is primary-colored artwork.
+                        color: theme.colorScheme.onPrimary,
                         letterSpacing: -0.6,
                         height: 1.0,
                       ),

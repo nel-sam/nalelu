@@ -263,7 +263,12 @@ class _Badge extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(icon, size: 52, color: Colors.white),
+        // Always called with the primary color.
+        child: Icon(
+          icon,
+          size: 52,
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
       ),
     );
   }
@@ -355,7 +360,7 @@ class _FeedbackCard extends StatelessWidget {
         border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
+            color: scheme.shadow.withValues(alpha: isDark ? 0.4 : 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

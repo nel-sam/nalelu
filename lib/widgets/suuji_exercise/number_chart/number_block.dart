@@ -29,7 +29,11 @@ class NumberBlock extends StatelessWidget {
           color: tileColor,
           boxShadow: [
             BoxShadow(
-              color: colorScheme.onPrimaryContainer,
+              // A darker shade of the tile.
+              color: Color.alphaBlend(
+                colorScheme.shadow.withValues(alpha: 0.35),
+                tileColor,
+              ),
               offset: const Offset(0, 4),
               blurRadius: 0,
             ),

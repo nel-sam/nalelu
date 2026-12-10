@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
+import 'package:provider/provider.dart';
 
 class CoachIntro extends StatelessWidget {
   final VoidCallback onNext;
@@ -16,6 +18,7 @@ class CoachIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final config = context.watch<ConfigNotifier>().state.config;
 
     return Stack(
       children: [
@@ -45,30 +48,31 @@ class CoachIntro extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: NA.fontStyleNormal(context),
               ),
-              FutureBuilder<({bool isLoggedIn})>(
-                future: _initialize(),
-                builder: (context, snapshot) {
-                  final isLoggedIn = snapshot.data?.isLoggedIn ?? false;
+              if (config.enableAuth)
+                FutureBuilder<({bool isLoggedIn})>(
+                  future: _initialize(),
+                  builder: (context, snapshot) {
+                    final isLoggedIn = snapshot.data?.isLoggedIn ?? false;
 
-                  if (isLoggedIn) {
-                    return SizedBox();
-                  }
+                    if (isLoggedIn) {
+                      return SizedBox();
+                    }
 
-                  return Expanded(
-                    child: Column(
-                      children: [
-                        const Spacer(),
-                        Text(
-                          NA.t('coach_login_suggestion'),
-                          textAlign: TextAlign.center,
-                          style: NA.fontStyleNormal(context),
-                        ),
-                        LoginButton(),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                    return Expanded(
+                      child: Column(
+                        children: [
+                          const Spacer(),
+                          Text(
+                            NA.t('coach_login_suggestion'),
+                            textAlign: TextAlign.center,
+                            style: NA.fontStyleNormal(context),
+                          ),
+                          LoginButton(),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               const Spacer(),
               FilledButton.icon(
                 onPressed: onNext,

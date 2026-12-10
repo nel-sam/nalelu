@@ -96,7 +96,9 @@ class CountingCategoryTile extends StatelessWidget {
       child: Text(
         symbol,
         style: theme.textTheme.titleLarge?.copyWith(
-          color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+          color: selected
+              ? colorScheme.onSecondaryContainer
+              : colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w700,
         ),
       ),

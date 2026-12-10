@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
+import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 
 class CountingExerciseStateArea extends StatelessWidget {
   const CountingExerciseStateArea({
@@ -105,7 +108,24 @@ class CountingExerciseStateArea extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         IconButton(
-          onPressed: () => _showInfo(context),
+          onPressed: () {
+            final countingGuidance = NA.t(
+              state.isSino ? 'use_sino' : 'use_native',
+              inserts: [state.label.toLowerCase()],
+            );
+            final examples = state.examples;
+            final description = examples == null
+                ? countingGuidance
+                : '$countingGuidance\n\n'
+                    '${NA.t('countExamples', inserts: [examples])}';
+            showNaCoachTipSheet(
+              context: context,
+              title: state.label,
+              description: description,
+              numbers:
+                  state.isSino ? CoachTipNumbers.sino : CoachTipNumbers.native,
+            );
+          },
           tooltip: NA.t('information'),
           style: IconButton.styleFrom(
             backgroundColor: colorScheme.primaryContainer,
@@ -118,38 +138,11 @@ class CountingExerciseStateArea extends StatelessWidget {
     );
   }
 
-  Future<void> _showInfo(BuildContext context) {
-    final text = StringBuffer(
-      state.isSino ? NA.t('use_sino') : NA.t('use_native'),
-    )..write(' ${state.label.toLowerCase()}: ${state.count}${state.counter}');
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(state.label),
-        content: Text(text.toString()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildQuestion(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
+    return NaHeroCard(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-      decoration: BoxDecoration(
-        color: colorScheme.scrim.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(30),
-        border: Border(
-          bottom: BorderSide(color: colorScheme.primary, width: 8),
-        ),
-      ),
       child: Column(
         children: [
           Row(
@@ -160,13 +153,13 @@ class CountingExerciseStateArea extends StatelessWidget {
               Text(
                 state.count.toString(),
                 style: theme.textTheme.displayLarge?.copyWith(
-                  color: colorScheme.secondary,
+                  color: colorScheme.inversePrimary,
                   fontSize: 76,
                   height: 1,
                   fontWeight: FontWeight.w900,
                   shadows: [
                     Shadow(
-                      color: colorScheme.secondary.withValues(alpha: 0.35),
+                      color: colorScheme.inversePrimary.withValues(alpha: 0.35),
                       blurRadius: 18,
                     ),
                   ],
@@ -176,7 +169,7 @@ class CountingExerciseStateArea extends StatelessWidget {
                 Text(
                   state.counter,
                   style: theme.textTheme.headlineLarge?.copyWith(
-                    color: colorScheme.primaryContainer,
+                    color: colorScheme.onInverseSurface,
                     fontSize: 44,
                     height: 1,
                     fontWeight: FontWeight.w800,
@@ -189,7 +182,7 @@ class CountingExerciseStateArea extends StatelessWidget {
             NA.t('write_reading_in_hiragana'),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
-              color: colorScheme.primaryContainer,
+              color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w800,
             ),
           ),

@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/menus/kanji_progress/kanji_progress_dashboard.dart';
+import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
+
 class KanjiMenu extends StatefulWidget {
   const KanjiMenu({super.key});
 
@@ -215,110 +218,106 @@ class _TodaySessionCard extends StatelessWidget {
     final previewItems = selectedItems.take(6).toList();
     final overflowCount = selectedItems.length - previewItems.length;
 
-    return Material(
-      color: colorScheme.onSurface,
-      borderRadius: BorderRadius.circular(28),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              NA.t('kanji_todays_session').toUpperCase(),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.secondary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
+    return NaHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            NA.t('kanji_todays_session').toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colorScheme.inversePrimary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${selectedItems.length} ${NA.t('kanji')}',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: colorScheme.onInverseSurface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 12,
+            children: [
+              _SessionCount(
+                label: NA.t('kanji_to_review'),
+                count: reviewCount,
+                color: colorScheme.inversePrimary,
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${selectedItems.length} ${NA.t('kanji')}',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: colorScheme.surface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 12,
-              children: [
-                _SessionCount(
-                  label: NA.t('kanji_to_review'),
-                  count: reviewCount,
-                  color: colorScheme.secondary,
-                ),
-                _SessionCount(
-                  label: NA.t('kanji_new'),
-                  count: newCount,
-                  color: colorScheme.surface,
-                ),
-              ],
-            ),
-            if (previewItems.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final item in previewItems)
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 34),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        item.kanji.kanji,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: colorScheme.surface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  if (overflowCount > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.secondary,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '+$overflowCount',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSecondary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
+              _SessionCount(
+                label: NA.t('kanji_new'),
+                count: newCount,
+                color: colorScheme.onInverseSurface,
               ),
             ],
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onStart,
-                icon: const Icon(Icons.arrow_forward),
-                label: Text(NA.t('start')),
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.secondary,
-                  foregroundColor: colorScheme.onSecondary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
+          ),
+          if (previewItems.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final item in previewItems)
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 34),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          colorScheme.onInverseSurface.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      item.kanji.kanji,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onInverseSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (overflowCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '+$overflowCount',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
-        ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(NA.t('start')),
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -345,7 +344,7 @@ class _SessionCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
+                color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -374,64 +373,81 @@ class _LevelProgressCard extends StatelessWidget {
     final completeRatio = total == 0 ? 0.0 : mastered / total;
 
     return Material(
-      color: colorScheme.onPrimary,
+      color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${NA.t('kanji')} ${level.label} ${NA.t('kanji_progress')}',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSecondary,
-                    fontWeight: FontWeight.w700,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('kanji-level-progress-${level.name}'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => KanjiProgressDashboard(level: level, store: store),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      NA.t('kanji_progress', inserts: [level.label]),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
-                Text(
-                  '$total ${NA.t('kanji')}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$total ${NA.t('kanji')}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: colorScheme.primary),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: completeRatio,
-                minHeight: 8,
-                color: colorScheme.primary,
+                ],
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              children: [
-                _ProgressCount(
-                  count: mastered,
-                  label: NA.t('kanji_mastered'),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: completeRatio,
+                  minHeight: 8,
                   color: colorScheme.primary,
                 ),
-                _ProgressCount(
-                  count: learning,
-                  label: NA.t('kanji_learning'),
-                  color: colorScheme.secondary,
-                ),
-                _ProgressCount(
-                  count: newCount,
-                  label: NA.t('kanji_new'),
-                  color: colorScheme.outlineVariant,
-                ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                children: [
+                  _ProgressCount(
+                    count: mastered,
+                    label: NA.t('kanji_mastered'),
+                    color: colorScheme.primary,
+                  ),
+                  _ProgressCount(
+                    count: learning,
+                    label: NA.t('kanji_learning'),
+                    color: colorScheme.secondary,
+                  ),
+                  _ProgressCount(
+                    count: newCount,
+                    label: NA.t('kanji_new'),
+                    color: colorScheme.outlineVariant,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -459,7 +475,7 @@ class _ProgressCount extends StatelessWidget {
         Text(
           '$count $label',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondary,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
         ),
@@ -481,7 +497,7 @@ class _ChooseKanjiCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Material(
-      color: colorScheme.onTertiary,
+      color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
@@ -514,7 +530,7 @@ class _ChooseKanjiCard extends StatelessWidget {
                     Text(
                       NA.t('kanji_choose'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onSecondary,
+                        color: colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
