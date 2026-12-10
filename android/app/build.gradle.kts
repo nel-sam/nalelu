@@ -39,6 +39,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // flutter_appauth's redirect activity; must match the scheme of the
+        // redirect URL in lib/services/auth/auth_service.dart.
+        manifestPlaceholders["appAuthRedirectScheme"] = "nalelu"
     }
 
     signingConfigs {
