@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/kanji_tile.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
@@ -258,7 +259,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
         final selected = widget.store.isSelected(level, item.kanji);
         final status = widget.store.statusFor(level, item.kanji);
 
-        return _KanjiTile(
+        return KanjiTile(
           kanji: item.kanji,
           selected: selected,
           status: status,
@@ -394,81 +395,6 @@ class _LevelSectionHeader extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _KanjiTile extends StatelessWidget {
-  const _KanjiTile({
-    required this.kanji,
-    required this.selected,
-    required this.status,
-    required this.onTap,
-  });
-
-  final String kanji;
-  final bool selected;
-  final KanjiProgressStatus status;
-  final Future<void> Function() onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final (backgroundColor, foregroundColor) = switch (status) {
-      KanjiProgressStatus.mastered => (
-          colorScheme.primary,
-          colorScheme.onPrimary,
-        ),
-      KanjiProgressStatus.learning => (
-          colorScheme.primaryContainer,
-          colorScheme.onPrimaryContainer,
-        ),
-      KanjiProgressStatus.newKanji => (
-          colorScheme.surfaceContainerLow,
-          colorScheme.onSurface,
-        ),
-    };
-
-    return Material(
-      color: backgroundColor,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: BoxDecoration(
-            border: status == KanjiProgressStatus.newKanji
-                ? Border.all(color: colorScheme.outlineVariant)
-                : null,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Stack(
-            children: [
-              Center(
-                child: Text(
-                  kanji,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: foregroundColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              if (selected)
-                Positioned(
-                  top: 1,
-                  right: 1,
-                  child: Icon(
-                    Icons.check_circle,
-                    size: 14,
-                    color: status == KanjiProgressStatus.mastered
-                        ? colorScheme.onPrimary
-                        : colorScheme.primary,
-                  ),
-                ),
-            ],
-          ),
         ),
       ),
     );

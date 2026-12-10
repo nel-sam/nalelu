@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
+import 'package:nalelu/widgets/shared/kanji_summary.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
-import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
-import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -280,144 +280,13 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     );
   }
 
-  Widget _buildKanjiSummary(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final starColor = theme.extension<NaleluThemeColors>()?.kanjiStar ??
-        colorScheme.secondary;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 116,
-              height: 116,
-              decoration: BoxDecoration(
-                color: colorScheme.primary,
-                borderRadius: BorderRadius.circular(28),
-                border: Border(
-                  bottom: BorderSide(
-                    // A darker shade of the tile, like the hero card ledge.
-                    color: Color.alphaBlend(
-                      colorScheme.shadow.withValues(alpha: 0.35),
-                      colorScheme.primary,
-                    ),
-                    width: 7,
-                  ),
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                widget.state.kanji.kanji,
-                style: TextStyle(
-                  color: colorScheme.onPrimary,
-                  fontSize: 70,
-                  height: 1,
-                ),
-              ),
-            ),
-            if (widget.state.attempt.completionHandled &&
-                widget.state.attempt.countsTowardMastery)
-              Positioned(
-                top: -7,
-                right: -7,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: starColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: colorScheme.surface,
-                      width: 2,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.star,
-                    size: 22,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_showTranslations)
-                Text(
-                  widget.state.kanji.translation.toUpperCase(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              const SizedBox(height: 4),
-              _buildReading(context, 'KUN', widget.state.kanji.kunYomi),
-              const SizedBox(height: 4),
-              _buildReading(context, 'ON', widget.state.kanji.onYomi),
-              const SizedBox(height: 6),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    NA.t('kanji_mastery'),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  NaMasteryDashes(completedCount: _masteryCount),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildReading(BuildContext context, String label, String reading) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: colorScheme.onPrimaryContainer,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: 7),
-        Expanded(
-          child: Text(
-            reading,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildKanjiSummary(BuildContext context) => KanjiSummary(
+        kanji: widget.state.kanji,
+        masteryCount: _masteryCount,
+        showTranslation: _showTranslations,
+        showStar: widget.state.attempt.completionHandled &&
+            widget.state.attempt.countsTowardMastery,
+      );
 
   Widget _buildSentenceCard(BuildContext context, PhraseAnswer answer) {
     final theme = Theme.of(context);
@@ -425,58 +294,23 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     final themeColors = theme.extension<NaleluThemeColors>();
     final key = KanjiExerciseState.inputKey(answer);
     final value = widget.state.getUserInput(key);
-    final isCorrect = value == answer.answer;
     final correctColor = widget.state.attempt.isHinted(key)
         ? themeColors?.hintedCorrect ?? colorScheme.secondary
         : colorScheme.tertiary;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          FuriganaText(
-            fontSize: 19,
-            textColor: colorScheme.onSurface,
-            showFurigana: _showFurigana,
-            furiTexts: answer.phraseParts,
-            isCorrect: isCorrect,
-            answer: answer.answer,
-            correctColor: correctColor,
-          ),
-          if (_showTranslations) ...[
-            const SizedBox(height: 2),
-            Text(
-              answer.translation,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          NaUniversalTextInputWrapper(
-            key: const ValueKey('kanji-answer-entry'),
-            attempt: widget.state.attempt,
-            fieldKey: key,
-            value: value,
-            correctValues: [answer.answer],
-            onChanged: (newValue) =>
-                _onAnswerChanged(key, newValue, answer.answer),
-          ),
-        ],
+    return KanjiPhraseCard(
+      phrase: answer,
+      showFurigana: _showFurigana,
+      showTranslation: _showTranslations,
+      revealAnswer: value == answer.answer,
+      answerColor: correctColor,
+      footer: NaUniversalTextInputWrapper(
+        key: const ValueKey('kanji-answer-entry'),
+        attempt: widget.state.attempt,
+        fieldKey: key,
+        value: value,
+        correctValues: [answer.answer],
+        onChanged: (newValue) => _onAnswerChanged(key, newValue, answer.answer),
       ),
     );
   }

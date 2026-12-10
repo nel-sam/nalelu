@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/menus/kanji_progress/kanji_progress_dashboard.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
@@ -374,62 +375,79 @@ class _LevelProgressCard extends StatelessWidget {
     return Material(
       color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${NA.t('kanji')} ${level.label} ${NA.t('kanji_progress')}',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('kanji-level-progress-${level.name}'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => KanjiProgressDashboard(level: level, store: store),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      NA.t('kanji_progress', inserts: [level.label]),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
-                Text(
-                  '$total ${NA.t('kanji')}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$total ${NA.t('kanji')}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: colorScheme.primary),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: completeRatio,
-                minHeight: 8,
-                color: colorScheme.primary,
+                ],
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              children: [
-                _ProgressCount(
-                  count: mastered,
-                  label: NA.t('kanji_mastered'),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: completeRatio,
+                  minHeight: 8,
                   color: colorScheme.primary,
                 ),
-                _ProgressCount(
-                  count: learning,
-                  label: NA.t('kanji_learning'),
-                  color: colorScheme.secondary,
-                ),
-                _ProgressCount(
-                  count: newCount,
-                  label: NA.t('kanji_new'),
-                  color: colorScheme.outlineVariant,
-                ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                children: [
+                  _ProgressCount(
+                    count: mastered,
+                    label: NA.t('kanji_mastered'),
+                    color: colorScheme.primary,
+                  ),
+                  _ProgressCount(
+                    count: learning,
+                    label: NA.t('kanji_learning'),
+                    color: colorScheme.secondary,
+                  ),
+                  _ProgressCount(
+                    count: newCount,
+                    label: NA.t('kanji_new'),
+                    color: colorScheme.outlineVariant,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

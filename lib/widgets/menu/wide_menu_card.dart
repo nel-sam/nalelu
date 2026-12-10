@@ -69,7 +69,7 @@ class WideMenuCard extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 style: TextStyle(
-                                  color: theme.colorScheme.primary,
+                                  color: theme.colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.bold,
                                   fontSize: labelFontSize,
                                   letterSpacing: menuCardLetterSpacing,
