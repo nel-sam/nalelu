@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
-import 'package:nalelu/widgets/kanji.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum KanjiProgressStatus { newKanji, learning, mastered }
@@ -275,7 +274,9 @@ class KanjiStudyStore extends ChangeNotifier {
     final decoded = jsonDecode(savedSelection) as List<dynamic>;
     final selectedCharacters = decoded.map((entry) {
       if (entry is String) return entry;
-      return Kanji.fromJson(Map<String, dynamic>.from(entry as Map)).kanji;
+      // Only the character matters. Decoding the whole kanji breaks on
+      // selections saved by older versions with different fields.
+      return (entry as Map)['kanji'] as String;
     }).toSet();
 
     return level.bank

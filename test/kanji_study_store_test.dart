@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nalelu/lang_data/N4.dart';
 import 'package:nalelu/lang_data/N5.dart';
@@ -53,6 +55,27 @@ void main() {
     store = await KanjiStudyStore.load();
     expect(store.selectedCountFor(KanjiLevel.n5), 0);
     expect(store.hasSelectedKanji, isFalse);
+    store.dispose();
+  });
+
+  test('loads a selection saved by 1.2, before FuriText had boldText',
+      () async {
+    final saved = kanjiN5Bank.first.toJson();
+    for (final phrase in saved['phraseAnswers'] as List) {
+      for (final part in phrase['phraseParts'] as List) {
+        (part as Map).remove('boldText');
+      }
+    }
+    SharedPreferences.setMockInitialValues({
+      'kanjiN5': jsonEncode([saved]),
+    });
+
+    final store = await KanjiStudyStore.load();
+    expect(store.selectedCountFor(KanjiLevel.n5), 1);
+    expect(
+      store.isSelected(KanjiLevel.n5, kanjiN5Bank.first.kanji),
+      isTrue,
+    );
     store.dispose();
   });
 

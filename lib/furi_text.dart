@@ -14,7 +14,7 @@ class FuriText {
       text: json['text'],
       furigana: json['furigana'],
       emphasize: json['emphasize'],
-      boldText: json['boldText'],
+      boldText: json['boldText'] ?? false,
     );
   }
 }
