@@ -75,6 +75,7 @@ class UniversalTextInput extends StatefulWidget {
     this.correctColor,
     this.hintedCorrectColor,
     this.onCorrectColor,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   /// Current answer value. The parent owns the value and updates it via
@@ -133,6 +134,10 @@ class UniversalTextInput extends StatefulWidget {
 
   /// Optional check-mark color for the completion badge.
   final Color? onCorrectColor;
+
+  /// Space kept around the field when it scrolls into view on focus, e.g. a
+  /// larger bottom to also bring the buttons under it above the keyboard.
+  final EdgeInsets scrollPadding;
 
   @override
   State<UniversalTextInput> createState() => _UniversalTextInputState();
@@ -358,6 +363,7 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
                 controller: _controller,
                 focusNode: _focusNode,
                 autofocus: widget.autofocus,
+                scrollPadding: widget.scrollPadding,
                 onChanged: _handleChanged,
                 autocorrect: false,
                 enableSuggestions: false,

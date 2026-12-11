@@ -104,6 +104,8 @@ flutter_native_splash:
   # Commands:
   # Build deployable IOS:         flutter build ipa
   # Build deployable Android:     flutter build appbundle
+  # Build debug install Android:  flutter build apk --release
+  # Test on Android (custom):     flutter-test-android
   # Build debug installable IOS:  flutter build ios
   # Install on phone:             flutter install
   # Helper for all builds         nal-release

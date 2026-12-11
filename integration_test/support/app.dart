@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:nalelu/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +16,16 @@ const stepDelay = Duration(
 ///
 /// This runs against the app's real storage on the device, which is why the
 /// launch configs pin these tests to a simulator.
-Future<void> startApp(WidgetTester tester) async {
+///
+/// With [smallPhone] the app is laid out as on the smallest supported iPhone
+/// (see [useSmallPhone]). The simulator can't display that layout, so those
+/// runs can't be watched.
+Future<void> startApp(WidgetTester tester, {bool smallPhone = false}) async {
+  if (smallPhone) useSmallPhone(tester);
+  // The simulator opens its own keyboard when a field gets focus. Keep it out
+  // of the layout; tests that need a keyboard open one with showKeyboard.
+  tester.view.viewInsets = FakeViewPadding.zero;
+  addTearDown(tester.view.resetViewInsets);
   final preferences = await SharedPreferences.getInstance();
   await preferences.clear();
   await preferences.setBool('isFirstTime', false);
@@ -78,3 +88,16 @@ Future<void> pumpUntilFound(WidgetTester tester, Finder finder) => pumpUntil(
       () => finder.evaluate().isNotEmpty,
       description: '$finder',
     );
+
+/// Lays the app out as on an iPhone SE (375x667, 20pt status bar, no home
+/// indicator), where tight layouts and the keyboard covering inputs show up
+/// first. Only changes what Flutter is told about the screen.
+void useSmallPhone(WidgetTester tester) {
+  final view = tester.view;
+  const ratio = 2.0;
+  view.devicePixelRatio = ratio;
+  view.physicalSize = const Size(375 * ratio, 667 * ratio);
+  view.padding = const FakeViewPadding(top: 20 * ratio);
+  view.viewPadding = const FakeViewPadding(top: 20 * ratio);
+  addTearDown(view.reset);
+}

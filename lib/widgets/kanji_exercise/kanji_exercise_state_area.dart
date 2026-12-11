@@ -172,19 +172,17 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-          child: _buildHeader(context),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
-          child: _buildProgress(context),
-        ),
         Expanded(
+          // The header scrolls too, so with the keyboard open the kanji
+          // isn't hidden behind it.
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
             child: Column(
               children: [
+                _buildHeader(context),
+                const SizedBox(height: 12),
+                _buildProgress(context),
+                const SizedBox(height: 18),
                 _buildKanjiSummary(context),
                 const SizedBox(height: 12),
                 for (final answer in widget.state.kanji.phraseAnswers) ...[
@@ -311,6 +309,8 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
         value: value,
         correctValues: [answer.answer],
         onChanged: (newValue) => _onAnswerChanged(key, newValue, answer.answer),
+        // Reveal the bottom of the sentence card too, not just the caret.
+        scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
       ),
     );
   }

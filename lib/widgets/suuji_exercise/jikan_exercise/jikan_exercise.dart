@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
@@ -38,7 +39,6 @@ class _JikanExerciseScreen extends StatelessWidget {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: Column(
             children: [
@@ -46,8 +46,10 @@ class _JikanExerciseScreen extends StatelessWidget {
                 child: Consumer<ExerciseNavNotifier>(
                   builder: (context, nav, child) {
                     final state = nav.getActive();
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                    // The header scrolls too, so with the keyboard open the
+                    // clock isn't hidden behind it.
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                       child: Column(
                         children: [
                           _buildHeader(context, nav),
@@ -55,44 +57,30 @@ class _JikanExerciseScreen extends StatelessWidget {
                           _buildProgress(context, nav),
                           const SizedBox(height: 18),
                           _buildInstruction(context),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.only(
-                                top: 14,
-                                bottom: 16,
-                              ),
-                              child: Column(
-                                children: [
-                                  Clock(
-                                    time:
-                                        '${state.hour}:${state.min}:${state.sec}',
-                                  ),
-                                  const SizedBox(height: 16),
-                                  JikanExerciseStateArea(
-                                    key: ValueKey(
-                                      'jikan-state-${nav.currentIndex}',
-                                    ),
-                                    state: state,
-                                    canGoPrevious: nav.currentIndex > 0,
-                                    onPrevious: () {
-                                      FocusManager.instance.primaryFocus
-                                          ?.unfocus();
-                                      nav.setPrevious();
-                                    },
-                                    onClear: () {
-                                      FocusManager.instance.primaryFocus
-                                          ?.unfocus();
-                                      nav.clearInput();
-                                    },
-                                    onNext: () => _goNext(state, nav),
-                                    onStateChanged: () => _checkCompletion(
-                                      context,
-                                      nav,
-                                      state,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          const SizedBox(height: 14),
+                          Clock(
+                            time: '${state.hour}:${state.min}:${state.sec}',
+                          ),
+                          const SizedBox(height: 16),
+                          JikanExerciseStateArea(
+                            key: ValueKey(
+                              'jikan-state-${nav.currentIndex}',
+                            ),
+                            state: state,
+                            canGoPrevious: nav.currentIndex > 0,
+                            onPrevious: () {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              nav.setPrevious();
+                            },
+                            onClear: () {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              nav.clearInput();
+                            },
+                            onNext: () => _goNext(state, nav),
+                            onStateChanged: () => _checkCompletion(
+                              context,
+                              nav,
+                              state,
                             ),
                           ),
                         ],
@@ -101,11 +89,13 @@ class _JikanExerciseScreen extends StatelessWidget {
                   },
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                child: NaChartButton(
-                  text: NA.t('numberChart'),
-                  chart: (_) => const NumberChart(),
+              HideWhileTyping(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+                  child: NaChartButton(
+                    text: NA.t('numberChart'),
+                    chart: (_) => const NumberChart(),
+                  ),
                 ),
               ),
             ],

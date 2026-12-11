@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
@@ -74,7 +75,6 @@ class _CountingExerciseState extends State<CountingExercise> {
         animation: _session,
         builder: (context, child) {
           return Scaffold(
-            resizeToAvoidBottomInset: false,
             body: SafeArea(
               child: Column(
                 children: [
@@ -83,11 +83,13 @@ class _CountingExerciseState extends State<CountingExercise> {
                         ? const Center(child: CircularProgressIndicator())
                         : _buildExercise(context),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                    child: NaChartButton(
-                      text: NA.t('numberChart'),
-                      chart: (_) => const NumberChart(),
+                  HideWhileTyping(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+                      child: NaChartButton(
+                        text: NA.t('numberChart'),
+                        chart: (_) => const NumberChart(),
+                      ),
                     ),
                   ),
                 ],

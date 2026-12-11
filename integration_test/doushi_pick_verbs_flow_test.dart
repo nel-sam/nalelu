@@ -12,6 +12,7 @@ import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
+import 'support/keyboard.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -209,10 +210,13 @@ void main() {
     // One verb, so the sheet finishes the session and returns here.
     await continueFromRewardSheet(tester, NA.t('finish_session'));
     await pumpUntilFound(tester, find.byType(DoushiPickVerbsMenu));
+    // The answer field is gone, and the keyboard with it.
+    await hideKeyboard(tester);
 
     expect(_dashes(tester, verb), 1);
     expect(_startButton(1), findsOneWidget);
   });
+
 }
 
 Future<void> _openChooseVerbs(WidgetTester tester) async {
@@ -255,9 +259,10 @@ Future<void> _search(WidgetTester tester, String query) async {
     await settle(tester);
     return;
   }
-  // typeSlowly types into the TextField inside the widget it's given; the
-  // page has only the search field.
-  await typeSlowly(tester, find.byType(DoushiPickVerbsMenu), query);
+  // The page's only TextField is the search field.
+  await typeSlowly(tester, find.byType(TextField), query);
+  // Done closes the keyboard, which hides Start while it's open.
+  await hideKeyboard(tester);
 }
 
 int _dashes(WidgetTester tester, Doushi verb) => tester

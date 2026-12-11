@@ -21,7 +21,12 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.showMaxLength = false,
     this.showProgressDots = true,
     this.autofocus = false,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
+
+  /// [scrollPadding] for an input with the exercise's button row right under
+  /// it: focusing it brings the buttons above the keyboard too.
+  static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
 
   final AnswerAttempt attempt;
 
@@ -38,6 +43,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final bool showMaxLength;
   final bool showProgressDots;
   final bool autofocus;
+  final EdgeInsets scrollPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +71,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       usedHint: attempt.isHinted(fieldKey),
       readOnly: attempt.completionHandled,
       autofocus: autofocus,
+      scrollPadding: scrollPadding,
       correctColor: colorScheme.tertiary,
       hintedCorrectColor: hintedCorrectColor,
       onCorrectColor: colorScheme.onTertiary,

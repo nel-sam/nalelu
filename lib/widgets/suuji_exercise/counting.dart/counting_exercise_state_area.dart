@@ -52,6 +52,7 @@ class CountingExerciseStateArea extends StatelessWidget {
       correctValues: state.correctAnswers,
       onChanged: onAnswerChanged,
       onHintUsed: onHintUsed,
+      scrollPadding: NaUniversalTextInputWrapper.revealActionsBelow,
     );
   }
 
