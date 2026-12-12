@@ -1,21 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/lang_data/coach/coach_questions.dart';
-import 'package:nalelu/services/furigana_service.dart';
+import 'package:nalelu/widgets/shared/exercise_actions.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nrs_flutter_lib/widgets/n_navigation_header.dart';
+import 'package:nrs_flutter_lib/widgets/n_progress_bar.dart';
 
-class CoachQuestionPage extends StatefulWidget {
+class CoachQuestionPage extends StatelessWidget {
   final CoachQuestion question;
   final int? selectedChoice;
   final double progressPercentage;
-  final ValueChanged<int?> onSelect;
+  final ValueChanged<int> onSelect;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final bool nextEnabled;
-  final bool previousEnabled;
-  final bool clearEnabled;
 
   const CoachQuestionPage({
     super.key,
@@ -26,22 +23,7 @@ class CoachQuestionPage extends StatefulWidget {
     required this.onPrevious,
     required this.onNext,
     this.nextEnabled = true,
-    this.previousEnabled = true,
-    this.clearEnabled = true,
   });
-
-  @override
-  State<CoachQuestionPage> createState() => _CoachQuestionPageState();
-}
-
-class _CoachQuestionPageState extends State<CoachQuestionPage> {
-  int startReplaceIndex = -1;
-  int replaceLength = 1;
-
-  void clearReplaceState() {
-    startReplaceIndex = -1;
-    replaceLength = 1;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,91 +31,41 @@ class _CoachQuestionPageState extends State<CoachQuestionPage> {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         children: [
-          NNavigationHeader(
-            setPrevious: () {
-              clearReplaceState();
-              widget.onPrevious();
-            },
-            setNext: () {
-              clearReplaceState();
-              widget.onNext();
-            },
-            clear: () {
-              replaceBlankWith([FuriText(text: questionBlank)]);
-              widget.onSelect(null);
-              clearReplaceState();
-            },
-            getProgressPercentage: () => widget.progressPercentage,
-            previousText: NA.t('previous'),
-            nextText: NA.t('next'),
-            clearText: NA.t('clear'),
-            exerciseText: NA.t('exercise'),
-            nextEnabled: widget.nextEnabled,
-            previousEnabled: widget.previousEnabled,
-            clearEnabled: widget.clearEnabled,
+          Padding(
+            padding: const EdgeInsets.only(top: 12, bottom: 16),
+            child: NProgressBar(progressPercentage: progressPercentage),
           ),
-          FuriganaText(furiTexts: widget.question.questionParts),
+          FuriganaText(furiTexts: question.sentenceWith(selectedChoice)),
           Expanded(
             child: ListView.builder(
-              itemCount: widget.question.choices.length,
+              itemCount: question.choices.length,
               itemBuilder: (context, i) {
-                final isSelected = widget.selectedChoice == i;
+                final isSelected = selectedChoice == i;
                 return Card(
                   child: ListTile(
                     leading: Icon(isSelected
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked),
-                    title: widget.question.choices[i].first.text ==
-                            unknownTranslationKey
+                    title: question.isUnknownChoice(i)
                         ? Text(NA.t('i_dont_know'))
-                        : FuriganaText(furiTexts: widget.question.choices[i]),
-                    onTap: () {
-                      if (widget.question.choices[i].first.text ==
-                          unknownTranslationKey) {
-                        replaceBlankWith([FuriText(text: questionBlank)]);
-                      } else {
-                        final replaceWith = widget.question.choices[i].map(
-                          (c) => FuriText(
-                              text: c.text,
-                              furigana: c.furigana,
-                              emphasize: true),
-                        );
-
-                        replaceBlankWith(replaceWith);
-                      }
-
-                      widget.onSelect(i);
-                    },
+                        : FuriganaText(furiTexts: question.choices[i]),
+                    onTap: () => onSelect(i),
                   ),
                 );
               },
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: ExerciseActions(
+              showHint: false,
+              onPrevious: onPrevious,
+              onNext: nextEnabled ? onNext : null,
+              nextLabel: NA.t('next'),
+            ),
+          ),
         ],
       ),
     );
-  }
-
-  void replaceBlankWith(Iterable<FuriText> replaceWith) {
-    // Cleanup previous replacements
-    startReplaceIndex = widget.question.questionParts
-        .indexWhere((qp) => qp.emphasize == true || qp.text == questionBlank);
-
-    if (widget.question.questionParts[startReplaceIndex].text == questionBlank) {
-      replaceLength = 1;
-    }
-
-    // Remove old replacements in reverse order
-    for (int i = replaceLength - 1; i >= 0; i--) {
-      widget.question.questionParts.removeAt(startReplaceIndex + i);
-    }
-
-    // Insert new ones
-    widget.question.questionParts.insertAll(
-      startReplaceIndex,
-      replaceWith,
-    );
-
-    replaceLength = replaceWith.length;
   }
 }

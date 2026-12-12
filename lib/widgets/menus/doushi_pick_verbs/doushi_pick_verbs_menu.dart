@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
@@ -92,7 +93,8 @@ class _DoushiPickVerbsMenuState extends State<DoushiPickVerbsMenu> {
                   builder: (context, _) => _buildGroups(context),
                 ),
               ),
-              _buildStartButton(context),
+              // Searching needs the room; Start is back once the keyboard closes.
+              HideWhileTyping(child: _buildStartButton(context)),
             ],
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 
 void main() {
@@ -78,11 +79,23 @@ void main() {
     expect(attempt.outcome, AttemptOutcome.corrected);
   });
 
+  testWidgets('leaving a correct beginning does not count', (tester) async {
+    final attempt = await pumpField(tester);
+
+    await tester.enterText(find.byType(TextField), 'あ');
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    expect(attempt.outcome, AttemptOutcome.perfect);
+  });
+
   testWidgets('a hint is recorded on the attempt', (tester) async {
     final attempt = await pumpField(tester);
 
-    await tester
-        .tap(find.byTooltip('Tap to reveal the next part of the answer'));
+    tester
+        .state<UniversalTextInputState>(find.byType(UniversalTextInput))
+        .giveHint();
     await tester.pumpAndSettle();
 
     expect(attempt.isHinted('a'), isTrue);

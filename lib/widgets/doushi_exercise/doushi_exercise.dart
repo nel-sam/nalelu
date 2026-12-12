@@ -80,7 +80,6 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                       onCompleted: () =>
                           store.recordCompletedPractice(infinitive),
                       onPrevious: navNotifier.setPrevious,
-                      onClear: navNotifier.clearInput,
                       onNextVerb: () {
                         if (navNotifier.isLast) {
                           Navigator.of(exerciseContext).maybePop();
@@ -93,16 +92,23 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                 ),
               ),
               persistentFooterAlignment: AlignmentDirectional.center,
-              persistentFooterButtons: [
-                NaChartButton(
-                  text: NA.t('verbChart'),
-                  chart: (_) {
-                    final DoushiExerciseState state =
-                        exerciseContext.read<ExerciseNavNotifier>().getActive();
-                    return VerbChart(doushi: state.doushi);
-                  },
-                ),
-              ],
+              // The chart gives the input room while the keyboard is open.
+              // This context is above the Scaffold, so its MediaQuery still
+              // includes the keyboard.
+              persistentFooterButtons:
+                  MediaQuery.viewInsetsOf(exerciseContext).bottom > 0
+                      ? null
+                      : [
+                          NaChartButton(
+                            text: NA.t('verbChart'),
+                            chart: (_) {
+                              final DoushiExerciseState state = exerciseContext
+                                  .read<ExerciseNavNotifier>()
+                                  .getActive();
+                              return VerbChart(doushi: state.doushi);
+                            },
+                          ),
+                        ],
             ),
           ),
         );

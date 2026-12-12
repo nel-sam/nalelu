@@ -42,12 +42,6 @@ class CountExerciseState {
   AnswerField get answerField =>
       (key: answerKey, value: userInput, correctValues: correctAnswers);
 
-  /// Clears the typed answer only; [attempt] keeps its hint and wrong
-  /// answers.
-  void clear() {
-    userInput = '';
-  }
-
   void updateCount(String userInput) {
     this.userInput = userInput;
   }

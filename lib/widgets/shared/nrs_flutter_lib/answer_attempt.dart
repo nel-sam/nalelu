@@ -12,7 +12,7 @@ enum AttemptOutcome { perfect, hinted, corrected }
 ///   question while any field is unfinished, makes it
 ///   [AttemptOutcome.corrected]. Going back to an earlier question doesn't
 ///   count as leaving: exercises only call [leaveQuestion] on Next.
-/// - Clearing the typed answers resets neither, so Clear can't turn an
+/// - Deleting the typed answers resets neither, so retyping can't turn an
 ///   assisted or imperfect attempt into a perfect one.
 /// - Only a perfect attempt counts toward mastery.
 class AnswerAttempt {
@@ -37,31 +37,49 @@ class AnswerAttempt {
 
   void useHint(String key) => _hintedKeys.add(key);
 
+  /// The field a Hint button should help with: the last one the user was in
+  /// ([lastFocusedKey]), or the first unfinished one if that one is done or
+  /// none was used. Null when there is nothing left to hint.
+  AnswerField? hintTarget(
+    Iterable<AnswerField> fields,
+    String? lastFocusedKey,
+  ) {
+    if (completionHandled) return null;
+    final unfinished = fields.where(
+      (field) => _status(field) != UniversalTextInputStatus.correct,
+    );
+    return unfinished
+            .where((field) => field.key == lastFocusedKey)
+            .firstOrNull ??
+        unfinished.firstOrNull;
+  }
+
   /// Focus left [field]. A wrong answer left behind counts against the
-  /// attempt; an empty field doesn't, the user may just be moving around.
+  /// attempt. An empty field or a correct beginning doesn't: the user may be
+  /// moving around or closing the keyboard to reach the Hint button.
   void leaveField(AnswerField field) {
-    if (field.value.isEmpty) return;
-    _markIfUnfinished(field);
+    if (completionHandled) return;
+    if (_status(field) == UniversalTextInputStatus.incorrect) {
+      _incorrectKeys.add(field.key);
+    }
   }
 
   /// The user moved on to the next question. Every unfinished field counts,
   /// empty ones included, so skipping and coming back isn't a perfect run.
   void leaveQuestion(Iterable<AnswerField> fields) {
+    if (completionHandled) return;
     for (final field in fields) {
-      _markIfUnfinished(field);
+      if (_status(field) != UniversalTextInputStatus.correct) {
+        _incorrectKeys.add(field.key);
+      }
     }
   }
 
-  void _markIfUnfinished(AnswerField field) {
-    if (completionHandled) return;
-    final status = universalTextInputStatus(
-      value: field.value,
-      correctValues: field.correctValues,
-    );
-    if (status != UniversalTextInputStatus.correct) {
-      _incorrectKeys.add(field.key);
-    }
-  }
+  UniversalTextInputStatus _status(AnswerField field) =>
+      universalTextInputStatus(
+        value: field.value,
+        correctValues: field.correctValues,
+      );
 
   Map<String, Object?> toJson() => {
         'hintedKeys': _hintedKeys.toList(),

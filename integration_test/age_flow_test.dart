@@ -113,14 +113,14 @@ void main() {
     );
   });
 
-  testWidgets('a hint stays counted after Clear', (tester) async {
+  testWidgets('a hint stays counted after deleting the text', (tester) async {
     await _openAge(tester);
     final question = _activeQuestion(tester);
 
-    await tapHint(tester, answerInput());
+    await tapHint(tester);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.hintedOnTrack);
 
-    await tapAndSettle(tester, clearButton());
+    await deleteText(tester, answerInput());
     await pumpUntilFound(tester, _inputWithValue(''));
     expect(question.attempt.isHinted(AgeExerciseState.answerKey), isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
@@ -153,7 +153,7 @@ void main() {
           AnswerFeedback.hintedOnTrack,
         );
       }
-      await tapHint(tester, answerInput());
+      await tapHint(tester);
     }
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.hintedCorrect);
 

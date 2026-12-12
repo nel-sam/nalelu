@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/menus/kanji_progress/kanji_progress_dashboard.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
+import 'package:nalelu/widgets/menus/kanji_premium_levels_card.dart';
+import 'package:provider/provider.dart';
 
 class KanjiMenu extends StatefulWidget {
   const KanjiMenu({super.key});
@@ -21,7 +24,13 @@ class _KanjiMenuState extends State<KanjiMenu> {
   @override
   void initState() {
     super.initState();
-    _storeFuture = KanjiStudyStore.load();
+    _storeFuture = KanjiStudyStore.load(
+      premiumLevels: context
+          .read<ConfigNotifier>()
+          .state
+          .config
+          .enablePremiumLevels,
+    );
   }
 
   @override
@@ -85,7 +94,7 @@ class _KanjiMenuState extends State<KanjiMenu> {
                             ? null
                             : () => _startSession(context, store),
                       ),
-                      for (final level in store.enabledAvailableLevels) ...[
+                      for (final level in store.enabledLevelsInOrder) ...[
                         const SizedBox(height: 14),
                         _LevelProgressCard(
                           level: level,
@@ -94,13 +103,13 @@ class _KanjiMenuState extends State<KanjiMenu> {
                       ],
                       const SizedBox(height: 14),
                       _ChooseKanjiCard(
-                        onTap: store.enabledAvailableLevels.isEmpty
+                        onTap: store.enabledLevelsInOrder.isEmpty
                             ? null
                             : () => _openChooseKanji(context, store),
                       ),
                       const SizedBox(height: 20),
                       _LevelsRow(
-                        levels: store.enabledAvailableLevels,
+                        levels: store.enabledLevelsInOrder,
                         onAddLevel: () => _openLevelsSheet(context, store),
                       ),
                       const SizedBox(height: 20),
@@ -620,6 +629,7 @@ class _StudyLevelsSheetState extends State<_StudyLevelsSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final levels = widget.store.availableLevels;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -658,10 +668,19 @@ class _StudyLevelsSheetState extends State<_StudyLevelsSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          for (final level in KanjiLevelDetails.available)
-            _buildAvailableLevel(context, level),
-          const SizedBox(height: 8),
-          _buildComingSoon(context),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final level in levels) _buildLevel(context, level),
+                  if (levels.length < KanjiLevel.values.length) ...[
+                    const SizedBox(height: 8),
+                    const KanjiPremiumLevelsCard(),
+                  ],
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -676,7 +695,7 @@ class _StudyLevelsSheetState extends State<_StudyLevelsSheet> {
     );
   }
 
-  Widget _buildAvailableLevel(BuildContext context, KanjiLevel level) {
+  Widget _buildLevel(BuildContext context, KanjiLevel level) {
     final colorScheme = Theme.of(context).colorScheme;
     final mastered = widget.store.masteredCountFor(level);
     final progress = widget.store.learningCountFor(level) + mastered;
@@ -712,61 +731,6 @@ class _StudyLevelsSheetState extends State<_StudyLevelsSheet> {
             ),
       ),
       subtitle: Text(subtitle),
-    );
-  }
-
-  Widget _buildComingSoon(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final comingSoonLevels = [
-      KanjiLevel.n3.label,
-      KanjiLevel.n2.label,
-      KanjiLevel.n1.label,
-    ].join(', ');
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.lock_outline, color: colorScheme.onSurfaceVariant),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  comingSoonLevels,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  NA.t('kanji_more_levels'),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Chip(
-            label: Text(NA.t('kanji_coming_soon')),
-            backgroundColor: colorScheme.primaryContainer,
-            shape: StadiumBorder(),
-            labelStyle: TextStyle(
-              color: colorScheme.onPrimaryContainer,
-              fontWeight: FontWeight.w900,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

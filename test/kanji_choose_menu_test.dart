@@ -7,6 +7,7 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
+import 'package:nalelu/widgets/shared/kanji_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -44,7 +45,7 @@ void main() {
         MaterialApp(
           theme: naleluLightTheme,
           localizationsDelegates: [
-            LocalJsonLocalization.delegate,
+            MapLocalization.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en', 'US')],
@@ -63,4 +64,35 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a large level only builds the tiles on screen', (tester) async {
+    final store = await KanjiStudyStore.load(premiumLevels: true);
+    addTearDown(store.dispose);
+    await store.setEnabledLevels({KanjiLevel.n1});
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: KanjiChooseMenu(store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widgetList(find.byType(KanjiTile)).length, lessThan(200));
+
+    final last = find.text(KanjiLevel.n1.bank.last.kanji);
+    expect(last, findsNothing);
+    final scrollable = find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byType(Scrollable),
+    );
+    final position = tester.state<ScrollableState>(scrollable).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(last, findsOneWidget);
+  });
 }

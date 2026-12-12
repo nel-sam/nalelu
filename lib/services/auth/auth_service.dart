@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:nalelu/services/auth/token_collection.dart';
 import 'package:nalelu/services/auth/token_storage.dart';
@@ -11,6 +12,14 @@ class AuthService {
   final discoveryUrl =
       'https://nrsdevlangapp.ciamlogin.com/e338544a-d3eb-47c5-a834-6c82364c3822/v2.0/.well-known/openid-configuration';
 
+  static const _scopes = [
+    'openid',
+    'profile',
+    'email',
+    'api://cb0e6c89-9f41-4246-961c-e3dc7e2a1580/access_as_user',
+    'offline_access',
+  ];
+
   Future<TokenCollection> performOAuthLogin() async {
     try {
       final result = await appAuth.authorizeAndExchangeCode(
@@ -18,13 +27,7 @@ class AuthService {
           clientId,
           redirectUrl,
           discoveryUrl: discoveryUrl,
-          scopes: [
-            'openid',
-            'profile',
-            'email',
-            'api://cb0e6c89-9f41-4246-961c-e3dc7e2a1580/access_as_user',
-            'offline_access',
-          ],
+          scopes: _scopes,
           promptValues: [
             'login'
           ], // Breaks SSO. Entra ID defaults to proper SSO otherwise
@@ -70,29 +73,73 @@ class AuthService {
     return EndSessionResponse(null);
   }
 
+  /// Whether there is a session. A refresh token is enough: an expired access
+  /// token is renewed when it's needed, see [getAccessToken].
   Future<bool> verifyAuth() async {
     try {
       final tokens = await TokenStorage().getStoredTokens();
-
-      if (tokens == null) {
-        return false;
-      }
-
-      // Can't stay logged in without a valid refresh token
-      if (tokens.refreshToken.isEmpty) {
-        return false;
-      }
-
-      final isValid = _isTokenValid(tokens.accessToken);
-
-      if (!isValid) {
-        await TokenStorage().clearTokens();
-      }
-
-      return isValid;
+      return tokens != null && tokens.refreshToken.isNotEmpty;
     } catch (e) {
       return false;
     }
+  }
+
+  /// An access token that is still valid, refreshed if the stored one expired.
+  /// Null when logged out, or when the refresh fails.
+  Future<String?> getAccessToken() async {
+    try {
+      final tokens = await TokenStorage().getStoredTokens();
+
+      // Can't stay logged in without a refresh token
+      if (tokens == null || tokens.refreshToken.isEmpty) return null;
+      if (_isTokenValid(tokens.accessToken)) return tokens.accessToken;
+
+      // Callers share one refresh: the plugin can't run two at once.
+      final refresh = _refresh ??=
+          _refreshTokens(tokens).whenComplete(() => _refresh = null);
+      return await refresh.timeout(const Duration(seconds: 15));
+    } catch (e) {
+      debugPrint('Could not get an access token: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  static Future<String?>? _refresh;
+
+  Future<String?> _refreshTokens(TokenCollection tokens) async {
+    try {
+      final result = await appAuth.token(TokenRequest(
+        clientId,
+        redirectUrl,
+        discoveryUrl: discoveryUrl,
+        refreshToken: tokens.refreshToken,
+        scopes: _scopes,
+      ));
+      final accessToken = result.accessToken;
+      if (accessToken == null || !await _isStillCurrent(tokens)) return null;
+
+      await TokenStorage().saveTokens(TokenCollection(
+        idToken: result.idToken ?? tokens.idToken,
+        accessToken: accessToken,
+        refreshToken: result.refreshToken ?? tokens.refreshToken,
+      ));
+      return accessToken;
+    } on FlutterAppAuthPlatformException catch (e) {
+      // Only a refresh token the server rejects ends the session. Anything
+      // else, like being offline, can work next time.
+      if (e.platformErrorDetails.error ==
+              FlutterAppAuthOAuthError.invalidGrant &&
+          await _isStillCurrent(tokens)) {
+        await TokenStorage().clearTokens();
+      }
+      rethrow;
+    }
+  }
+
+  /// False when the user logged out or in again during a refresh.
+  Future<bool> _isStillCurrent(TokenCollection tokens) async {
+    final stored = await TokenStorage().getStoredTokens();
+    return stored?.refreshToken == tokens.refreshToken;
   }
 
   String _readStringClaim(String token, String claimKey) {

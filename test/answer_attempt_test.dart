@@ -28,12 +28,30 @@ void main() {
   test('leaving a field that is empty, correct or on track is fine', () {
     final attempt = AnswerAttempt()
       ..leaveField(_field(''))
+      ..leaveField(_field('あ'))
       ..leaveField(_field('あう'));
     expect(attempt.outcome, AttemptOutcome.perfect);
+  });
 
-    // On track but unfinished still counts as wrong once you leave it.
-    attempt.leaveField(_field('あ'));
+  test('moving on from an on-track but unfinished answer counts', () {
+    final attempt = AnswerAttempt()..leaveQuestion([_field('あ')]);
     expect(attempt.outcome, AttemptOutcome.corrected);
+  });
+
+  test('a hint goes to the last used field, or the first unfinished one', () {
+    final attempt = AnswerAttempt();
+    final fields = [
+      _field('あう', key: 'a'),
+      _field('', key: 'b'),
+      _field('あ', key: 'c'),
+    ];
+    expect(attempt.hintTarget(fields, 'c')?.key, 'c');
+    expect(attempt.hintTarget(fields, 'a')?.key, 'b');
+    expect(attempt.hintTarget(fields, null)?.key, 'b');
+    expect(attempt.hintTarget([_field('あう')], 'a'), isNull);
+
+    attempt.completionHandled = true;
+    expect(attempt.hintTarget(fields, 'c'), isNull);
   });
 
   test('leaving the question counts empty fields too', () {

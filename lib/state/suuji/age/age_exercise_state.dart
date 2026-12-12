@@ -13,10 +13,6 @@ class AgeExerciseState {
     required this.correctAnswers,
   });
 
-  void clear() {
-    userInput = '';
-  }
-
   bool get isCorrect => correctAnswers.contains(userInput);
 
   bool getIsCorrect() => isCorrect;

@@ -104,11 +104,4 @@ class DoushiExerciseState {
       );
 
   List<AnswerField> get answerFields => forms.map(answerField).toList();
-
-  /// Clears the typed answers only; [attempt] keeps its hints and wrong
-  /// answers.
-  void clear() {
-    userInput.clear();
-    activeFormKey = 'present_positive';
-  }
 }

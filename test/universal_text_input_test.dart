@@ -29,15 +29,16 @@ void main() {
     var value = '';
     var hintUses = 0;
     var correctCallbacks = 0;
+    final inputKey = GlobalKey<UniversalTextInputState>();
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => UniversalTextInput(
+              key: inputKey,
               value: value,
               correctValues: const ['東京', 'とうきょう'],
-              hintTooltip: 'Hint',
               onHintUsed: () => hintUses++,
               onCorrect: () => correctCallbacks++,
               onChanged: (nextValue) => setState(() => value = nextValue),
@@ -49,12 +50,14 @@ void main() {
 
     expect(find.byKey(const ValueKey('universal-text-input-dot-0')),
         findsOneWidget);
-    await tester.tap(find.byIcon(Icons.info_outline));
+    inputKey.currentState!.giveHint();
     await tester.pump();
     expect(value, '東');
     expect(find.byKey(const ValueKey('universal-text-input-dot-0')),
         findsOneWidget);
     expect(hintUses, 1);
+    // A closed keyboard stays closed.
+    expect(inputKey.currentState!.hasFocus, isFalse);
     expect(
       universalTextInputStatus(
         value: value,
@@ -63,7 +66,7 @@ void main() {
       UniversalTextInputStatus.correctPrefix,
     );
 
-    await tester.tap(find.byIcon(Icons.info_outline));
+    inputKey.currentState!.giveHint();
     await tester.pump();
 
     expect(value, '東京');
@@ -84,7 +87,6 @@ void main() {
             builder: (context, setState) => UniversalTextInput(
               value: value,
               correctValues: const ['あう'],
-              hintTooltip: 'Hint',
               onFocusLost: lostWith.add,
               onChanged: (nextValue) {
                 // Like the exercises: unfocus on completion, before the
@@ -107,5 +109,47 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あう');
     await tester.pumpAndSettle();
     expect(lostWith, ['あう']);
+  });
+
+  testWidgets('a hint scrolls the field into view and keeps its focus',
+      (tester) async {
+    var value = '';
+    final inputKey = GlobalKey<UniversalTextInputState>();
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scrollController,
+            child: Column(
+              children: [
+                StatefulBuilder(
+                  builder: (context, setState) => UniversalTextInput(
+                    key: inputKey,
+                    value: value,
+                    correctValues: const ['あう'],
+                    onChanged: (nextValue) => setState(() => value = nextValue),
+                  ),
+                ),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    scrollController.jumpTo(800);
+    await tester.pumpAndSettle();
+
+    inputKey.currentState!.giveHint();
+    await tester.pumpAndSettle();
+
+    expect(value, 'あ');
+    expect(scrollController.offset, 0);
+    expect(inputKey.currentState!.hasFocus, isTrue);
   });
 }

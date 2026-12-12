@@ -77,23 +77,35 @@ void main() {
     expect(await _masteryOf(kanji), 0);
   });
 
-  testWidgets('a hint stays counted after Clear and keeps mastery unchanged',
+  testWidgets('a hint stays counted after deleting the text and keeps mastery unchanged',
       (tester) async {
     await _openTodaysSession(tester);
     final kanji = _activeKanji(tester);
     final answers = kanji.kanji.phraseAnswers;
 
-    await tapHint(tester, answerInput());
-    expectAnswerFeedback(tester, answerInput(), AnswerFeedback.hintedOnTrack);
+    await tapHint(tester);
+    // One hint gives one character, which can be the whole answer. A finished
+    // answer is locked, so there is nothing to delete or retype then.
+    final completedByHint = answers.first.answer.length == 1;
+    expectAnswerFeedback(
+      tester,
+      answerInput(),
+      completedByHint
+          ? AnswerFeedback.hintedCorrect
+          : AnswerFeedback.hintedOnTrack,
+    );
 
-    await tapAndSettle(tester, clearButton());
-    expect(kanji.getUserInput(_inputKey(answers.first)), isEmpty);
+    if (!completedByHint) {
+      await deleteText(tester, answerInput());
+      expect(kanji.getUserInput(_inputKey(answers.first)), isEmpty);
+      expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
+    }
     expect(kanji.attempt.usedHint, isTrue);
-    expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
 
     // The hinted answer keeps the hint palette, the others stay green.
     for (final (index, answer) in answers.indexed) {
       final hinted = index == 0;
+      if (hinted && completedByHint) continue;
       await typeSlowly(
         tester,
         answerInput(index),

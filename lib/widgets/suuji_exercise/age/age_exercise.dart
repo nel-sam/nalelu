@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
@@ -34,7 +35,6 @@ class AgeExercise extends StatelessWidget {
           maxExerciseCount: numberOfAgeExercises - 1,
         ),
         child: Scaffold(
-          resizeToAvoidBottomInset: false,
           body: SafeArea(
             child: Column(
               children: [
@@ -63,10 +63,6 @@ class AgeExercise extends StatelessWidget {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 nav.setPrevious();
                               },
-                              onClear: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                nav.clearInput();
-                              },
                               onNext: () => _goNext(context, nav, state),
                               onAnswerChanged: (value) {
                                 state.updateAge(value);
@@ -82,11 +78,13 @@ class AgeExercise extends StatelessWidget {
                     },
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                  child: NaChartButton(
-                    text: NA.t('numberChart'),
-                    chart: (_) => const NumberChart(),
+                HideWhileTyping(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+                    child: NaChartButton(
+                      text: NA.t('numberChart'),
+                      chart: (_) => const NumberChart(),
+                    ),
                   ),
                 ),
               ],

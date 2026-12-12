@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
@@ -74,7 +75,6 @@ class _CountingExerciseState extends State<CountingExercise> {
         animation: _session,
         builder: (context, child) {
           return Scaffold(
-            resizeToAvoidBottomInset: false,
             body: SafeArea(
               child: Column(
                 children: [
@@ -83,11 +83,13 @@ class _CountingExerciseState extends State<CountingExercise> {
                         ? const Center(child: CircularProgressIndicator())
                         : _buildExercise(context),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                    child: NaChartButton(
-                      text: NA.t('numberChart'),
-                      chart: (_) => const NumberChart(),
+                  HideWhileTyping(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+                      child: NaChartButton(
+                        text: NA.t('numberChart'),
+                        chart: (_) => const NumberChart(),
+                      ),
                     ),
                   ),
                 ],
@@ -113,10 +115,6 @@ class _CountingExerciseState extends State<CountingExercise> {
             canGoPrevious: _session.canGoPrevious,
             isLast: _session.isLast,
             onPrevious: () => _changeQuestion(_session.setPrevious),
-            onClear: () {
-              _session.clearInput();
-              unawaited(_saveProgress());
-            },
             onNext: _goNext,
             onAnswerChanged: _onAnswerChanged,
             onHintUsed: () {
@@ -147,8 +145,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     _recordResult(state, correct: state.attempt.countsTowardMastery);
     unawaited(_saveProgress());
 
-    // Let the input finish handling the change (a hint tap refocuses the
-    // field) before the sheet takes focus.
+    // Let the input finish handling the change before the sheet takes focus.
     await Future<void>.value();
     if (!mounted || _session.activeState != state) return;
     FocusManager.instance.primaryFocus?.unfocus();

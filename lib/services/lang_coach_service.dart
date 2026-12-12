@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as Http;
 import 'package:nalelu/constants.dart';
-import 'package:nalelu/services/auth/token_storage.dart';
+import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/services/coach_result.dart';
 
 class LangCoachException implements Exception {
@@ -71,16 +71,15 @@ class LangCoachService {
   }
 
   static Future<Map<String, String>> _getHeaders() async {
-    final tokenStorage = TokenStorage();
-    final tokens = await tokenStorage.getStoredTokens();
+    final accessToken = await AuthService().getAccessToken();
 
     final headers = {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
     };
 
-    if (tokens != null && tokens.accessToken.isNotEmpty) {
-      headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+    if (accessToken != null) {
+      headers['Authorization'] = 'Bearer $accessToken';
     }
 
     return headers;

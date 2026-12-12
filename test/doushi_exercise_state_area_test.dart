@@ -77,7 +77,7 @@ Future<void> _pumpExercise(
     MaterialApp(
       theme: naleluLightTheme,
       localizationsDelegates: [
-        LocalJsonLocalization.delegate,
+        MapLocalization.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en', 'US')],
@@ -92,7 +92,6 @@ Future<void> _pumpExercise(
             onSeen: () async {},
             onCompleted: onCompleted ?? () async => 1,
             onPrevious: () {},
-            onClear: state.clear,
             onNextVerb: onNextVerb,
           ),
         ),

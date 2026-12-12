@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nalelu/lang_data/N4.dart';
 import 'package:nalelu/lang_data/N5.dart';
@@ -45,6 +47,62 @@ void main() {
     store.dispose();
   });
 
+  test('every level has kanji to study', () async {
+    final store = await KanjiStudyStore.load(premiumLevels: true);
+    await store.setEnabledLevels(KanjiLevel.values.toSet());
+
+    expect(store.enabledLevelsInOrder, KanjiLevel.values);
+    for (final level in KanjiLevel.values) {
+      expect(store.selectedCountFor(level), greaterThan(0), reason: level.label);
+    }
+    store.dispose();
+  });
+
+  test('premium levels are left out without premium, and come back with it',
+      () async {
+    var store = await KanjiStudyStore.load(premiumLevels: true);
+    await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n3});
+    store.dispose();
+
+    store = await KanjiStudyStore.load();
+    expect(store.availableLevels, [KanjiLevel.n5, KanjiLevel.n4]);
+    expect(store.enabledLevelsInOrder, [KanjiLevel.n5]);
+    expect(store.selectedCount, kanjiN5Bank.length);
+    expect(
+      store.createSessionItems().map((item) => item.level).toSet(),
+      {KanjiLevel.n5},
+    );
+    // Saving the levels without premium keeps N3 on for later.
+    await store.setEnabledLevels({...store.enabledLevels, KanjiLevel.n4});
+    store.dispose();
+
+    store = await KanjiStudyStore.load(premiumLevels: true);
+    expect(
+      store.enabledLevelsInOrder,
+      [KanjiLevel.n5, KanjiLevel.n4, KanjiLevel.n3],
+    );
+    store.dispose();
+  });
+
+  test('saves only the characters of a selection', () async {
+    var store = await KanjiStudyStore.load();
+    final removed = KanjiLevel.n1.bank.first.kanji;
+    await store.setKanjiSelected(KanjiLevel.n1, removed, false);
+    store.dispose();
+
+    final preferences = await SharedPreferences.getInstance();
+    final saved = jsonDecode(preferences.getString('kanjiN1')!) as List;
+    expect(saved, everyElement(isA<String>()));
+
+    store = await KanjiStudyStore.load();
+    expect(store.isSelected(KanjiLevel.n1, removed), isFalse);
+    expect(
+      store.selectedCountFor(KanjiLevel.n1),
+      KanjiLevel.n1.bank.length - 1,
+    );
+    store.dispose();
+  });
+
   test('preserves an intentionally empty selection', () async {
     var store = await KanjiStudyStore.load();
     await store.setAllSelected(KanjiLevel.n5, false);
@@ -53,6 +111,27 @@ void main() {
     store = await KanjiStudyStore.load();
     expect(store.selectedCountFor(KanjiLevel.n5), 0);
     expect(store.hasSelectedKanji, isFalse);
+    store.dispose();
+  });
+
+  test('loads a selection saved by 1.2, before FuriText had boldText',
+      () async {
+    final saved = kanjiN5Bank.first.toJson();
+    for (final phrase in saved['phraseAnswers'] as List) {
+      for (final part in phrase['phraseParts'] as List) {
+        (part as Map).remove('boldText');
+      }
+    }
+    SharedPreferences.setMockInitialValues({
+      'kanjiN5': jsonEncode([saved]),
+    });
+
+    final store = await KanjiStudyStore.load();
+    expect(store.selectedCountFor(KanjiLevel.n5), 1);
+    expect(
+      store.isSelected(KanjiLevel.n5, kanjiN5Bank.first.kanji),
+      isTrue,
+    );
     store.dispose();
   });
 

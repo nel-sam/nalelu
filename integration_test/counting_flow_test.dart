@@ -74,14 +74,14 @@ void main() {
     );
   });
 
-  testWidgets('a hint stays counted after Clear', (tester) async {
+  testWidgets('a hint stays counted after deleting the text', (tester) async {
     await _openCounting(tester);
     final question = _activeQuestion(tester);
 
-    await tapHint(tester, answerInput());
+    await tapHint(tester);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.hintedOnTrack);
 
-    await tapAndSettle(tester, clearButton());
+    await deleteText(tester, answerInput());
     expect(question.userInput, isEmpty);
     expect(question.attempt.usedHint, isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
@@ -113,7 +113,7 @@ void main() {
           AnswerFeedback.hintedOnTrack,
         );
       }
-      await tapHint(tester, answerInput());
+      await tapHint(tester);
     }
 
     expect(question.userInput, question.expectedAnswer);

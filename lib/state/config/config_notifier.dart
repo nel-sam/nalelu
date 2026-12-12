@@ -12,6 +12,7 @@ class ConfigNotifier extends ChangeNotifier {
 
   ConfigState get state => _state;
 
+  /// Call again after login and logout: the config depends on the user.
   Future<void> load() async {
     try {
       final config = await _configService.getConfig();
@@ -28,7 +29,8 @@ class ConfigNotifier extends ChangeNotifier {
   void _setFallback(String message) {
     debugPrint('Config load failed; using defaults: $message');
     _state = ConfigState(
-      config: const Config(),
+      // A failed reload must not hide the login and logout buttons.
+      config: Config(enableAuth: _state.config.enableAuth),
       isLoaded: true,
       loadError: message,
     );

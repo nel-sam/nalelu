@@ -7,6 +7,7 @@ import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
 import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
 
 import 'app.dart';
+import 'keyboard.dart';
 
 /// What an answer input should look like, as the learner sees it.
 enum AnswerFeedback {
@@ -29,8 +30,8 @@ enum AnswerFeedback {
   hintedCorrect,
 }
 
-/// Types [text] into [input] one character at a time, pausing between
-/// characters. When [feedbackWhileTyping] is given, checks every partial
+/// Opens the keyboard on [input], checks the input stays visible above it,
+/// then types [text] one character at a time, pausing between characters. When [feedbackWhileTyping] is given, checks every partial
 /// value against it; the final value is not checked.
 Future<void> typeSlowly(
   WidgetTester tester,
@@ -38,13 +39,12 @@ Future<void> typeSlowly(
   String text, {
   AnswerFeedback? feedbackWhileTyping,
 }) async {
-  final textField =
-      find.descendant(of: input, matching: find.byType(TextField));
-  await tester.ensureVisible(textField);
-  // Focus it first like a user would; enterText alone doesn't reliably
-  // reattach the keyboard after the field lost focus.
-  await tester.tap(textField);
-  await settle(tester);
+  final textField = find.descendant(
+      of: input, matching: find.byType(TextField), matchRoot: true);
+  // The software keyboard opens on focus; the whole input has to stay visible
+  // above it.
+  await openKeyboardOn(tester, input);
+  expectAboveKeyboard(tester, input);
   final characters = text.runes.toList();
   for (var length = 1; length <= characters.length; length++) {
     await tester.enterText(
@@ -62,19 +62,28 @@ Future<void> typeSlowly(
 /// Moves focus off the answer input, like dismissing the keyboard.
 Future<void> leaveAnswerInput(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
+  await hideKeyboard(tester);
   await pause(tester);
   await settle(tester);
 }
 
-/// Taps the hint button of [input] once.
-Future<void> tapHint(WidgetTester tester, Finder input) async {
-  final hintButton = find.descendant(
-    of: input,
-    matching: find.byTooltip(NA.t('hint')),
-  );
+/// Taps the exercise's Hint button once. It helps the last focused input, or
+/// the first unfinished one.
+Future<void> tapHint(WidgetTester tester) async {
+  final hintButton = find.text(NA.t('hint_label'));
   await tester.ensureVisible(hintButton);
   await tester.tap(hintButton);
   await pause(tester);
+  await settle(tester);
+}
+
+/// Deletes everything typed in [input].
+Future<void> deleteText(WidgetTester tester, Finder input) async {
+  await openKeyboardOn(tester, input);
+  await tester.enterText(
+    find.descendant(of: input, matching: find.byType(TextField)),
+    '',
+  );
   await settle(tester);
 }
 
@@ -137,18 +146,13 @@ void expectAnswerFeedback(
   );
 }
 
+/// How many answer inputs are on screen.
+int answerInputCount(WidgetTester tester) =>
+    find.byType(UniversalTextInput).evaluate().length;
+
 /// The [index]th answer input on screen.
 Finder answerInput([int index = 0]) =>
     find.byType(UniversalTextInput).at(index);
-
-/// The Clear button. Kanji and Doushi show it as an icon with a tooltip when
-/// space is tight, so match either form.
-Finder clearButton() {
-  final labelled = find.text(NA.t('clear'));
-  return labelled.evaluate().isNotEmpty
-      ? labelled
-      : find.byTooltip(NA.t('clear'));
-}
 
 /// Checks that the reward sheet is open, its palette, and its message.
 void expectRewardSheet(

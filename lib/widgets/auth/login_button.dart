@@ -5,6 +5,7 @@ import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/services/auth/token_storage.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
+import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 
@@ -35,6 +36,7 @@ class _LoginButtonState extends State<LoginButton>
   }
 
   dynamic _logout(AuthNotifier authNotifier) async {
+    final config = context.read<ConfigNotifier>();
     if (mounted) {
       setState(() {
         isLoading = true;
@@ -49,6 +51,9 @@ class _LoginButtonState extends State<LoginButton>
     // }
 
     await tokenStorage.clearTokens();
+    await config.load();
+    if (!mounted) return;
+
     authNotifier.logout();
 
     if (mounted) {
@@ -60,6 +65,7 @@ class _LoginButtonState extends State<LoginButton>
   }
 
   dynamic _login(AuthNotifier authNotifier) async {
+    final config = context.read<ConfigNotifier>();
     if (mounted) {
       setState(() {
         isLoading = true;
@@ -71,6 +77,9 @@ class _LoginButtonState extends State<LoginButton>
     if (!mounted) return;
 
     await tokenStorage.saveTokens(tokens);
+    // The tokens are empty when the user cancels the login.
+    if (tokens.accessToken.isNotEmpty) await config.load();
+    if (!mounted) return;
 
     authNotifier.login(
       idToken: tokens.idToken,
