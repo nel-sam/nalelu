@@ -63,10 +63,6 @@ class AgeExercise extends StatelessWidget {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 nav.setPrevious();
                               },
-                              onClear: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                nav.clearInput();
-                              },
                               onNext: () => _goNext(context, nav, state),
                               onAnswerChanged: (value) {
                                 state.updateAge(value);

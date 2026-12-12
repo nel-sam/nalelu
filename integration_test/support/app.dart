@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:nalelu/main.dart';
+import 'package:nalelu/services/config_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'local_config_service.dart';
@@ -20,7 +21,11 @@ const stepDelay = Duration(
 /// With [smallPhone] the app is laid out as on the smallest supported iPhone
 /// (see [useSmallPhone]). The simulator can't display that layout, so those
 /// runs can't be watched.
-Future<void> startApp(WidgetTester tester, {bool smallPhone = false}) async {
+Future<void> startApp(
+  WidgetTester tester, {
+  bool smallPhone = false,
+  Config config = const Config(),
+}) async {
   if (smallPhone) useSmallPhone(tester);
   // The simulator opens its own keyboard when a field gets focus. Keep it out
   // of the layout; tests that need a keyboard open one with showKeyboard.
@@ -31,7 +36,7 @@ Future<void> startApp(WidgetTester tester, {bool smallPhone = false}) async {
   await preferences.setBool('isFirstTime', false);
 
   await tester.pumpWidget(
-    NaleluApp(showAds: false, configService: LocalConfigService()),
+    NaleluApp(showAds: false, configService: LocalConfigService(config)),
   );
   await tester.pumpAndSettle();
 }

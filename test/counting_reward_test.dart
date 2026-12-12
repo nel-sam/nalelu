@@ -153,9 +153,7 @@ void main() {
       categories: {CountCategory.slices},
     );
 
-    final hintButton = find.byKey(
-      const ValueKey('universal-text-input-hint-button-circle'),
-    );
+    final hintButton = find.text('Hint');
     while (find.byType(ExerciseRewardSheet).evaluate().isEmpty) {
       await tester.tap(hintButton);
       await tester.pumpAndSettle();
@@ -205,9 +203,7 @@ void main() {
       (tester) async {
     await pumpCountingExercise(tester);
 
-    final hintButton = find.byKey(
-      const ValueKey('universal-text-input-hint-button-circle'),
-    );
+    final hintButton = find.text('Hint');
     for (var i = 0;
         i < 20 && find.byType(ExerciseRewardSheet).evaluate().isEmpty;
         i++) {

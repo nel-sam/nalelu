@@ -115,10 +115,6 @@ class _CountingExerciseState extends State<CountingExercise> {
             canGoPrevious: _session.canGoPrevious,
             isLast: _session.isLast,
             onPrevious: () => _changeQuestion(_session.setPrevious),
-            onClear: () {
-              _session.clearInput();
-              unawaited(_saveProgress());
-            },
             onNext: _goNext,
             onAnswerChanged: _onAnswerChanged,
             onHintUsed: () {
@@ -149,8 +145,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     _recordResult(state, correct: state.attempt.countsTowardMastery);
     unawaited(_saveProgress());
 
-    // Let the input finish handling the change (a hint tap refocuses the
-    // field) before the sheet takes focus.
+    // Let the input finish handling the change before the sheet takes focus.
     await Future<void>.value();
     if (!mounted || _session.activeState != state) return;
     FocusManager.instance.primaryFocus?.unfocus();

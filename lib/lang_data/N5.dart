@@ -46,7 +46,8 @@ List<Kanji> kanjiN5Bank = [
         PhraseAnswer(
             translation: NA.t('buttongahitotsushikanai'),
             phraseParts: [
-              FuriText(text: 'ボタンが', furigana: 'button'),
+              FuriText(text: 'ボタン', furigana: 'button'),
+              FuriText(text: 'が'),
               FuriText(text: '一', furigana: '？', emphasize: true),
               FuriText(text: 'つ', emphasize: true),
               FuriText(text: 'しかない'),
@@ -65,7 +66,8 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'リンゴ'),
               FuriText(text: '二', furigana: '？', emphasize: true),
               FuriText(text: 'つ', emphasize: true),
-              FuriText(text: '食べた'),
+              FuriText(text: '食', furigana: 'た'),
+              FuriText(text: 'べた'),
             ],
             answer: 'ふたつ'),
         PhraseAnswer(
@@ -78,6 +80,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'がいます'),
             ],
             answer: 'にさい'),
+        PhraseAnswer(
+            translation: NA.t('futaridetabemashou'),
+            phraseParts: [
+              FuriText(text: '二', furigana: '？', emphasize: true),
+              FuriText(text: '人', furigana: 'り', emphasize: true),
+              FuriText(text: 'で'),
+              FuriText(text: '食', furigana: 'た'),
+              FuriText(text: 'べましょう'),
+            ],
+            answer: 'ふたり'),
       ]),
   Kanji(
       translation: NA.t('三'),
@@ -105,6 +117,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'もあります'),
             ],
             answer: 'みっつ'),
+        PhraseAnswer(
+            translation: NA.t('mikkamaenitodoita'),
+            phraseParts: [
+              FuriText(text: '三', furigana: '？', emphasize: true),
+              FuriText(text: '日', furigana: 'か', emphasize: true),
+              FuriText(text: '前', furigana: 'まえ'),
+              FuriText(text: 'に'),
+              FuriText(text: '届', furigana: 'とど'),
+              FuriText(text: 'いた'),
+            ],
+            answer: 'みっか'),
       ]),
   Kanji(
       translation: NA.t('四'),
@@ -278,6 +301,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'をしますか？'),
             ],
             answer: 'ようか'),
+        PhraseAnswer(
+            translation: NA.t('tamagowoyattsukudasai'),
+            phraseParts: [
+              FuriText(text: '卵', furigana: 'たまご'),
+              FuriText(text: 'を'),
+              FuriText(text: '八', furigana: '？', emphasize: true),
+              FuriText(text: 'つ', emphasize: true),
+              FuriText(text: 'ください'),
+            ],
+            answer: 'やっつ'),
       ]),
   Kanji(
       translation: NA.t('九'),
@@ -307,6 +340,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'いましょう'),
             ],
             answer: 'ここのか'),
+        PhraseAnswer(
+            translation: NA.t('zenbudekyuuhyakuendesu'),
+            phraseParts: [
+              FuriText(text: '全部', furigana: 'ぜんぶ'),
+              FuriText(text: 'で'),
+              FuriText(text: '九', furigana: '？', emphasize: true),
+              FuriText(text: '百', furigana: 'ひゃく', emphasize: true),
+              FuriText(text: '円', furigana: 'えん', emphasize: true),
+              FuriText(text: 'です'),
+            ],
+            answer: 'きゅうひゃくえん'),
       ]),
   Kanji(
       translation: NA.t('十'),
@@ -371,6 +415,18 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'ある？'),
             ],
             answer: 'さんびゃくえん'),
+        PhraseAnswer(
+            translation: NA.t('tesutodehyakutenwototta'),
+            phraseParts: [
+              FuriText(text: 'テスト', furigana: 'test'),
+              FuriText(text: 'で'),
+              FuriText(text: '百', furigana: '？', emphasize: true),
+              FuriText(text: '点', furigana: 'てん', emphasize: true),
+              FuriText(text: 'を'),
+              FuriText(text: '取', furigana: 'と'),
+              FuriText(text: 'った'),
+            ],
+            answer: 'ひゃくてん'),
       ]),
   Kanji(
       translation: NA.t('千'),
@@ -401,6 +457,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'ですか？'),
             ],
             answer: 'さんぜんびょう'),
+        PhraseAnswer(
+            translation: NA.t('senenshikamotteinai'),
+            phraseParts: [
+              FuriText(text: '千', furigana: '？', emphasize: true),
+              FuriText(text: '円', furigana: 'えん', emphasize: true),
+              FuriText(text: 'しか'),
+              FuriText(text: '持', furigana: 'も'),
+              FuriText(text: 'っていない'),
+            ],
+            answer: 'せんえん'),
       ]),
   Kanji(
       translation: NA.t('万'),
@@ -411,12 +477,32 @@ List<Kanji> kanjiN5Bank = [
         PhraseAnswer(
             translation: NA.t('nimanenmonai'),
             phraseParts: [
-              FuriText(text: 'ニ', furigana: 'に', emphasize: true),
+              FuriText(text: '二', furigana: 'に', emphasize: true),
               FuriText(text: '万', furigana: '？', emphasize: true),
               FuriText(text: '円', furigana: 'えん', emphasize: true),
               FuriText(text: 'もない'),
             ],
             answer: 'にまんえん'),
+        PhraseAnswer(
+            translation: NA.t('ichimanendeonegaishimasu'),
+            phraseParts: [
+              FuriText(text: '一', furigana: 'いち', emphasize: true),
+              FuriText(text: '万', furigana: '？', emphasize: true),
+              FuriText(text: '円', furigana: 'えん', emphasize: true),
+              FuriText(text: 'でお'),
+              FuriText(text: '願', furigana: 'ねが'),
+              FuriText(text: 'いします'),
+            ],
+            answer: 'いちまんえん'),
+        PhraseAnswer(
+            translation: NA.t('minnadebanzaiwoshita'),
+            phraseParts: [
+              FuriText(text: 'みんなで'),
+              FuriText(text: '万', furigana: '？', emphasize: true),
+              FuriText(text: '歳', furigana: 'ざい', emphasize: true),
+              FuriText(text: 'をした'),
+            ],
+            answer: 'ばんざい'),
       ]),
   Kanji(
       translation: NA.t('円'),
@@ -441,6 +527,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'するよ'),
             ],
             answer: 'よんせんえん'),
+        PhraseAnswer(
+            translation: NA.t('maruiteeburuwokatta'),
+            phraseParts: [
+              FuriText(text: '円', furigana: '？', emphasize: true),
+              FuriText(text: 'い', emphasize: true),
+              FuriText(text: 'テーブル', furigana: 'table'),
+              FuriText(text: 'を'),
+              FuriText(text: '買', furigana: 'か'),
+              FuriText(text: 'った'),
+            ],
+            answer: 'まるい'),
       ]),
   Kanji(
       translation: NA.t('日'),
@@ -551,6 +648,16 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'しんゆう',
         ),
+        PhraseAnswer(
+            translation: NA.t('yuujintoshokujiwosuru'),
+            phraseParts: [
+              FuriText(text: '友', furigana: '？', emphasize: true),
+              FuriText(text: '人', furigana: 'じん', emphasize: true),
+              FuriText(text: 'と'),
+              FuriText(text: '食事', furigana: 'しょくじ'),
+              FuriText(text: 'をする'),
+            ],
+            answer: 'ゆうじん'),
       ]),
   Kanji(
     translation: NA.t('北'),
@@ -611,7 +718,30 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'しますか？'),
         ],
         answer: 'ごご',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('gozenkujinihajimarimasu'),
+          phraseParts: [
+            FuriText(text: '午', furigana: '？', emphasize: true),
+            FuriText(text: '前', furigana: 'ぜん', emphasize: true),
+            FuriText(text: '九時', furigana: 'くじ'),
+            FuriText(text: 'に'),
+            FuriText(text: '始', furigana: 'はじ'),
+            FuriText(text: 'まります'),
+          ],
+          answer: 'ごぜん'),
+      PhraseAnswer(
+          translation: NA.t('shougononyuusuwomiru'),
+          phraseParts: [
+            FuriText(text: '正', furigana: 'しょう', emphasize: true),
+            FuriText(text: '午', furigana: '？', emphasize: true),
+            FuriText(text: 'の'),
+            FuriText(text: 'ニュース', furigana: 'news'),
+            FuriText(text: 'を'),
+            FuriText(text: '見', furigana: 'み'),
+            FuriText(text: 'る'),
+          ],
+          answer: 'しょうご'),
     ],
   ),
   Kanji(
@@ -623,7 +753,7 @@ List<Kanji> kanjiN5Bank = [
       PhraseAnswer(
         translation: NA.t('keekinohanbumimotabeta'),
         phraseParts: [
-          FuriText(text: 'ケーキー', furigana: 'Cake'),
+          FuriText(text: 'ケーキ', furigana: 'Cake'),
           FuriText(text: 'を'),
           FuriText(text: '半', furigana: '？', emphasize: true),
           FuriText(text: '分', furigana: 'ぶん', emphasize: true),
@@ -645,7 +775,18 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'ている'),
         ],
         answer: 'はんそで',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('sanjihanniaimashou'),
+          phraseParts: [
+            FuriText(text: '三', furigana: 'さん', emphasize: true),
+            FuriText(text: '時', furigana: 'じ', emphasize: true),
+            FuriText(text: '半', furigana: '？', emphasize: true),
+            FuriText(text: 'に'),
+            FuriText(text: '会', furigana: 'あ'),
+            FuriText(text: 'いましょう'),
+          ],
+          answer: 'さんじはん'),
     ],
   ),
   Kanji(
@@ -678,7 +819,17 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'んでる'),
         ],
         answer: 'みなみ',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('minamiguchidematteimasu'),
+          phraseParts: [
+            FuriText(text: '南', furigana: '？', emphasize: true),
+            FuriText(text: '口', furigana: 'ぐち', emphasize: true),
+            FuriText(text: 'で'),
+            FuriText(text: '待', furigana: 'ま'),
+            FuriText(text: 'っています'),
+          ],
+          answer: 'みなみぐち'),
     ],
   ),
   Kanji(
@@ -710,7 +861,17 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'しいですか？'),
         ],
         answer: 'ちゅうごくご',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('gaikokunisundemitai'),
+          phraseParts: [
+            FuriText(text: '外', furigana: 'がい', emphasize: true),
+            FuriText(text: '国', furigana: '？', emphasize: true),
+            FuriText(text: 'に'),
+            FuriText(text: '住', furigana: 'す'),
+            FuriText(text: 'んでみたい'),
+          ],
+          answer: 'がいこく'),
     ],
   ),
   Kanji(
@@ -743,7 +904,17 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'はどこですか？'),
         ],
         answer: 'じょせいよう',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('kanojohasenseidesu'),
+          phraseParts: [
+            FuriText(text: '彼', furigana: 'かの', emphasize: true),
+            FuriText(text: '女', furigana: '？', emphasize: true),
+            FuriText(text: 'は'),
+            FuriText(text: '先生', furigana: 'せんせい'),
+            FuriText(text: 'です'),
+          ],
+          answer: 'かのじょ'),
     ],
   ),
   Kanji(
@@ -774,6 +945,15 @@ List<Kanji> kanjiN5Bank = [
         ],
         answer: 'まいあさ',
       ),
+      PhraseAnswer(
+          translation: NA.t('maishuutenisuwosuru'),
+          phraseParts: [
+            FuriText(text: '毎', furigana: '？', emphasize: true),
+            FuriText(text: '週', furigana: 'しゅう', emphasize: true),
+            FuriText(text: 'テニス', furigana: 'tennis'),
+            FuriText(text: 'をする'),
+          ],
+          answer: 'まいしゅう'),
     ],
   ),
   Kanji(
@@ -806,6 +986,15 @@ List<Kanji> kanjiN5Bank = [
         ],
         answer: 'ゆげ',
       ),
+      PhraseAnswer(
+          translation: NA.t('kiwotsuketekaettene'),
+          phraseParts: [
+            FuriText(text: '気', furigana: '？', emphasize: true),
+            FuriText(text: 'をつけて'),
+            FuriText(text: '帰', furigana: 'かえ'),
+            FuriText(text: 'ってね'),
+          ],
+          answer: 'き'),
     ],
   ),
   Kanji(
@@ -835,6 +1024,16 @@ List<Kanji> kanjiN5Bank = [
         ],
         answer: 'だんせいよう',
       ),
+      PhraseAnswer(
+          translation: NA.t('chounanhadaigakuseidesu'),
+          phraseParts: [
+            FuriText(text: '長', furigana: 'ちょう', emphasize: true),
+            FuriText(text: '男', furigana: '？', emphasize: true),
+            FuriText(text: 'は'),
+            FuriText(text: '大学生', furigana: 'だいがくせい'),
+            FuriText(text: 'です'),
+          ],
+          answer: 'ちょうなん'),
     ],
   ),
   Kanji(
@@ -866,7 +1065,17 @@ List<Kanji> kanjiN5Bank = [
           FuriText(text: 'がある'),
         ],
         answer: 'せいなん',
-      )
+      ),
+      PhraseAnswer(
+          translation: NA.t('kansainiryokousuru'),
+          phraseParts: [
+            FuriText(text: '関', furigana: 'かん', emphasize: true),
+            FuriText(text: '西', furigana: '？', emphasize: true),
+            FuriText(text: 'に'),
+            FuriText(text: '旅行', furigana: 'りょこう'),
+            FuriText(text: 'する'),
+          ],
+          answer: 'かんさい'),
     ],
   ),
   Kanji(
@@ -1009,6 +1218,28 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'てんき',
         ),
+        PhraseAnswer(
+            translation: NA.t('anokohatensaidesune'),
+            phraseParts: [
+              FuriText(text: 'あの'),
+              FuriText(text: '子', furigana: 'こ'),
+              FuriText(text: 'は'),
+              FuriText(text: '天', furigana: '？', emphasize: true),
+              FuriText(text: '才', furigana: 'さい', emphasize: true),
+              FuriText(text: 'ですね'),
+            ],
+            answer: 'てんさい'),
+        PhraseAnswer(
+            translation: NA.t('amanogawagamieru'),
+            phraseParts: [
+              FuriText(text: '天', furigana: '？', emphasize: true),
+              FuriText(text: 'の', emphasize: true),
+              FuriText(text: '川', furigana: 'がわ', emphasize: true),
+              FuriText(text: 'が'),
+              FuriText(text: '見', furigana: 'み'),
+              FuriText(text: 'える'),
+            ],
+            answer: 'あまのがわ'),
       ]),
   Kanji(
       translation: NA.t('子'),
@@ -1079,6 +1310,17 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'とき',
         ),
+        PhraseAnswer(
+            translation: NA.t('maiasashichijiniokimasu'),
+            phraseParts: [
+              FuriText(text: '毎朝', furigana: 'まいあさ'),
+              FuriText(text: '七', furigana: 'しち', emphasize: true),
+              FuriText(text: '時', furigana: '？', emphasize: true),
+              FuriText(text: 'に'),
+              FuriText(text: '起', furigana: 'お'),
+              FuriText(text: 'きます'),
+            ],
+            answer: 'しちじ'),
       ]),
   Kanji(
       translation: NA.t('本'),
@@ -1146,6 +1388,14 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'ひがし',
         ),
+        PhraseAnswer(
+            translation: NA.t('higashiguchihadokodesuka'),
+            phraseParts: [
+              FuriText(text: '東', furigana: '？', emphasize: true),
+              FuriText(text: '口', furigana: 'ぐち', emphasize: true),
+              FuriText(text: 'はどこですか？'),
+            ],
+            answer: 'ひがしぐち'),
       ]),
   Kanji(
       translation: NA.t('生'),
@@ -1213,6 +1463,17 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'でんしゃ',
         ),
+        PhraseAnswer(
+            translation: NA.t('jitenshaninoru'),
+            phraseParts: [
+              FuriText(text: '自', furigana: 'じ', emphasize: true),
+              FuriText(text: '転', furigana: 'てん', emphasize: true),
+              FuriText(text: '車', furigana: '？', emphasize: true),
+              FuriText(text: 'に'),
+              FuriText(text: '乗', furigana: 'の'),
+              FuriText(text: 'る'),
+            ],
+            answer: 'じてんしゃ'),
       ]),
   Kanji(
       translation: NA.t('学'),
@@ -1271,6 +1532,24 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'がっこう',
         ),
+        PhraseAnswer(
+            translation: NA.t('kouchousenseihayasashii'),
+            phraseParts: [
+              FuriText(text: '校', furigana: '？', emphasize: true),
+              FuriText(text: '長', furigana: 'ちょう', emphasize: true),
+              FuriText(text: '先生', furigana: 'せんせい'),
+              FuriText(text: 'はやさしい'),
+            ],
+            answer: 'こうちょう'),
+        PhraseAnswer(
+            translation: NA.t('raigetsutenkoushimasu'),
+            phraseParts: [
+              FuriText(text: '来月', furigana: 'らいげつ'),
+              FuriText(text: '転', furigana: 'てん', emphasize: true),
+              FuriText(text: '校', furigana: '？', emphasize: true),
+              FuriText(text: 'します'),
+            ],
+            answer: 'てんこう'),
       ]),
   Kanji(
       translation: NA.t('父'),
@@ -1300,6 +1579,18 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'ちち',
         ),
+        PhraseAnswer(
+            translation: NA.t('sofuhakyuushuunisundeimasu'),
+            phraseParts: [
+              FuriText(text: '祖', furigana: 'そ', emphasize: true),
+              FuriText(text: '父', furigana: '？', emphasize: true),
+              FuriText(text: 'は'),
+              FuriText(text: '九州', furigana: 'きゅうしゅう'),
+              FuriText(text: 'に'),
+              FuriText(text: '住', furigana: 'す'),
+              FuriText(text: 'んでいます'),
+            ],
+            answer: 'そふ'),
       ]),
   Kanji(
       translation: NA.t('母'),
@@ -1371,6 +1662,18 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'つゆ',
         ),
+        PhraseAnswer(
+            translation: NA.t('utennobaaihachuushidesu'),
+            phraseParts: [
+              FuriText(text: '雨', furigana: '？', emphasize: true),
+              FuriText(text: '天', furigana: 'てん', emphasize: true),
+              FuriText(text: 'の'),
+              FuriText(text: '場合', furigana: 'ばあい'),
+              FuriText(text: 'は'),
+              FuriText(text: '中止', furigana: 'ちゅうし'),
+              FuriText(text: 'です'),
+            ],
+            answer: 'うてん'),
       ]),
   Kanji(
       translation: NA.t('電'),
@@ -1388,7 +1691,28 @@ List<Kanji> kanjiN5Bank = [
             FuriText(text: 'してください'),
           ],
           answer: 'でんき',
-        )
+        ),
+        PhraseAnswer(
+            translation: NA.t('denwabangouwooshietekudasai'),
+            phraseParts: [
+              FuriText(text: '電', furigana: '？', emphasize: true),
+              FuriText(text: '話', furigana: 'わ', emphasize: true),
+              FuriText(text: '番号', furigana: 'ばんごう'),
+              FuriText(text: 'を'),
+              FuriText(text: '教', furigana: 'おし'),
+              FuriText(text: 'えてください'),
+            ],
+            answer: 'でんわ'),
+        PhraseAnswer(
+            translation: NA.t('denshagaokureteimasu'),
+            phraseParts: [
+              FuriText(text: '電', furigana: '？', emphasize: true),
+              FuriText(text: '車', furigana: 'しゃ', emphasize: true),
+              FuriText(text: 'が'),
+              FuriText(text: '遅', furigana: 'おく'),
+              FuriText(text: 'れています'),
+            ],
+            answer: 'でんしゃ'),
       ]),
   Kanji(
       translation: NA.t('語'),
@@ -1418,6 +1742,15 @@ List<Kanji> kanjiN5Bank = [
           ],
           answer: 'ものがたり',
         ),
+        PhraseAnswer(
+            translation: NA.t('yumewokataru'),
+            phraseParts: [
+              FuriText(text: '夢', furigana: 'ゆめ'),
+              FuriText(text: 'を'),
+              FuriText(text: '語', furigana: '？', emphasize: true),
+              FuriText(text: 'る', emphasize: true),
+            ],
+            answer: 'かたる'),
       ]),
   Kanji(
       translation: NA.t('間'),
@@ -1504,7 +1837,7 @@ List<Kanji> kanjiN5Bank = [
         PhraseAnswer(
             translation: NA.t('ashitaehakayoubidesune'),
             phraseParts: [
-              FuriText(text: '明日'),
+              FuriText(text: '明日', furigana: 'あした'),
               FuriText(text: 'は'),
               FuriText(text: '火', furigana: '？', emphasize: true),
               FuriText(text: '曜日', furigana: 'ようび', emphasize: true),
@@ -1577,11 +1910,12 @@ List<Kanji> kanjiN5Bank = [
         PhraseAnswer(
             translation: NA.t('konohenhakigaooiidesu'),
             phraseParts: [
-              FuriText(text: 'この辺', furigana: 'このへん'),
+              FuriText(text: 'この'),
+              FuriText(text: '辺', furigana: 'へん'),
               FuriText(text: 'は、'),
               FuriText(text: '木', furigana: '？', emphasize: true),
               FuriText(text: 'が'),
-              FuriText(text: '多', furigana: 'おおい'),
+              FuriText(text: '多', furigana: 'おお'),
               FuriText(text: 'いです'),
             ],
             answer: 'き'),
@@ -1595,6 +1929,18 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'る'),
             ],
             answer: 'もくようび'),
+        PhraseAnswer(
+            translation: NA.t('taibokunoshitadeyasumu'),
+            phraseParts: [
+              FuriText(text: '大', furigana: 'たい', emphasize: true),
+              FuriText(text: '木', furigana: '？', emphasize: true),
+              FuriText(text: 'の'),
+              FuriText(text: '下', furigana: 'した'),
+              FuriText(text: 'で'),
+              FuriText(text: '休', furigana: 'やす'),
+              FuriText(text: 'む'),
+            ],
+            answer: 'たいぼく'),
       ]),
   Kanji(
       translation: NA.t('金'),
@@ -1654,6 +2000,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'にあいましょう'),
             ],
             answer: 'どようび'),
+        PhraseAnswer(
+            translation: NA.t('konotochihahiroi'),
+            phraseParts: [
+              FuriText(text: 'この'),
+              FuriText(text: '土', furigana: '？', emphasize: true),
+              FuriText(text: '地', furigana: 'ち', emphasize: true),
+              FuriText(text: 'は'),
+              FuriText(text: '広', furigana: 'ひろ'),
+              FuriText(text: 'い'),
+            ],
+            answer: 'とち'),
       ]),
   Kanji(
       translation: NA.t('年'),
@@ -1719,6 +2076,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'ですね'),
             ],
             answer: 'じょうず'),
+        PhraseAnswer(
+            translation: NA.t('tsukuenouenihongaaru'),
+            phraseParts: [
+              FuriText(text: '机', furigana: 'つくえ'),
+              FuriText(text: 'の'),
+              FuriText(text: '上', furigana: '？', emphasize: true),
+              FuriText(text: 'に'),
+              FuriText(text: '本', furigana: 'ほん'),
+              FuriText(text: 'がある'),
+            ],
+            answer: 'うえ'),
       ]),
   Kanji(
       translation: NA.t('下'),
@@ -1784,6 +2152,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'った'),
             ],
             answer: 'いちにちじゅう'),
+        PhraseAnswer(
+            translation: NA.t('imahajugyouchuudesu'),
+            phraseParts: [
+              FuriText(text: '今', furigana: 'いま'),
+              FuriText(text: 'は'),
+              FuriText(text: '授', furigana: 'じゅ', emphasize: true),
+              FuriText(text: '業', furigana: 'ぎょう', emphasize: true),
+              FuriText(text: '中', furigana: '？', emphasize: true),
+              FuriText(text: 'です'),
+            ],
+            answer: 'じゅぎょうちゅう'),
       ]),
   Kanji(
       translation: NA.t('外'),
@@ -1850,6 +2229,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'った'),
             ],
             answer: 'まえ'),
+        PhraseAnswer(
+            translation: NA.t('namaewokaitekudasai'),
+            phraseParts: [
+              FuriText(text: '名', furigana: 'な', emphasize: true),
+              FuriText(text: '前', furigana: '？', emphasize: true),
+              FuriText(text: 'を'),
+              FuriText(text: '書', furigana: 'か'),
+              FuriText(text: 'いてください'),
+            ],
+            answer: 'なまえ'),
       ]),
   Kanji(
       translation: NA.t('後'),
@@ -1964,6 +2353,18 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'してください'),
             ],
             answer: 'させつ'),
+        PhraseAnswer(
+            translation: NA.t('hidaritedejiwokaku'),
+            phraseParts: [
+              FuriText(text: '左', furigana: '？', emphasize: true),
+              FuriText(text: '手', furigana: 'て', emphasize: true),
+              FuriText(text: 'で'),
+              FuriText(text: '字', furigana: 'じ'),
+              FuriText(text: 'を'),
+              FuriText(text: '書', furigana: 'か'),
+              FuriText(text: 'く'),
+            ],
+            answer: 'ひだりて'),
       ]),
   Kanji(
       translation: NA.t('大'),
@@ -1988,7 +2389,8 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '大', furigana: '？', emphasize: true),
               FuriText(text: '学', furigana: 'がく', emphasize: true),
               FuriText(text: 'に'),
-              FuriText(text: '行きたい'),
+              FuriText(text: '行', furigana: 'い'),
+              FuriText(text: 'きたい'),
             ],
             answer: 'だいがく'),
         PhraseAnswer(
@@ -2030,6 +2432,27 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'して'),
             ],
             answer: 'しゅくしょう'),
+        PhraseAnswer(
+            translation: NA.t('musukohashougakuseidesu'),
+            phraseParts: [
+              FuriText(text: '息子', furigana: 'むすこ'),
+              FuriText(text: 'は'),
+              FuriText(text: '小', furigana: '？', emphasize: true),
+              FuriText(text: '学', furigana: 'がく', emphasize: true),
+              FuriText(text: '生', furigana: 'せい', emphasize: true),
+              FuriText(text: 'です'),
+            ],
+            answer: 'しょうがくせい'),
+        PhraseAnswer(
+            translation: NA.t('kotoriganaiteiru'),
+            phraseParts: [
+              FuriText(text: '小', furigana: '？', emphasize: true),
+              FuriText(text: '鳥', furigana: 'とり', emphasize: true),
+              FuriText(text: 'が'),
+              FuriText(text: '鳴', furigana: 'な'),
+              FuriText(text: 'いている'),
+            ],
+            answer: 'ことり'),
       ]),
   Kanji(
       translation: NA.t('長'),
@@ -2053,13 +2476,24 @@ List<Kanji> kanjiN5Bank = [
         PhraseAnswer(
             translation: NA.t('kouchouhadaredesuka'),
             phraseParts: [
-              FuriText(text: '学', furigana: 'こう', emphasize: true),
+              FuriText(text: '校', furigana: 'こう', emphasize: true),
               FuriText(text: '長', furigana: '？', emphasize: true),
               FuriText(text: 'は'),
               FuriText(text: '誰', furigana: 'だれ'),
               FuriText(text: 'ですか？'),
             ],
             answer: 'こうちょう'),
+        PhraseAnswer(
+            translation: NA.t('shinchouhanansenchidesuka'),
+            phraseParts: [
+              FuriText(text: '身', furigana: 'しん', emphasize: true),
+              FuriText(text: '長', furigana: '？', emphasize: true),
+              FuriText(text: 'は'),
+              FuriText(text: '何', furigana: 'なん'),
+              FuriText(text: 'センチ', furigana: 'centimeters'),
+              FuriText(text: 'ですか？'),
+            ],
+            answer: 'しんちょう'),
       ]),
   Kanji(
       translation: NA.t('高'),
@@ -2093,6 +2527,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'った'),
             ],
             answer: 'こうきゅう'),
+        PhraseAnswer(
+            translation: NA.t('saikounoichinichideshita'),
+            phraseParts: [
+              FuriText(text: '最', furigana: 'さい', emphasize: true),
+              FuriText(text: '高', furigana: '？', emphasize: true),
+              FuriText(text: 'の'),
+              FuriText(text: '一日', furigana: 'いちにち'),
+              FuriText(text: 'でした'),
+            ],
+            answer: 'さいこう'),
       ]),
   Kanji(
       translation: NA.t('白'),
@@ -2121,6 +2565,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'い'),
             ],
             answer: 'はくじん'),
+        PhraseAnswer(
+            translation: NA.t('omoshiroieigadeshita'),
+            phraseParts: [
+              FuriText(text: '面', furigana: 'おも', emphasize: true),
+              FuriText(text: '白', furigana: '？', emphasize: true),
+              FuriText(text: 'い', emphasize: true),
+              FuriText(text: '映画', furigana: 'えいが'),
+              FuriText(text: 'でした'),
+            ],
+            answer: 'おもしろい'),
       ]),
   Kanji(
       translation: NA.t('食'),
@@ -2212,6 +2666,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'こえた', emphasize: true),
             ],
             answer: 'きこえた'),
+        PhraseAnswer(
+            translation: NA.t('maiasashinbunwoyomu'),
+            phraseParts: [
+              FuriText(text: '毎朝', furigana: 'まいあさ'),
+              FuriText(text: '新', furigana: 'しん', emphasize: true),
+              FuriText(text: '聞', furigana: '？', emphasize: true),
+              FuriText(text: 'を'),
+              FuriText(text: '読', furigana: 'よ'),
+              FuriText(text: 'む'),
+            ],
+            answer: 'しんぶん'),
       ]),
   Kanji(
       translation: NA.t('話'),
@@ -2293,7 +2758,7 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '読', furigana: '？', emphasize: true),
               FuriText(text: '解', furigana: 'かい', emphasize: true),
               FuriText(text: 'は'),
-              FuriText(text: '難', furigana: 'む'),
+              FuriText(text: '難', furigana: 'むずか'),
               FuriText(text: 'しいです'),
             ],
             answer: 'どっかい'),
@@ -2310,7 +2775,7 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '辞', furigana: 'じ', emphasize: true),
               FuriText(text: '書', furigana: '？', emphasize: true),
               FuriText(text: 'を'),
-              FuriText(text: '使', furigana: 'つ'),
+              FuriText(text: '使', furigana: 'つか'),
               FuriText(text: 'ったよ'),
             ],
             answer: 'じしょ'),
@@ -2323,6 +2788,17 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'の？'),
             ],
             answer: 'かく'),
+        PhraseAnswer(
+            translation: NA.t('kyoukashowohiraitekudasai'),
+            phraseParts: [
+              FuriText(text: '教', furigana: 'きょう', emphasize: true),
+              FuriText(text: '科', furigana: 'か', emphasize: true),
+              FuriText(text: '書', furigana: '？', emphasize: true),
+              FuriText(text: 'を'),
+              FuriText(text: '開', furigana: 'ひら'),
+              FuriText(text: 'いてください'),
+            ],
+            answer: 'きょうかしょ'),
       ]),
   Kanji(
       translation: NA.t('入'),
@@ -2454,6 +2930,29 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '禁止', furigana: 'きんし'),
             ],
             answer: 'つうこう'),
+        PhraseAnswer(
+            translation: NA.t('uekarasangyoumewoyondekudasai'),
+            phraseParts: [
+              FuriText(text: '上', furigana: 'うえ'),
+              FuriText(text: 'から'),
+              FuriText(text: '三', furigana: 'さん', emphasize: true),
+              FuriText(text: '行', furigana: '？', emphasize: true),
+              FuriText(text: '目', furigana: 'め', emphasize: true),
+              FuriText(text: 'を'),
+              FuriText(text: '読', furigana: 'よ'),
+              FuriText(text: 'んでください'),
+            ],
+            answer: 'さんぎょうめ'),
+        PhraseAnswer(
+            translation: NA.t('ashitashikenwookonaimasu'),
+            phraseParts: [
+              FuriText(text: '明日', furigana: 'あした'),
+              FuriText(text: '試験', furigana: 'しけん'),
+              FuriText(text: 'を'),
+              FuriText(text: '行', furigana: '？', emphasize: true),
+              FuriText(text: 'います', emphasize: true),
+            ],
+            answer: 'おこないます'),
       ]),
   Kanji(
       translation: NA.t('来'),
@@ -2517,6 +3016,16 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: 'い？')
             ],
             answer: 'ふじさん'),
+        PhraseAnswer(
+            translation: NA.t('shumihatozandesu'),
+            phraseParts: [
+              FuriText(text: '趣味', furigana: 'しゅみ'),
+              FuriText(text: 'は'),
+              FuriText(text: '登', furigana: 'と', emphasize: true),
+              FuriText(text: '山', furigana: '？', emphasize: true),
+              FuriText(text: 'です'),
+            ],
+            answer: 'とざん'),
       ]),
   Kanji(
       translation: NA.t('今'),
@@ -2605,7 +3114,7 @@ List<Kanji> kanjiN5Bank = [
           translation: NA.t('atojuppunmattene'),
           phraseParts: [
             FuriText(text: 'あと'),
-            FuriText(text: '十', furigana: 'じゅう', emphasize: true),
+            FuriText(text: '十', furigana: 'じゅっ', emphasize: true),
             FuriText(text: '分', furigana: '？', emphasize: true),
             FuriText(text: '待', furigana: 'ま'),
             FuriText(text: 'ってね'),

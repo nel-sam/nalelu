@@ -8,6 +8,7 @@ import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
+import 'package:nalelu/widgets/shared/exercise_actions.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
@@ -23,7 +24,6 @@ class DoushiExerciseStateArea extends StatefulWidget {
     required this.onSeen,
     required this.onCompleted,
     required this.onPrevious,
-    required this.onClear,
     required this.onNextVerb,
   });
 
@@ -33,7 +33,6 @@ class DoushiExerciseStateArea extends StatefulWidget {
   final Future<void> Function() onSeen;
   final Future<int> Function() onCompleted;
   final VoidCallback onPrevious;
-  final VoidCallback onClear;
   final VoidCallback onNextVerb;
 
   @override
@@ -48,15 +47,24 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
   bool _completionWritePending = false;
   late int _masteryCount;
 
+  // One key per form: sharing one would carry the input's focus and state over
+  // to the next form instead of replacing it.
+  final Map<String, GlobalKey<UniversalTextInputState>> _inputKeys = {};
+
   List<DoushiPracticeForm> get _forms => widget.state.forms;
+
+  DoushiPracticeForm get _activeForm => _forms.firstWhere(
+        (form) => form.key == widget.state.activeFormKey,
+        orElse: () => _forms.first,
+      );
+
+  GlobalKey<UniversalTextInputState> _inputKey(String fieldKey) =>
+      _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
   int get _completedFormCount => _forms.where(_isCorrect).length;
 
   bool get _allFormsCorrect =>
       _forms.isNotEmpty && _completedFormCount == _forms.length;
-
-  bool get _hasEnteredAnswer =>
-      widget.state.userInput.values.any((value) => value.trim().isNotEmpty);
 
   @override
   void initState() {
@@ -73,6 +81,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       _masteryCount = widget.masteryCount.clamp(0, 3);
       _autofocusActiveForm = false;
       _completionWritePending = false;
+      _inputKeys.clear();
       unawaited(_markSeen());
     }
   }
@@ -173,7 +182,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         final nextForm = _nextUnsolvedForm(form.key);
         if (nextForm != null) {
           widget.state.activeFormKey = nextForm.key;
-          _autofocusActiveForm = true;
+          // A hint can finish a form with the keyboard closed; keep it closed.
+          _autofocusActiveForm =
+              _inputKey(form.key).currentState?.hasFocus ?? false;
         } else {
           _autofocusActiveForm = false;
         }
@@ -251,12 +262,6 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     if (shouldContinue == true && mounted) widget.onNextVerb();
   }
 
-  void _clearAnswers() {
-    FocusManager.instance.primaryFocus?.unfocus();
-    widget.onClear();
-    setState(() => _autofocusActiveForm = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -281,7 +286,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             child: _buildFormGrid(context),
           ),
         ),
-        _buildActions(context),
+        _buildActions(),
       ],
     );
   }
@@ -385,10 +390,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
   }
 
   Widget _buildActiveQuestion(BuildContext context) {
-    final form = _forms.firstWhere(
-      (form) => form.key == widget.state.activeFormKey,
-      orElse: () => _forms.first,
-    );
+    final form = _activeForm;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -414,6 +416,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         NaUniversalTextInputWrapper(
           key: ValueKey('${widget.state.doushi.infinitive}:${form.key}'),
           attempt: widget.state.attempt,
+          inputKey: _inputKey(form.key),
           fieldKey: form.key,
           value: widget.state.getUserInput(form.key),
           correctValues: widget.state.correctValues(form),
@@ -526,102 +529,29 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     );
   }
 
-  Widget _buildActions(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final clearButtonStyle = FilledButton.styleFrom(
-      backgroundColor: colorScheme.primaryContainer,
-      foregroundColor: colorScheme.onPrimaryContainer,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-    );
-
+  Widget _buildActions() {
+    final activeForm = _activeForm;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-      child: Row(
-        children: [
-          Tooltip(
-            message: NA.t('previous'),
-            child: SizedBox(
-              width: 52,
-              height: 52,
-              child: OutlinedButton(
-                // Going back is free; only Next counts as leaving the verb.
-                onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  _autofocusActiveForm = false;
-                  widget.onPrevious();
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: colorScheme.primary,
-                  side: BorderSide(color: colorScheme.outlineVariant),
-                  shape: const CircleBorder(),
-                  padding: EdgeInsets.zero,
-                ),
-                child: const Icon(Icons.skip_previous),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Opacity(
-              opacity: _hasEnteredAnswer ? 1 : 0.45,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final onPressed = _hasEnteredAnswer ? _clearAnswers : null;
-                  if (constraints.maxWidth < 112) {
-                    return Tooltip(
-                      message: NA.t('clear'),
-                      child: FilledButton.tonal(
-                        onPressed: onPressed,
-                        style: clearButtonStyle,
-                        child: const Icon(Icons.refresh),
-                      ),
-                    );
-                  }
-                  return FilledButton.tonalIcon(
-                    onPressed: onPressed,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(NA.t('clear')),
-                    style: clearButtonStyle,
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 2,
-            child: FilledButton(
-              onPressed: () {
-                setState(() {
-                  widget.state.attempt.leaveQuestion(widget.state.answerFields);
-                  _autofocusActiveForm = false;
-                });
-                FocusManager.instance.primaryFocus?.unfocus();
-                widget.onNextVerb();
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 20),
-                ],
-              ),
-            ),
-          ),
-        ],
+      child: ExerciseActions(
+        // Going back is free; only Next counts as leaving the verb.
+        onPrevious: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _autofocusActiveForm = false;
+          widget.onPrevious();
+        },
+        onHint: widget.state.attempt.completionHandled || _isCorrect(activeForm)
+            ? null
+            : () => _inputKey(activeForm.key).currentState?.giveHint(),
+        onNext: () {
+          setState(() {
+            widget.state.attempt.leaveQuestion(widget.state.answerFields);
+            _autofocusActiveForm = false;
+          });
+          FocusManager.instance.primaryFocus?.unfocus();
+          widget.onNextVerb();
+        },
+        nextLabel: NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
       ),
     );
   }

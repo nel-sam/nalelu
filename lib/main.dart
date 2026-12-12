@@ -128,12 +128,14 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final config = context.watch<ConfigNotifier>().state;
-    if (!config.isLoaded) {
+    // Only these two: any other config change would restart _initialize below.
+    final isLoaded = context
+        .select<ConfigNotifier, bool>((config) => config.state.isLoaded);
+    final enableAuth = context.select<ConfigNotifier, bool>(
+        (config) => config.state.config.enableAuth);
+    if (!isLoaded) {
       return const NSpinner();
     }
-
-    final enableAuth = config.config.enableAuth;
 
     if (_enteredMainMenu) {
       return MainMenu();

@@ -80,7 +80,6 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                       onCompleted: () =>
                           store.recordCompletedPractice(infinitive),
                       onPrevious: navNotifier.setPrevious,
-                      onClear: navNotifier.clearInput,
                       onNextVerb: () {
                         if (navNotifier.isLast) {
                           Navigator.of(exerciseContext).maybePop();

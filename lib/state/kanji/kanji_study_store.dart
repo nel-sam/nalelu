@@ -16,6 +16,7 @@ class KanjiStudyStore extends ChangeNotifier {
     required Map<String, int> completedPractices,
     required Set<KanjiLevel> expandedLevels,
     required this.hasSavedExpandedLevels,
+    required this.availableLevels,
   })  : _preferences = preferences,
         _enabledLevels = enabledLevels,
         _selectedKanji = selectedKanji,
@@ -35,7 +36,10 @@ class KanjiStudyStore extends ChangeNotifier {
 
   bool hasSavedExpandedLevels;
 
-  static Future<KanjiStudyStore> load() async {
+  /// The levels this user can study.
+  final List<KanjiLevel> availableLevels;
+
+  static Future<KanjiStudyStore> load({bool premiumLevels = false}) async {
     final preferences = await SharedPreferences.getInstance();
     final savedEnabledLevels =
         preferences.getStringList(_enabledLevelsKey);
@@ -44,7 +48,7 @@ class KanjiStudyStore extends ChangeNotifier {
         : _decodeLevels(savedEnabledLevels);
 
     final selectedKanji = <KanjiLevel, Set<String>>{
-      for (final level in KanjiLevelDetails.available)
+      for (final level in KanjiLevel.values)
         level: _loadSelectedKanji(preferences, level),
     };
 
@@ -63,20 +67,26 @@ class KanjiStudyStore extends ChangeNotifier {
       completedPractices: completionCounts,
       expandedLevels: expandedLevels,
       hasSavedExpandedLevels: hasSavedExpandedLevels,
+      availableLevels: [
+        for (final level in KanjiLevel.values)
+          if (premiumLevels || !level.isPremium) level,
+      ],
     );
   }
 
+  /// Every level the user turned on, including premium ones they can no longer
+  /// study, so those come back with premium.
   Set<KanjiLevel> get enabledLevels => Set.unmodifiable(_enabledLevels);
 
   Set<KanjiLevel> get expandedLevels => Set.unmodifiable(_expandedLevels);
 
-  List<KanjiLevel> get enabledAvailableLevels => KanjiLevelDetails.available
+  List<KanjiLevel> get enabledLevelsInOrder => availableLevels
       .where(_enabledLevels.contains)
       .toList(growable: false);
 
   bool get hasSelectedKanji => selectedCount > 0;
 
-  int get selectedCount => enabledAvailableLevels.fold(
+  int get selectedCount => enabledLevelsInOrder.fold(
         0,
         (count, level) => count + selectedCountFor(level),
       );
@@ -120,16 +130,16 @@ class KanjiStudyStore extends ChangeNotifier {
       level.bank.isNotEmpty && masteredCountFor(level) == level.bank.length;
 
   KanjiLevel? get lowestUnfinishedEnabledLevel {
-    for (final level in enabledAvailableLevels) {
+    for (final level in enabledLevelsInOrder) {
       if (!isFinished(level)) return level;
     }
-    final levels = enabledAvailableLevels;
+    final levels = enabledLevelsInOrder;
     return levels.isEmpty ? null : levels.first;
   }
 
   List<KanjiStudyItem> get selectedItems {
     return [
-      for (final level in enabledAvailableLevels)
+      for (final level in enabledLevelsInOrder)
         for (final kanji in level.bank)
           if (isSelected(level, kanji.kanji))
             KanjiStudyItem(level: level, kanji: kanji),
@@ -146,7 +156,7 @@ class KanjiStudyStore extends ChangeNotifier {
       ..shuffle();
     final newItems = <KanjiStudyItem>[];
 
-    for (final level in enabledAvailableLevels) {
+    for (final level in enabledLevelsInOrder) {
       final levelNewItems = items
           .where((item) =>
               item.level == level &&
@@ -161,7 +171,7 @@ class KanjiStudyStore extends ChangeNotifier {
   }
 
   Future<void> setEnabledLevels(Set<KanjiLevel> levels) async {
-    final nextLevels = levels.where((level) => level.isAvailable).toSet();
+    final nextLevels = Set.of(levels);
     await _preferences.setStringList(
       _enabledLevelsKey,
       nextLevels.map((level) => level.name).toList(),
@@ -211,7 +221,7 @@ class KanjiStudyStore extends ChangeNotifier {
   }
 
   Future<void> clearEnabledSelections() async {
-    for (final level in enabledAvailableLevels) {
+    for (final level in enabledLevelsInOrder) {
       final selectedKanji = _selectedKanji[level];
       if (selectedKanji == null) continue;
       await _saveSelectedKanji(level, <String>{});
@@ -221,7 +231,7 @@ class KanjiStudyStore extends ChangeNotifier {
   }
 
   Future<void> setExpandedLevels(Set<KanjiLevel> levels) async {
-    final nextLevels = levels.where((level) => level.isAvailable).toSet();
+    final nextLevels = Set.of(levels);
     await _preferences.setStringList(
       _expandedLevelsKey,
       nextLevels.map((level) => level.name).toList(),
@@ -254,7 +264,7 @@ class KanjiStudyStore extends ChangeNotifier {
   ) async {
     final selected = level.bank
         .where((kanji) => selectedKanji.contains(kanji.kanji))
-        .map((kanji) => kanji.toJson())
+        .map((kanji) => kanji.kanji)
         .toList();
     await _preferences.setString(
       _selectionKey(level),

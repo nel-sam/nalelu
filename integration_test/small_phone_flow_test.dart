@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nalelu/services/config_service.dart';
+import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
+import 'package:nalelu/widgets/menus/kanji_premium_levels_card.dart';
 import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nalelu/widgets/shared/kanji_tile.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/clock.dart';
@@ -29,13 +32,52 @@ void main() {
     await scrollToEnd(tester);
   });
 
-  testWidgets('kanji menus, progress and detail dialog', (tester) async {
+  testWidgets('kanji levels without premium', (tester) async {
     await _openKanjiMenu(tester);
+    await tapAndSettle(tester, find.text(NA.t('kanji_add_level')));
+    await scrollToEnd(tester);
+    expect(find.byType(KanjiPremiumLevelsCard), findsOneWidget);
+    for (final level in KanjiLevel.values) {
+      expect(
+        find.text('JLPT ${level.label}'),
+        level.isPremium ? findsNothing : findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('kanji menus, progress and detail dialog', (tester) async {
+    await _openKanjiMenu(
+      tester,
+      config: const Config(enablePremiumLevels: true),
+    );
     await scrollToEnd(tester);
 
-    await tapAndSettle(tester, find.text(NA.t('kanji_choose')));
+    // N5 is already on. Turn on the rest, so every level is listed.
+    await tapAndSettle(tester, find.text(NA.t('kanji_add_level')));
+    expect(find.byType(KanjiPremiumLevelsCard), findsNothing);
+    for (final level in KanjiLevel.values.skip(1)) {
+      final tile = find.text('JLPT ${level.label}');
+      await tester.ensureVisible(tile);
+      await tapAndSettle(tester, tile);
+    }
+    await tapAndSettle(tester, find.text(NA.t('kanji_done')));
+    for (final level in KanjiLevel.values) {
+      expect(
+        find.byKey(ValueKey('kanji-level-progress-${level.name}')),
+        findsOneWidget,
+      );
+    }
+    await scrollToEnd(tester);
+
+    final chooseKanji = find.text(NA.t('kanji_choose'));
+    await tester.ensureVisible(chooseKanji);
+    await tapAndSettle(tester, chooseKanji);
     await scrollToEnd(tester);
     await _back(tester);
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('kanji-level-progress-n5')),
+    );
 
     await tapAndSettle(
       tester,
@@ -189,8 +231,11 @@ void _expectChartHiddenWhileTyping(String chart) =>
 Future<void> _back(WidgetTester tester) =>
     tapAndSettle(tester, find.byIcon(Icons.arrow_back).last);
 
-Future<void> _openKanjiMenu(WidgetTester tester) async {
-  await startApp(tester, smallPhone: true);
+Future<void> _openKanjiMenu(
+  WidgetTester tester, {
+  Config config = const Config(),
+}) async {
+  await startApp(tester, smallPhone: true, config: config);
   await tapAndSettle(tester, find.widgetWithText(WideMenuCard, NA.t('kanji')));
 }
 

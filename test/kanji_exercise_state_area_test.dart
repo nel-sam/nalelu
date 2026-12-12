@@ -57,7 +57,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         localizationsDelegates: [
-          LocalJsonLocalization.delegate,
+          MapLocalization.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
@@ -73,7 +73,6 @@ void main() {
               isLastKanji: true,
               onCompleted: () async => ++completedCount,
               onPrevious: () {},
-              onClear: state.clear,
               onNext: () {},
               onNextKanji: () => nextKanjiSelected = true,
             ),
@@ -85,33 +84,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(NaUniversalTextInputWrapper), findsNWidgets(2));
-    expect(find.text('Clear'), findsNothing);
-    expect(find.byTooltip('Clear'), findsOneWidget);
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
 
-    void expectActionButtonsEnabled(bool enabled) {
-      final buttonFinder = find.byType(FilledButton);
-      final buttons = tester.widgetList<FilledButton>(buttonFinder);
-      expect(buttons, hasLength(2));
-      expect(buttons.every((button) => button.onPressed != null), enabled);
-      for (var index = 0; index < buttons.length; index++) {
-        final opacity = tester
-            .element(buttonFinder.at(index))
-            .findAncestorWidgetOfExactType<Opacity>();
-        expect(opacity?.opacity, enabled ? 1 : 0.45);
-      }
-    }
-
-    expectActionButtonsEnabled(false);
+    expect(_button(tester, 'Hint').onPressed, isNotNull);
+    expect(_button(tester, 'Finish').onPressed, isNull);
     await tester.enterText(fields.at(0), 'い');
     await tester.pump();
-    expectActionButtonsEnabled(true);
-
-    await tester.tap(find.byTooltip('Clear'));
-    await tester.pump();
-    expect(tester.widget<TextField>(fields.at(0)).controller!.text, isEmpty);
-    expectActionButtonsEnabled(false);
+    expect(_button(tester, 'Finish').onPressed, isNotNull);
 
     await tester.enterText(fields.at(0), 'いち');
     await tester.pump();
@@ -163,6 +143,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
         home: MediaQuery(
           data: MediaQueryData.fromView(tester.view)
               .copyWith(disableAnimations: true),
@@ -178,7 +163,6 @@ void main() {
                 return completionCalls;
               },
               onPrevious: () {},
-              onClear: () {},
               onNext: () {},
               onNextKanji: () {},
             ),
@@ -189,13 +173,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    await tester.tap(
-      find
-          .byKey(
-            const ValueKey('universal-text-input-hint-button-circle'),
-          )
-          .first,
-    );
+    await tester.tap(find.text('Hint'));
     await tester.pump();
     expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text, 'い');
@@ -247,6 +225,14 @@ void main() {
     );
   });
 }
+
+FilledButton _button(WidgetTester tester, String label) =>
+    tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
 
 Color? _dotColor(WidgetTester tester, int index) {
   final dot = tester.widget<Container>(

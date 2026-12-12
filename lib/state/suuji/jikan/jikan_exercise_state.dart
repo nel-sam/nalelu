@@ -40,14 +40,6 @@ class JikanExerciseState {
 
   List<AnswerField> get answerFields => [hourField, minuteField, secondField];
 
-  /// Clears the typed answers only; [attempt] keeps its hints and wrong
-  /// answers.
-  void clear() {
-    userHour = '';
-    userMin = '';
-    userSec = '';
-  }
-
   bool get isAnswerComplete =>
       correctHours.contains(userHour) &&
       correctMins.contains(userMin) &&

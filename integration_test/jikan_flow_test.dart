@@ -81,14 +81,14 @@ void main() {
     );
   });
 
-  testWidgets('a hint stays counted after Clear', (tester) async {
+  testWidgets('a hint stays counted after deleting the text', (tester) async {
     await _openJikan(tester);
     final question = _activeQuestion(tester);
 
-    await tapHint(tester, _input('時'));
+    await tapHint(tester);
     expectAnswerFeedback(tester, _input('時'), AnswerFeedback.hintedOnTrack);
 
-    await tapAndSettle(tester, clearButton());
+    await deleteText(tester, _input('時'));
     await pumpUntilFound(tester, _inputWithValue('時', ''));
     expect(question.attempt.isHinted('hour'), isTrue);
     expectAnswerFeedback(tester, _input('時'), AnswerFeedback.empty);
@@ -130,7 +130,7 @@ void main() {
             AnswerFeedback.hintedOnTrack,
           );
         }
-        await tapHint(tester, _input(unit));
+        await tapHint(tester);
       }
       expectAnswerFeedback(tester, _input(unit), AnswerFeedback.hintedCorrect);
     }

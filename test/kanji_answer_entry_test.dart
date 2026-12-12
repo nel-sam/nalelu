@@ -43,12 +43,6 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).style!.color,
       theme.colorScheme.tertiary,
     );
-    expect(
-      tester.getSize(find.byKey(const ValueKey(
-        'universal-text-input-hint-button-circle',
-      ))),
-      const Size(32, 32),
-    );
 
     await tester.enterText(find.byType(TextField), 'あいう');
     await tester.pump(const Duration(milliseconds: 700));

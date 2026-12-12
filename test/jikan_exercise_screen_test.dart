@@ -19,7 +19,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         localizationsDelegates: [
-          LocalJsonLocalization.delegate,
+          MapLocalization.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],

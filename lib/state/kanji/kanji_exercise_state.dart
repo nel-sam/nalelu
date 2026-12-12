@@ -27,12 +27,6 @@ class KanjiExerciseState {
           ),
       ];
 
-  /// Clears the typed answers only; [attempt] keeps its hints and wrong
-  /// answers.
-  void clear() {
-    userInput.clear();
-  }
-
   String getUserInput(String key) {
     return userInput[key] ?? '';
   }

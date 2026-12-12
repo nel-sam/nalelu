@@ -72,10 +72,6 @@ class _JikanExerciseScreen extends StatelessWidget {
                               FocusManager.instance.primaryFocus?.unfocus();
                               nav.setPrevious();
                             },
-                            onClear: () {
-                              FocusManager.instance.primaryFocus?.unfocus();
-                              nav.clearInput();
-                            },
                             onNext: () => _goNext(state, nav),
                             onStateChanged: () => _checkCompletion(
                               context,

@@ -52,7 +52,6 @@ class KanjiExercise extends StatelessWidget {
                     );
                   },
                   onPrevious: navNotifier.setPrevious,
-                  onClear: navNotifier.clearInput,
                   onNext: navNotifier.setNext,
                   onNextKanji: () {
                     if (navNotifier.isLast) {

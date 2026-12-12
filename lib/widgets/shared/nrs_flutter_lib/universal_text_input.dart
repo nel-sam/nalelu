@@ -60,9 +60,9 @@ class UniversalTextInput extends StatefulWidget {
     required this.value,
     required this.correctValues,
     required this.onChanged,
-    required this.hintTooltip,
     this.onHintUsed,
     this.onCorrect,
+    this.onFocused,
     this.onFocusLost,
     this.showHintString = true,
     this.showMaxLength = true,
@@ -86,14 +86,15 @@ class UniversalTextInput extends StatefulWidget {
   final List<String> correctValues;
   final ValueChanged<String> onChanged;
 
-  /// Hint button tooltip, shown on long-press and read by screen readers.
-  final String hintTooltip;
-
-  /// Called when a hint is applied, before the updated value is reported.
+  /// Called when [UniversalTextInputState.giveHint] applies a hint, before the
+  /// updated value is reported.
   final VoidCallback? onHintUsed;
 
   /// Called when the answer changes from not-correct to correct.
   final VoidCallback? onCorrect;
+
+  /// Called when the field gains focus.
+  final VoidCallback? onFocused;
 
   /// Called when the field loses focus, with the text it held at that moment.
   ///
@@ -140,10 +141,12 @@ class UniversalTextInput extends StatefulWidget {
   final EdgeInsets scrollPadding;
 
   @override
-  State<UniversalTextInput> createState() => _UniversalTextInputState();
+  State<UniversalTextInput> createState() => UniversalTextInputState();
 }
 
-class _UniversalTextInputState extends State<UniversalTextInput> {
+/// Public so a button outside the input can call [giveHint] through a
+/// [GlobalKey].
+class UniversalTextInputState extends State<UniversalTextInput> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
   bool _hadFocus = false;
@@ -180,6 +183,7 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
 
   void _handleFocusChange() {
     final hasFocus = _focusNode.hasFocus;
+    if (!_hadFocus && hasFocus) widget.onFocused?.call();
     if (_hadFocus && !hasFocus) widget.onFocusLost?.call(_controller.text);
     _hadFocus = hasFocus;
   }
@@ -217,7 +221,13 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     }
   }
 
-  void _applyHint() {
+  bool get hasFocus => _focusNode.hasFocus;
+
+  /// Adds the next character of the answer and scrolls the field into view.
+  ///
+  /// Focus stays as it is: an open keyboard stays open, and a closed one isn't
+  /// reopened over whatever button called this.
+  void giveHint() {
     if (widget.readOnly || _status == UniversalTextInputStatus.correct) return;
 
     final nextValue = nextUniversalHintValue(
@@ -229,7 +239,19 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     widget.onHintUsed?.call();
     _setControllerValue(nextValue);
     _handleChanged(nextValue);
-    _focusNode.requestFocus();
+    _scrollIntoView();
+  }
+
+  void _scrollIntoView() {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox) return;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    renderObject.showOnScreen(
+      rect: widget.scrollPadding.inflateRect(Offset.zero & renderObject.size),
+      duration:
+          reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
   }
 
   String? _hintText() {
@@ -238,56 +260,6 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
     final maxLength = _effectiveMaxLength;
     if (maxLength == null || maxLength == 0) return null;
     return List.filled(maxLength, '-').join();
-  }
-
-  Widget _buildLeading(
-    BuildContext context,
-    ColorScheme colorScheme,
-    Color correctColor,
-  ) {
-    if (_status == UniversalTextInputStatus.correct && !widget.usedHint) {
-      return Padding(
-        padding: const EdgeInsets.only(left: 8),
-        child: RewardCheckBadge(
-          size: 32,
-          reduceMotion: MediaQuery.of(context).disableAnimations,
-          badgeColor: correctColor,
-          checkColor: widget.onCorrectColor ?? colorScheme.onTertiary,
-        ),
-      );
-    }
-
-    final answerAvailable =
-        widget.correctValues.any((answer) => answer.isNotEmpty);
-    final button = IconButton(
-      onPressed: widget.readOnly ||
-              !answerAvailable ||
-              _status == UniversalTextInputStatus.correct
-          ? null
-          : _applyHint,
-      icon: Container(
-        key: const ValueKey('universal-text-input-hint-button-circle'),
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.info_outline,
-          size: 18,
-          color: colorScheme.onPrimaryContainer,
-        ),
-      ),
-      tooltip: widget.hintTooltip,
-      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-      padding: EdgeInsets.zero,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(left: 8),
-      child: button,
-    );
   }
 
   Widget _buildProgressDots(ColorScheme colorScheme, Color correctColor) {
@@ -357,7 +329,6 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
         ),
         child: Row(
           children: [
-            _buildLeading(context, colorScheme, activeCorrectColor),
             Expanded(
               child: TextField(
                 controller: _controller,
@@ -381,7 +352,7 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
                 ),
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                  contentPadding: const EdgeInsets.fromLTRB(16, 0, 6, 0),
                   isDense: true,
                   hintText: _hintText(),
                   counterText: widget.showMaxLength ? null : '',
@@ -390,6 +361,16 @@ class _UniversalTextInputState extends State<UniversalTextInput> {
             ),
             if (widget.showProgressDots)
               _buildProgressDots(colorScheme, activeCorrectColor),
+            if (isCorrect && !widget.usedHint)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: RewardCheckBadge(
+                  size: 32,
+                  reduceMotion: MediaQuery.of(context).disableAnimations,
+                  badgeColor: activeCorrectColor,
+                  checkColor: widget.onCorrectColor ?? colorScheme.onTertiary,
+                ),
+              ),
           ],
         ),
       ),

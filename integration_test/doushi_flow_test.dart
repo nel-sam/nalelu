@@ -92,17 +92,17 @@ void main() {
     expect(store.completedPracticeCount(verb.doushi.infinitive), 0);
   });
 
-  testWidgets('a hint stays counted after Clear', (tester) async {
+  testWidgets('a hint stays counted after deleting the text', (tester) async {
     await _openTodaysSession(tester);
     final verb = _activeVerb(tester);
     final forms = verb.forms;
     final first = forms.first;
 
-    await tapHint(tester, answerInput());
+    await tapHint(tester);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.hintedOnTrack);
 
-    await tapAndSettle(tester, clearButton());
-    expect(verb.userInput, isEmpty);
+    await deleteText(tester, answerInput());
+    expect(verb.getUserInput(first.key), isEmpty);
     expect(verb.attempt.usedHint, isTrue);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.empty);
 

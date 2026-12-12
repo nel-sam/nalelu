@@ -98,12 +98,6 @@ class CountExerciseSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clearInput() {
-    _ensureInitialized();
-    activeState.clear();
-    notifyListeners();
-  }
-
   void setNext() {
     _ensureInitialized();
     if (isLast) return;

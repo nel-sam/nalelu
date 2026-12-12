@@ -55,23 +55,6 @@ void main() {
     expect(session.activeState.attempt.completionHandled, isFalse);
   });
 
-  test('clearing keeps the hint so the answer stays hinted', () async {
-    final session = CountExerciseSession(
-      itemCount: 3,
-      categories: CountCategory.values,
-    );
-    await session.initialize();
-
-    session.activeState.attempt.useHint(CountExerciseState.answerKey);
-    session.updateAnswer(session.activeState.expectedAnswer);
-    session.markCompleted();
-    session.clearInput();
-
-    expect(session.activeState.userInput, isEmpty);
-    expect(session.activeState.attempt.usedHint, isTrue);
-    expect(session.activeState.attempt.completionHandled, isTrue);
-  });
-
   test('stops at the last question instead of wrapping around', () async {
     final session = CountExerciseSession(
       itemCount: 3,
@@ -296,7 +279,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         localizationsDelegates: [
-          LocalJsonLocalization.delegate,
+          MapLocalization.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
@@ -311,7 +294,6 @@ void main() {
                 canGoPrevious: false,
                 isLast: false,
                 onPrevious: () {},
-                onClear: () {},
                 onNext: () {},
                 onAnswerChanged: (_) {},
                 onHintUsed: () {},
@@ -385,7 +367,6 @@ Widget _answerEntry({
     canGoPrevious: false,
     isLast: false,
     onPrevious: () {},
-    onClear: () {},
     onNext: () {},
     onAnswerChanged: (_) {},
     onHintUsed: () {},

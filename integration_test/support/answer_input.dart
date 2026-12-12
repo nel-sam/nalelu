@@ -67,15 +67,23 @@ Future<void> leaveAnswerInput(WidgetTester tester) async {
   await settle(tester);
 }
 
-/// Taps the hint button of [input] once.
-Future<void> tapHint(WidgetTester tester, Finder input) async {
-  final hintButton = find.descendant(
-    of: input,
-    matching: find.byTooltip(NA.t('hint')),
-  );
+/// Taps the exercise's Hint button once. It helps the last focused input, or
+/// the first unfinished one.
+Future<void> tapHint(WidgetTester tester) async {
+  final hintButton = find.text(NA.t('hint_label'));
   await tester.ensureVisible(hintButton);
   await tester.tap(hintButton);
   await pause(tester);
+  await settle(tester);
+}
+
+/// Deletes everything typed in [input].
+Future<void> deleteText(WidgetTester tester, Finder input) async {
+  await openKeyboardOn(tester, input);
+  await tester.enterText(
+    find.descendant(of: input, matching: find.byType(TextField)),
+    '',
+  );
   await settle(tester);
 }
 
@@ -145,15 +153,6 @@ int answerInputCount(WidgetTester tester) =>
 /// The [index]th answer input on screen.
 Finder answerInput([int index = 0]) =>
     find.byType(UniversalTextInput).at(index);
-
-/// The Clear button. Kanji and Doushi show it as an icon with a tooltip when
-/// space is tight, so match either form.
-Finder clearButton() {
-  final labelled = find.text(NA.t('clear'));
-  return labelled.evaluate().isNotEmpty
-      ? labelled
-      : find.byTooltip(NA.t('clear'));
-}
 
 /// Checks that the reward sheet is open, its palette, and its message.
 void expectRewardSheet(

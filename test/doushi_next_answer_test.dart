@@ -30,7 +30,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         localizationsDelegates: [
-          LocalJsonLocalization.delegate,
+          MapLocalization.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
@@ -45,7 +45,6 @@ void main() {
               onSeen: () async {},
               onCompleted: () async => 1,
               onPrevious: () {},
-              onClear: state.clear,
               onNextVerb: () => movedToNextVerb = true,
             ),
           ),

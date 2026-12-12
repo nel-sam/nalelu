@@ -26,7 +26,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('en', 'US'),
           localizationsDelegates: [
-            LocalJsonLocalization.delegate,
+            MapLocalization.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en', 'US')],

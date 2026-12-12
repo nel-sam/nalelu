@@ -26,7 +26,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         localizationsDelegates: [
-          LocalJsonLocalization.delegate,
+          MapLocalization.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', 'US')],
@@ -35,7 +35,6 @@ void main() {
             state: state,
             canGoPrevious: false,
             onPrevious: () {},
-            onClear: () {},
             onNext: () {},
           ),
         ),
@@ -62,18 +61,9 @@ void main() {
           matching: find.byType(Container),
         )
         .first;
-    final infoIcon = find.descendant(
-      of: hourField,
-      matching: find.byIcon(Icons.info_outline),
-    );
     expect(
       (tester.getRect(unitBadge).center.dy -
               tester.getRect(hourField).center.dy)
-          .abs(),
-      lessThanOrEqualTo(1),
-    );
-    expect(
-      (tester.getRect(unitBadge).center.dy - tester.getRect(infoIcon).center.dy)
           .abs(),
       lessThanOrEqualTo(1),
     );
@@ -96,12 +86,8 @@ void main() {
     );
 
     final minuteField = find.byKey(const ValueKey('jikan-field-分'));
-    await tester.tap(
-      find.descendant(
-        of: minuteField,
-        matching: find.byIcon(Icons.info_outline),
-      ),
-    );
+    // The hour is done, so the hint moves on to the minutes.
+    await tester.tap(find.text('Hint'));
     await tester.pump();
     expect(state.attempt.isHinted('minute'), isTrue);
     expect(state.userMin, 'う');
@@ -112,23 +98,50 @@ void main() {
     expect(state.attempt.countsTowardMastery, isFalse);
   });
 
-  test('clearing keeps hints and completion', () {
+  testWidgets('with the keyboard closed, Hint helps the last used field',
+      (tester) async {
     final state = JikanExerciseState(
       hour: '01',
       min: '02',
       sec: '03',
       correctHours: ['あい'],
-      correctMins: ['う'],
-      correctSecs: ['え'],
-    )..userHour = 'あ';
-    state.attempt
-      ..useHint('hour')
-      ..completionHandled = true;
+      correctMins: ['うえ'],
+      correctSecs: ['お'],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: Scaffold(
+          body: JikanExerciseStateArea(
+            state: state,
+            canGoPrevious: false,
+            onPrevious: () {},
+            onNext: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    state.clear();
+    await tester.enterText(find.byType(TextField).at(1), 'う');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(state.attempt.hadIncorrectAnswer, isFalse);
+
+    await tester.tap(find.text('Hint'));
+    await tester.pumpAndSettle();
 
     expect(state.userHour, isEmpty);
-    expect(state.attempt.isHinted('hour'), isTrue);
-    expect(state.attempt.completionHandled, isTrue);
+    expect(state.userMin, 'うえ');
+    for (final input in tester.stateList<UniversalTextInputState>(
+      find.byType(UniversalTextInput),
+    )) {
+      expect(input.hasFocus, isFalse);
+    }
   });
 }

@@ -42,7 +42,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
 
   Widget _buildPage(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final levels = widget.store.enabledAvailableLevels;
+    final levels = widget.store.enabledLevelsInOrder;
     final selectedCount = widget.store.selectedCount;
 
     return Scaffold(
@@ -62,30 +62,28 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
                     ? Center(
                         child: Text(NA.t('kanji_no_levels_enabled')),
                       )
-                    : SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            for (final level in levels) ...[
-                              if (levels.length > 1)
-                                _LevelSectionHeader(
+                    : CustomScrollView(
+                        slivers: [
+                          for (final level in levels) ...[
+                            if (levels.length > 1)
+                              SliverToBoxAdapter(
+                                child: _LevelSectionHeader(
                                   level: level,
                                   store: widget.store,
                                   expanded: _expandedLevels.contains(level),
                                   onToggleExpanded: () =>
                                       _toggleExpanded(level),
                                 ),
-                              if (levels.length > 1 &&
-                                  !_expandedLevels.contains(level))
-                                const SizedBox(height: 8),
-                              if (levels.length == 1 ||
-                                  _expandedLevels.contains(level))
-                                _buildKanjiGrid(context, level),
-                              if (levels.length > 1 &&
-                                  _expandedLevels.contains(level))
-                                const SizedBox(height: 10),
-                            ],
+                              ),
+                            if (levels.length == 1 ||
+                                _expandedLevels.contains(level))
+                              _buildKanjiGrid(context, level),
+                            if (levels.length > 1)
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 8),
+                              ),
                           ],
-                        ),
+                        ],
                       ),
               ),
               SafeArea(
@@ -233,43 +231,46 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
     }).toList(growable: false);
 
     if (kanji.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Text(
-          NA.t('kanji_no_matching_items'),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Text(
+            NA.t('kanji_no_matching_items'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
         ),
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 6,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-      ),
-      itemCount: kanji.length,
-      itemBuilder: (context, index) {
-        final item = kanji[index];
-        final selected = widget.store.isSelected(level, item.kanji);
-        final status = widget.store.statusFor(level, item.kanji);
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 6,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemCount: kanji.length,
+        itemBuilder: (context, index) {
+          final item = kanji[index];
+          final selected = widget.store.isSelected(level, item.kanji);
+          final status = widget.store.statusFor(level, item.kanji);
 
-        return KanjiTile(
-          kanji: item.kanji,
-          selected: selected,
-          status: status,
-          onTap: () => widget.store.setKanjiSelected(
-            level,
-            item.kanji,
-            !selected,
-          ),
-        );
-      },
+          return KanjiTile(
+            kanji: item.kanji,
+            selected: selected,
+            status: status,
+            onTap: () => widget.store.setKanjiSelected(
+              level,
+              item.kanji,
+              !selected,
+            ),
+          );
+        },
+      ),
     );
   }
 
