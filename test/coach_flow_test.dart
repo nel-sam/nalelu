@@ -9,6 +9,7 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
 import 'package:nalelu/widgets/coach/coach_question_page.dart';
+import 'package:nalelu/widgets/shared/na_page_header.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:provider/provider.dart';
 
@@ -120,6 +121,12 @@ void main() {
     expect(filledIn(tester), '着ます');
     await pick(tester, _unknown);
     expect(filledIn(tester), '___');
+  });
+
+  testWidgets('uses the same header as the other screens', (tester) async {
+    await openQuestions(tester);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.widgetWithText(NaPageHeader, 'Coach'), findsOneWidget);
   });
 
   testWidgets('going back to the intro keeps the answer', (tester) async {

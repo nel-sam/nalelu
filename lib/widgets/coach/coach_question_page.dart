@@ -55,16 +55,13 @@ class CoachQuestionPage extends StatelessWidget {
               },
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 12),
-              child: ExerciseActions(
-                showHint: false,
-                onPrevious: onPrevious,
-                onNext: nextEnabled ? onNext : null,
-                nextLabel: NA.t('next'),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: ExerciseActions(
+              showHint: false,
+              onPrevious: onPrevious,
+              onNext: nextEnabled ? onNext : null,
+              nextLabel: NA.t('next'),
             ),
           ),
         ],
