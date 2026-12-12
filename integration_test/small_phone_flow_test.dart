@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/services/config_service.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
+import 'package:nalelu/widgets/coach/coach_question_page.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/menus/kanji_premium_levels_card.dart';
@@ -30,6 +31,35 @@ void main() {
 
     await tapAndSettle(tester, find.text(NA.t('coach')).first);
     await scrollToEnd(tester);
+  });
+
+  testWidgets('coach question', (tester) async {
+    await startApp(tester, smallPhone: true);
+    await tapAndSettle(tester, find.text(NA.t('coach')).first);
+    await tapAndSettle(tester, find.text(NA.t('next')));
+    await pumpUntilFound(tester, find.byType(CoachQuestionPage));
+
+    final selected = find.byIcon(Icons.radio_button_checked);
+    final next = find.text(NA.t('next'));
+    final previous = find.byTooltip(NA.t('previous'));
+
+    await tapAndSettle(tester, find.byType(ListTile).first);
+    expect(selected, findsOneWidget);
+
+    // The last choice can be scrolled clear of the buttons under the list.
+    // There is no keyboard here, so this checks against the whole screen.
+    await scrollToEnd(tester);
+    expectAboveKeyboard(
+      tester,
+      find.widgetWithText(ListTile, NA.t('i_dont_know')),
+    );
+    expectAboveKeyboard(tester, next);
+    expectAboveKeyboard(tester, previous);
+
+    await tapAndSettle(tester, next);
+    expect(selected, findsNothing);
+    await tapAndSettle(tester, previous);
+    expect(selected, findsOneWidget);
   });
 
   testWidgets('kanji levels without premium', (tester) async {

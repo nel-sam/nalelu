@@ -71,9 +71,7 @@ class _CoachState extends State<Coach> {
       setState(() {
         _questions = [
           ...selectedQuestions.take(questionCount).map((q) => CoachQuestion(
-              questionParts: q.questionParts
-                  .map((qp) => FuriText(text: qp.text, furigana: qp.furigana))
-                  .toList(),
+              questionParts: q.questionParts,
               correctAnswerIndex: q.correctAnswerIndex,
               choices: [
                 ...q.choices,
@@ -99,7 +97,7 @@ class _CoachState extends State<Coach> {
     });
   }
 
-  void _select(int? choice) {
+  void _select(int choice) {
     setState(() => _selected[_index] = choice);
   }
 
@@ -134,15 +132,7 @@ class _CoachState extends State<Coach> {
   void _submitResults() {
     _answers = [
       for (var i = 0; i < _questions!.length; i++)
-        CoachAnswer(
-          question: _questions![i].questionParts.map((qp) => qp.text).join(),
-          correctAnswer: _questions![i]
-              .choices[_questions![i].correctAnswerIndex]
-              .map((qp) => qp.text)
-              .join(),
-          givenAnswer:
-              _questions![i].choices[_selected[i]!].map((qp) => qp.text).join(),
-        ),
+        CoachAnswer.fromChoice(_questions![i], _selected[i]!),
     ];
 
     // The locale Flutter resolved against supportedLocales ('en' or 'es'),

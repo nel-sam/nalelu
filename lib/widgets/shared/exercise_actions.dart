@@ -2,18 +2,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 
 /// The button row of every exercise: Previous, Hint and Next.
-/// A null callback disables its button.
+/// A null callback disables its button; [showHint] removes Hint entirely, for
+/// pages without hints.
 class ExerciseActions extends StatelessWidget {
   const ExerciseActions({
     super.key,
     required this.onPrevious,
-    required this.onHint,
+    this.onHint,
+    this.showHint = true,
     required this.onNext,
     required this.nextLabel,
   });
 
   final VoidCallback? onPrevious;
   final VoidCallback? onHint;
+  final bool showHint;
   final VoidCallback? onNext;
   final String nextLabel;
 
@@ -39,21 +42,24 @@ class ExerciseActions extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
-        // Sized to its label so the word is never cut; Next takes the rest.
-        Tooltip(
-          message: NA.t('hint'),
-          child: FilledButton.tonalIcon(
-            onPressed: onHint,
-            icon: const Icon(Icons.lightbulb_outline, size: 20),
-            label: Text(NA.t('hint_label')),
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.primaryContainer,
-              foregroundColor: colors.onPrimaryContainer,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        if (showHint) ...[
+          const SizedBox(width: 10),
+          // Sized to its label so the word is never cut; Next takes the rest.
+          Tooltip(
+            message: NA.t('hint'),
+            child: FilledButton.tonalIcon(
+              onPressed: onHint,
+              icon: const Icon(Icons.lightbulb_outline, size: 20),
+              label: Text(NA.t('hint_label')),
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              ),
             ),
           ),
-        ),
+        ],
         const SizedBox(width: 10),
         Expanded(
           child: FilledButton(
