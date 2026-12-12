@@ -1629,7 +1629,7 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '仕事', furigana: 'しごと'),
               FuriText(text: 'します'),
             ],
-            answer: 'きん'),
+            answer: 'きんようび'),
       ]),
   Kanji(
       translation: NA.t('土'),
@@ -1783,7 +1783,7 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '降', furigana: 'ふ'),
               FuriText(text: 'った'),
             ],
-            answer: 'いちにちちゅう'),
+            answer: 'いちにちじゅう'),
       ]),
   Kanji(
       translation: NA.t('外'),
@@ -2152,7 +2152,7 @@ List<Kanji> kanjiN5Bank = [
               FuriText(text: '和', furigana: 'わ', emphasize: true),
               FuriText(text: '食', furigana: '？', emphasize: true),
               FuriText(text: 'が'),
-              FuriText(text: '好', furigana: 'す', emphasize: true),
+              FuriText(text: '好', furigana: 'す', emphasize: false),
               FuriText(text: 'き？'),
             ],
             answer: 'わしょく'),
@@ -2610,7 +2610,7 @@ List<Kanji> kanjiN5Bank = [
             FuriText(text: '待', furigana: 'ま'),
             FuriText(text: 'ってね'),
           ],
-          answer: 'じゅうぷん'),
+          answer: 'じゅっぷん'),
       PhraseAnswer(
           translation: NA.t('nihonngogawakaru'),
           phraseParts: [
