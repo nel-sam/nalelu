@@ -1,7 +1,7 @@
 name: nalelu
 description: A new Flutter project.
 publish_to: "none"
-version: 1.5.0+150
+version: 1.6.0+160  # NOTE: DO NOT UPLOAD BEFORE December 17, 2026 at 10:59 PM. We are waiting on a upload key reset
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
