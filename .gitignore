@@ -45,3 +45,10 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+# Signing keys and store credentials
+*.jks
+*.keystore
+*.p12
+*.p8
+key.properties
