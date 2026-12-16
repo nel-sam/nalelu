@@ -4,12 +4,16 @@ import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nalelu/widgets/shared/kanji_summary.dart';
 
-/// Shows a kanji's summary and example sentences, with the readings filled in.
+/// Shows a kanji's summary with its full readings and, unless
+/// [showExamples] is off, its example sentences with the readings filled in.
+/// The exercise turns the examples off: they'd give its answers away.
 Future<void> showKanjiDetailDialog({
   required BuildContext context,
   required Kanji kanji,
   required int masteryCount,
   required bool mastered,
+  bool showTranslation = true,
+  bool showExamples = true,
 }) =>
     showDialog<void>(
       context: context,
@@ -17,6 +21,8 @@ Future<void> showKanjiDetailDialog({
         kanji: kanji,
         masteryCount: masteryCount,
         mastered: mastered,
+        showTranslation: showTranslation,
+        showExamples: showExamples,
       ),
     );
 
@@ -26,11 +32,15 @@ class KanjiDetailDialog extends StatelessWidget {
     required this.kanji,
     required this.masteryCount,
     required this.mastered,
+    this.showTranslation = true,
+    this.showExamples = true,
   });
 
   final Kanji kanji;
   final int masteryCount;
   final bool mastered;
+  final bool showTranslation;
+  final bool showExamples;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +69,10 @@ class KanjiDetailDialog extends StatelessWidget {
                       kanji: kanji,
                       masteryCount: masteryCount,
                       showStar: mastered,
+                      showTranslation: showTranslation,
+                      fullReadings: true,
                     ),
-                    if (kanji.phraseAnswers.isNotEmpty) ...[
+                    if (showExamples && kanji.phraseAnswers.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(
                         NA.t('kanji_examples').toUpperCase(),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
+import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
 import 'package:nalelu/widgets/shared/kanji_summary.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
@@ -286,13 +287,24 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     );
   }
 
-  Widget _buildKanjiSummary(BuildContext context) => KanjiSummary(
+  Widget _buildKanjiSummary(BuildContext context) {
+    final mastered = widget.state.attempt.completionHandled &&
+        widget.state.attempt.countsTowardMastery;
+    return KanjiSummary(
+      kanji: widget.state.kanji,
+      masteryCount: _masteryCount,
+      showTranslation: _showTranslations,
+      showStar: mastered,
+      onReadingsTap: () => showKanjiDetailDialog(
+        context: context,
         kanji: widget.state.kanji,
         masteryCount: _masteryCount,
+        mastered: mastered,
         showTranslation: _showTranslations,
-        showStar: widget.state.attempt.completionHandled &&
-            widget.state.attempt.countsTowardMastery,
-      );
+        showExamples: false,
+      ),
+    );
+  }
 
   Widget _buildSentenceCard(BuildContext context, PhraseAnswer answer) {
     final theme = Theme.of(context);

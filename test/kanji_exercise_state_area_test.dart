@@ -9,6 +9,8 @@ import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
+import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
+import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
@@ -223,6 +225,92 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).style!.color,
       hintedCorrectColor,
     );
+  });
+
+  testWidgets('tapping the readings shows them in full, without the examples',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const kunYomi = 'した, しも, もと, さが.る, さ.げる, くだ.る, くだ.す, お.ろす';
+    final state = KanjiExerciseState(
+      level: KanjiLevel.n5,
+      kanji: Kanji(
+        translation: 'below',
+        kanji: '下',
+        onYomi: 'カ, ゲ',
+        kunYomi: kunYomi,
+        phraseAnswers: [
+          PhraseAnswer(
+            phraseParts: [FuriText(text: '下', furigana: '？', emphasize: true)],
+            answer: 'した',
+            translation: 'Below',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(disableAnimations: true),
+          child: Scaffold(
+            body: KanjiExerciseStateArea(
+              state: state,
+              currentIndex: 0,
+              itemCount: 1,
+              masteryCount: 0,
+              isLastKanji: true,
+              onCompleted: () async => 1,
+              onPrevious: () {},
+              onNext: () {},
+              onNextKanji: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // On the exercise the long kun reading is cut to one line.
+    final inline = tester.widget<Text>(find.text(kunYomi));
+    expect(inline.maxLines, 1);
+    expect(inline.overflow, TextOverflow.ellipsis);
+
+    await tester.tap(find.byKey(const ValueKey('kanji-summary-readings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(KanjiDetailDialog), findsOneWidget);
+    final full = tester.widget<Text>(
+      find.descendant(
+        of: find.byType(KanjiDetailDialog),
+        matching: find.text(kunYomi),
+      ),
+    );
+    expect(full.maxLines, isNull);
+    expect(full.overflow, isNull);
+    // The examples would give the exercise's answers away.
+    expect(
+      find.descendant(
+        of: find.byType(KanjiDetailDialog),
+        matching: find.byType(KanjiPhraseCard),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KanjiDetailDialog), findsNothing);
   });
 }
 

@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
+import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
+import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
@@ -77,7 +80,8 @@ void main() {
     expect(await _masteryOf(kanji), 0);
   });
 
-  testWidgets('a hint stays counted after deleting the text and keeps mastery unchanged',
+  testWidgets(
+      'a hint stays counted after deleting the text and keeps mastery unchanged',
       (tester) async {
     await _openTodaysSession(tester);
     final kanji = _activeKanji(tester);
@@ -126,6 +130,35 @@ void main() {
       message: NA.t('hint_used_mastery_unchanged'),
     );
     expect(await _masteryOf(kanji), 0);
+  });
+
+  testWidgets('tapping the readings shows them in full without the examples',
+      (tester) async {
+    await _openTodaysSession(tester);
+    final kanji = _activeKanji(tester).kanji;
+
+    await tapAndSettle(
+      tester,
+      find.byKey(const ValueKey('kanji-summary-readings')),
+    );
+
+    final dialog = find.byType(KanjiDetailDialog);
+    expect(dialog, findsOneWidget);
+    for (final reading in [kanji.kunYomi, kanji.onYomi]) {
+      final text = tester.widget<Text>(
+        find.descendant(of: dialog, matching: find.text(reading)),
+      );
+      expect(text.maxLines, isNull, reason: reading);
+    }
+    // The examples would give the exercise's answers away.
+    expect(
+      find.descendant(of: dialog, matching: find.byType(KanjiPhraseCard)),
+      findsNothing,
+    );
+
+    await tapAndSettle(tester, find.text(NA.t('kanji_done')));
+    expect(dialog, findsNothing);
+    expect(_activeKanji(tester).kanji.kanji, kanji.kanji);
   });
 }
 

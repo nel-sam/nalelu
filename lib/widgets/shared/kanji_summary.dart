@@ -6,6 +6,10 @@ import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
 
 /// A kanji's big tile next to its translation, kun and on readings and
 /// mastery dashes.
+///
+/// Readings fit on one line each unless [fullReadings] is set; long ones end
+/// in an ellipsis. With [onReadingsTap] they're tappable, with an info icon,
+/// so the full readings can be shown somewhere else.
 class KanjiSummary extends StatelessWidget {
   const KanjiSummary({
     super.key,
@@ -13,6 +17,8 @@ class KanjiSummary extends StatelessWidget {
     required this.masteryCount,
     this.showTranslation = true,
     this.showStar = false,
+    this.fullReadings = false,
+    this.onReadingsTap,
   });
 
   final Kanji kanji;
@@ -21,6 +27,11 @@ class KanjiSummary extends StatelessWidget {
 
   /// A gold star on the tile's corner, for a mastered kanji.
   final bool showStar;
+
+  /// Wraps the readings over as many lines as they need.
+  final bool fullReadings;
+
+  final VoidCallback? onReadingsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +111,7 @@ class KanjiSummary extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 4),
-              _Reading(label: 'KUN', reading: kanji.kunYomi),
-              const SizedBox(height: 4),
-              _Reading(label: 'ON', reading: kanji.onYomi),
+              _buildReadings(context),
               const SizedBox(height: 6),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -124,18 +133,51 @@ class KanjiSummary extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildReadings(BuildContext context) {
+    final readings = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Reading(
+          label: 'KUN',
+          reading: kanji.kunYomi,
+          full: fullReadings,
+          showInfoIcon: onReadingsTap != null,
+        ),
+        const SizedBox(height: 4),
+        _Reading(label: 'ON', reading: kanji.onYomi, full: fullReadings),
+      ],
+    );
+    final onTap = onReadingsTap;
+    if (onTap == null) return readings;
+    return InkWell(
+      key: const ValueKey('kanji-summary-readings'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: readings,
+    );
+  }
 }
 
 class _Reading extends StatelessWidget {
-  const _Reading({required this.label, required this.reading});
+  const _Reading({
+    required this.label,
+    required this.reading,
+    required this.full,
+    this.showInfoIcon = false,
+  });
 
   final String label;
   final String reading;
+  final bool full;
+  final bool showInfoIcon;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Row(
+      crossAxisAlignment:
+          full ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -156,13 +198,22 @@ class _Reading extends StatelessWidget {
         Expanded(
           child: Text(
             reading,
-            overflow: TextOverflow.ellipsis,
+            maxLines: full ? null : 1,
+            overflow: full ? null : TextOverflow.ellipsis,
             style: TextStyle(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
+        if (showInfoIcon) ...[
+          const SizedBox(width: 4),
+          Icon(
+            Icons.info_outline,
+            size: 18,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ],
       ],
     );
   }
