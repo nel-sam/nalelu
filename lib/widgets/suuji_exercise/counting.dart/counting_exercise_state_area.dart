@@ -4,7 +4,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
 import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 
@@ -34,7 +34,7 @@ class CountingExerciseStateArea extends StatefulWidget {
 }
 
 class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
-  final _inputKey = GlobalKey<UniversalTextInputState>();
+  final _inputKey = GlobalKey<CUniversalTextInputState>();
 
   CountExerciseState get state => widget.state;
 

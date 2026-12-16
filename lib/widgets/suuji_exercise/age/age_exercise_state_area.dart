@@ -3,7 +3,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 class AgeExerciseStateArea extends StatefulWidget {
   final AgeExerciseState state;
@@ -30,7 +30,7 @@ class AgeExerciseStateArea extends StatefulWidget {
 }
 
 class _MyAgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
-  final _inputKey = GlobalKey<UniversalTextInputState>();
+  final _inputKey = GlobalKey<CUniversalTextInputState>();
 
   @override
   Widget build(BuildContext context) {

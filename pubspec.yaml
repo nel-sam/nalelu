@@ -46,7 +46,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/banners/
-    #- assets/manga/
     - lib/lang_data/coach/question-data.json
     - lib/i18n/
 

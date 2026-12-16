@@ -1,5 +1,5 @@
 import 'package:nalelu/lang_data/doushi.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 typedef DoushiPracticeForm = ({
   String key,
@@ -13,7 +13,7 @@ class DoushiExerciseState {
 
   final Doushi doushi;
   final Map<String, String> userInput = {};
-  final AnswerAttempt attempt = AnswerAttempt();
+  final CAnswerAttempt attempt = CAnswerAttempt();
   String activeFormKey = 'present_positive';
 
   List<DoushiPracticeForm> get forms {
@@ -97,11 +97,11 @@ class DoushiExerciseState {
         form.answer.kanjiWord,
       }.where((value) => value.isNotEmpty).toList();
 
-  AnswerField answerField(DoushiPracticeForm form) => (
+  CAnswerField answerField(DoushiPracticeForm form) => (
         key: form.key,
         value: getUserInput(form.key),
         correctValues: correctValues(form),
       );
 
-  List<AnswerField> get answerFields => forms.map(answerField).toList();
+  List<CAnswerField> get answerFields => forms.map(answerField).toList();
 }

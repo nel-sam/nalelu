@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 class JikanExerciseStateArea extends StatefulWidget {
   const JikanExerciseStateArea({
@@ -27,7 +27,7 @@ class JikanExerciseStateArea extends StatefulWidget {
 }
 
 class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
-  final Map<String, GlobalKey<UniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
   String? _lastFocusedKey;
 
   @override
@@ -59,7 +59,7 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
 
   Widget _buildField({
     required String unit,
-    required AnswerField field,
+    required CAnswerField field,
     required ValueChanged<String> onChanged,
   }) {
     return Row(
@@ -110,10 +110,10 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
     );
   }
 
-  GlobalKey<UniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
-  AnswerField? get _hintTarget => widget.state.attempt
+  CAnswerField? get _hintTarget => widget.state.attempt
       .hintTarget(widget.state.answerFields, _lastFocusedKey);
 
   void _giveHint() {

@@ -3,7 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 
@@ -43,7 +43,7 @@ void main() {
     // No counting reading starts with ん.
     await typeSlowly(tester, answerInput(), 'んん');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(ExerciseRewardSheet), findsNothing);
+    expect(find.byType(CExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(NA.t('next')));
     _expectPosition(1);

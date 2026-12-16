@@ -1,4 +1,4 @@
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 class JikanExerciseState {
   List<String> correctHours;
@@ -7,7 +7,7 @@ class JikanExerciseState {
   String userMin = '';
   List<String> correctSecs;
   String userSec = '';
-  final AnswerAttempt attempt = AnswerAttempt();
+  final CAnswerAttempt attempt = CAnswerAttempt();
   String hour;
   String min;
   String sec;
@@ -22,23 +22,23 @@ class JikanExerciseState {
   });
 
   // The inputs accept only the first spelling of each unit.
-  AnswerField get hourField => (
+  CAnswerField get hourField => (
         key: 'hour',
         value: userHour,
         correctValues: correctHours.take(1).toList()
       );
-  AnswerField get minuteField => (
+  CAnswerField get minuteField => (
         key: 'minute',
         value: userMin,
         correctValues: correctMins.take(1).toList()
       );
-  AnswerField get secondField => (
+  CAnswerField get secondField => (
         key: 'second',
         value: userSec,
         correctValues: correctSecs.take(1).toList()
       );
 
-  List<AnswerField> get answerFields => [hourField, minuteField, secondField];
+  List<CAnswerField> get answerFields => [hourField, minuteField, secondField];
 
   bool get isAnswerComplete =>
       correctHours.contains(userHour) &&

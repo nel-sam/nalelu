@@ -5,14 +5,14 @@ import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nalelu/widgets/shared/kanji_summary.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -48,7 +48,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   bool _showFurigana = true;
   bool _completionWritePending = false;
   late int _masteryCount;
-  final Map<String, GlobalKey<UniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
   String? _lastFocusedKey;
 
   @override
@@ -130,10 +130,10 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     leave();
   }
 
-  GlobalKey<UniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
-  AnswerField? get _hintTarget => widget.state.attempt
+  CAnswerField? get _hintTarget => widget.state.attempt
       .hintTarget(widget.state.answerFields, _lastFocusedKey);
 
   void _giveHint() {
@@ -160,9 +160,9 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
 
     setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
     final masteryMessage = switch (attempt.outcome) {
-      AttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
-      AttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
-      AttemptOutcome.perfect => NA.t(
+      CAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+      CAttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
+      CAttemptOutcome.perfect => NA.t(
           'kanji_mastery_message',
           inserts: [_masteryCount.toString()],
         ),

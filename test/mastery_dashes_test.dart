@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/mastery_dashes.dart';
+import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
 
 void main() {
   List<Color?> segmentColors(WidgetTester tester) => tester
@@ -12,7 +12,7 @@ void main() {
     final theme = ThemeData.light();
     await tester.pumpWidget(MaterialApp(
       theme: theme,
-      home: const MasteryDashes(completedCount: 2, total: 4),
+      home: const CMasteryDashes(completedCount: 2, total: 4),
     ));
 
     final colors = theme.colorScheme;
@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('uses the given colors', (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: MasteryDashes(
+      home: CMasteryDashes(
         completedCount: 1,
         total: 2,
         filledColor: Color(0xFF000001),

@@ -6,8 +6,8 @@ import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menus/numbers_menu.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:nalelu/widgets/suuji_exercise/age/age_exercise.dart';
 import 'package:provider/provider.dart';
 
@@ -82,7 +82,7 @@ void main() {
     // No age reading starts with ん.
     await typeSlowly(tester, answerInput(), 'んん');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(ExerciseRewardSheet), findsNothing);
+    expect(find.byType(CExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(NA.t('next')));
     await _waitForPosition(tester, 1);
@@ -200,7 +200,7 @@ Future<void> _openAge(WidgetTester tester) async {
 
 AgeExerciseState _activeQuestion(WidgetTester tester) {
   final nav = Provider.of<ExerciseNavNotifier>(
-    tester.element(find.byType(UniversalTextInput)),
+    tester.element(find.byType(CUniversalTextInput)),
     listen: false,
   );
   return nav.getActive() as AgeExerciseState;
@@ -210,7 +210,7 @@ AgeExerciseState _activeQuestion(WidgetTester tester) {
 String _reading(AgeExerciseState question) => question.correctAnswers.first;
 
 Finder _inputWithValue(String value) => find.byWidgetPredicate(
-      (widget) => widget is UniversalTextInput && widget.value == value,
+      (widget) => widget is CUniversalTextInput && widget.value == value,
     );
 
 /// Next, Previous and Clear rebuild the screen after a debounce, so wait for

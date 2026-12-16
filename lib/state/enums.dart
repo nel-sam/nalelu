@@ -1,1 +1,1 @@
-enum ExerciseType { doushi, count, age, jikan, manga, kanji }
+enum ExerciseType { doushi, count, age, jikan, kanji }

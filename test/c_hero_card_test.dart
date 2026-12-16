@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_hero_card.dart';
+import 'package:nrs_flutter_lib/cute/c_hero_card.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget card) => tester.pumpWidget(
@@ -18,13 +18,13 @@ void main() {
       );
 
   Finder cardMaterial() => find
-      .descendant(of: find.byType(NHeroCard), matching: find.byType(Material))
+      .descendant(of: find.byType(CHeroCard), matching: find.byType(Material))
       .first;
 
   testWidgets('the ledge shows below the card at full width', (tester) async {
     await pump(
       tester,
-      const NHeroCard(
+      const CHeroCard(
         color: Colors.black,
         ledgeColor: Colors.orange,
         ledgeHeight: 8,
@@ -32,7 +32,7 @@ void main() {
       ),
     );
 
-    final outer = tester.getRect(find.byType(NHeroCard));
+    final outer = tester.getRect(find.byType(CHeroCard));
     final card = tester.getRect(cardMaterial());
     expect(outer.width, 300);
     expect(card.width, outer.width);
@@ -43,7 +43,7 @@ void main() {
   testWidgets('padding goes inside the card', (tester) async {
     await pump(
       tester,
-      const NHeroCard(
+      const CHeroCard(
         color: Colors.black,
         ledgeColor: Colors.orange,
         padding: EdgeInsets.all(20),
@@ -62,7 +62,7 @@ void main() {
     await pump(tester, const NaHeroCard(child: SizedBox(height: 50)));
 
     final colors = naleluLightTheme.colorScheme;
-    final hero = tester.widget<NHeroCard>(find.byType(NHeroCard));
+    final hero = tester.widget<CHeroCard>(find.byType(CHeroCard));
     expect(hero.color, colors.onSecondary);
     expect(hero.ledgeColor, colors.primary);
     expect(hero.ledgeHeight, 8);

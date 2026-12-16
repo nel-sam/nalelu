@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 /// Nalelu's exercise answer input: the shared input with Nalelu's theme
 /// colors, wired to [attempt] so every exercise records hints
@@ -29,10 +29,10 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   /// it: focusing it brings the buttons above the keyboard too.
   static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
 
-  final AnswerAttempt attempt;
+  final CAnswerAttempt attempt;
 
   /// Gives the exercise's Hint button access to the input's `giveHint`.
-  final GlobalKey<UniversalTextInputState>? inputKey;
+  final GlobalKey<CUniversalTextInputState>? inputKey;
 
   /// Identifies this field within [attempt].
   final String fieldKey;
@@ -58,7 +58,7 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     final naleluColors = theme.extension<NaleluThemeColors>();
     final hintedCorrectColor =
         naleluColors?.hintedCorrect ?? colorScheme.secondary;
-    return UniversalTextInput(
+    return CUniversalTextInput(
       key: inputKey,
       value: value,
       correctValues: correctValues,

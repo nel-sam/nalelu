@@ -9,7 +9,7 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
@@ -282,9 +282,9 @@ class AgeExercise extends StatelessWidget {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (state.attempt.outcome) {
-        AttemptOutcome.hinted => 'age_hint_used_message',
-        AttemptOutcome.corrected => 'age_corrected_message',
-        AttemptOutcome.perfect => 'age_correct_message',
+        CAttemptOutcome.hinted => 'age_hint_used_message',
+        CAttemptOutcome.corrected => 'age_corrected_message',
+        CAttemptOutcome.perfect => 'age_correct_message',
       }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,

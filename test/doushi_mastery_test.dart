@@ -8,7 +8,7 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/mastery_dashes.dart';
+import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -90,7 +90,7 @@ List<Color?> _masterySegmentColors(WidgetTester tester) {
   return tester
       .widgetList<Container>(
         find.descendant(
-          of: find.byType(MasteryDashes),
+          of: find.byType(CMasteryDashes),
           matching: find.byType(Container),
         ),
       )

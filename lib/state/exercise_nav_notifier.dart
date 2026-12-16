@@ -6,14 +6,12 @@ import 'package:nalelu/state/doushi/doushi_generator.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/kanji/kanji_generator.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
-import 'package:nalelu/state/manga/manga_generator.dart';
 import 'package:nalelu/state/suuji/age/age_generator.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_generator.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 import '../lang_data/doushi.dart';
-import '../lang_data/manga.dart';
 
 class ExerciseNavNotifier extends ChangeNotifier {
   Timer _debounce = Timer(const Duration(milliseconds: 0), () {});
@@ -51,12 +49,6 @@ class ExerciseNavNotifier extends ChangeNotifier {
             ? maxExerciseCount
             : jikanExerciseCount - 1;
         createExercise = JikanGenerator.createExercise;
-        break;
-      case ExerciseType.manga:
-        _maxIndex = maxExerciseCount < mangaExerciseBank.length
-            ? maxExerciseCount
-            : mangaExerciseBank.length;
-        createExercise = MangaGenerator(shuffle).createExercise;
         break;
       case ExerciseType.kanji:
         final items = kanjiStudyItems;

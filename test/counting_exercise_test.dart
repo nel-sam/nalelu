@@ -10,7 +10,7 @@ import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/state/suuji/count/count_generator.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -187,7 +187,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(RewardCheckBadge), findsOneWidget);
+    expect(find.byType(CRewardCheckBadge), findsOneWidget);
     expect(_entryBorderColor(tester), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 2), theme.colorScheme.tertiary);
   });
@@ -204,7 +204,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(RewardCheckBadge), findsNothing);
+    expect(find.byType(CRewardCheckBadge), findsNothing);
     expect(_entryBorderColor(tester), theme.colorScheme.primary);
     expect(
       tester.widget<TextField>(find.byType(TextField)).style!.color,
@@ -226,7 +226,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(RewardCheckBadge), findsNothing);
+    expect(find.byType(CRewardCheckBadge), findsNothing);
     expect(_entryBorderColor(tester), hintedColor);
     expect(
       tester.widget<TextField>(find.byType(TextField)).style!.color,

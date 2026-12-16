@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 
 /// Shows the shared reward sheet with Nalelu's title and correct-answer colors.
 ///

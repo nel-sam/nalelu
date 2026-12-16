@@ -6,7 +6,7 @@ import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
@@ -49,7 +49,7 @@ void main() {
     // No kanji reading starts with ん.
     await typeSlowly(tester, answerInput(), 'んん');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(ExerciseRewardSheet), findsNothing);
+    expect(find.byType(CExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(NA.t('next')));
     await _waitForIndex(tester, 1);

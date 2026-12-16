@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_hero_card.dart';
+import 'package:nrs_flutter_lib/cute/c_hero_card.dart';
 
-/// [NHeroCard] in Nalelu's colors: a dark card on a primary ledge. In dark
+/// [CHeroCard] in Nalelu's colors: a dark card on a primary ledge. In dark
 /// mode the ledge is a shadow and a faint outline separates the card from the
 /// dark page, as in the dark mock.
 class NaHeroCard extends StatelessWidget {
@@ -18,7 +18,7 @@ class NaHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
-    return NHeroCard(
+    return CHeroCard(
       color: colorScheme.inverseSurface,
       ledgeColor: isDark ? colorScheme.shadow : colorScheme.primary,
       borderColor:

@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/reward_check_badge.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 import 'app.dart';
 import 'keyboard.dart';
@@ -140,7 +140,7 @@ void expectAnswerFeedback(
   expect(decoration.color, fill, reason: reason);
   if (text != null) expect(textField.style?.color, text, reason: reason);
   expect(
-    find.descendant(of: input, matching: find.byType(RewardCheckBadge)),
+    find.descendant(of: input, matching: find.byType(CRewardCheckBadge)),
     badge ? findsOneWidget : findsNothing,
     reason: reason,
   );
@@ -148,11 +148,11 @@ void expectAnswerFeedback(
 
 /// How many answer inputs are on screen.
 int answerInputCount(WidgetTester tester) =>
-    find.byType(UniversalTextInput).evaluate().length;
+    find.byType(CUniversalTextInput).evaluate().length;
 
 /// The [index]th answer input on screen.
 Finder answerInput([int index = 0]) =>
-    find.byType(UniversalTextInput).at(index);
+    find.byType(CUniversalTextInput).at(index);
 
 /// Checks that the reward sheet is open, its palette, and its message.
 void expectRewardSheet(
@@ -160,11 +160,11 @@ void expectRewardSheet(
   required bool hinted,
   required String message,
 }) {
-  final sheetFinder = find.byType(ExerciseRewardSheet);
+  final sheetFinder = find.byType(CExerciseRewardSheet);
   expect(sheetFinder, findsOneWidget);
   final colors = Theme.of(tester.element(sheetFinder)).colorScheme;
   expect(
-    tester.widget<ExerciseRewardSheet>(sheetFinder).backgroundColor,
+    tester.widget<CExerciseRewardSheet>(sheetFinder).backgroundColor,
     hinted ? colors.secondaryContainer : colors.tertiaryContainer,
   );
   expect(
@@ -177,7 +177,7 @@ void expectRewardSheet(
 Future<void> continueFromRewardSheet(WidgetTester tester, String label) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(ExerciseRewardSheet),
+      of: find.byType(CExerciseRewardSheet),
       matching: find.text(label),
     ),
   );

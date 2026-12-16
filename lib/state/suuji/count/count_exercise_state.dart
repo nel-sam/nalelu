@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 class CountExerciseState {
   final IconData icon;
@@ -12,7 +12,7 @@ class CountExerciseState {
   final String counter;
   final bool isSino;
   String userInput = '';
-  AnswerAttempt attempt = AnswerAttempt();
+  CAnswerAttempt attempt = CAnswerAttempt();
 
   /// Whether this question's result went into the category's % correct.
   /// Each question counts once, at completion or when first left unfinished.
@@ -39,7 +39,7 @@ class CountExerciseState {
 
   bool get isCorrect => correctAnswers.contains(userInput);
 
-  AnswerField get answerField =>
+  CAnswerField get answerField =>
       (key: answerKey, value: userInput, correctValues: correctAnswers);
 
   void updateCount(String userInput) {

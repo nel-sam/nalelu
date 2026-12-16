@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
-import 'package:nalelu/widgets/manga_exercise/manga_exercise.dart';
 import 'package:nalelu/widgets/shared/na_menu_button.dart';
 import 'package:nalelu/widgets/suuji_exercise/age/age_exercise.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,7 +20,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   int numberOfAgeExercises = 10;
-  bool mangaShuffle = true;
 
   @override
   void initState() {
@@ -44,7 +42,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return switch (exerciseType) {
       ExerciseType.age => ageSettings(),
       ExerciseType.jikan => const SizedBox.shrink(),
-      ExerciseType.manga => mangaSettings(),
       _ => const SizedBox.shrink(),
     };
   }
@@ -53,14 +50,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
       numberOfAgeExercises = prefs.getInt('numberOfAgeExercises') ?? 10;
-      mangaShuffle = prefs.getBool('mangaShuffle') ?? true;
     });
   }
 
   void saveSettings() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setInt('numberOfAgeExercises', numberOfAgeExercises);
-    await prefs.setBool('mangaShuffle', mangaShuffle);
   }
 
   Widget ageSettings() {
@@ -126,37 +121,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         translabel: [FuriText(text: '始', furigana: 'はじ'), FuriText(text: 'める')],
       ),
     ]);
-  }
-
-  Widget mangaSettings() {
-    return ListView(
-      children: [
-        ListTile(
-          title: Text(
-            NA.t('shuffle'),
-            style: TextStyle(
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!),
-          ),
-          trailing: Switch(
-            value: mangaShuffle,
-            onChanged: (bool value) {
-              setState(() {
-                mangaShuffle = value;
-              });
-              saveSettings();
-            },
-          ),
-        ),
-        SizedBox(height: 20),
-        NAMenuButton(
-          destination: MangaExercise(mangaShuffle: mangaShuffle),
-          label: NA.t('start'),
-          translabel: [
-            FuriText(text: '始', furigana: 'はじ'),
-            FuriText(text: 'める')
-          ],
-        ),
-      ],
-    );
   }
 }

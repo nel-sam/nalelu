@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
@@ -153,9 +153,9 @@ class _CountingExerciseState extends State<CountingExercise> {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (state.attempt.outcome) {
-        AttemptOutcome.hinted => 'counting_hint_used_message',
-        AttemptOutcome.corrected => 'counting_corrected_message',
-        AttemptOutcome.perfect => 'counting_correct_message',
+        CAttemptOutcome.hinted => 'counting_hint_used_message',
+        CAttemptOutcome.corrected => 'counting_corrected_message',
+        CAttemptOutcome.perfect => 'counting_correct_message',
       }),
       actionLabel: NA.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,

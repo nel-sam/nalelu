@@ -1,10 +1,10 @@
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 class AgeExerciseState {
   final int age;
   final List<String> correctAnswers;
   String userInput = '';
-  AnswerAttempt attempt = AnswerAttempt();
+  CAnswerAttempt attempt = CAnswerAttempt();
 
   static const answerKey = 'answer';
 
@@ -24,7 +24,7 @@ class AgeExerciseState {
     userInput = newVal;
   }
 
-  AnswerField get answerField => (
+  CAnswerField get answerField => (
         key: answerKey,
         value: userInput,
         correctValues: correctAnswers,

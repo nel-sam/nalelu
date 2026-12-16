@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/constants.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/mastery_dashes.dart';
+import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
 
 /// Applies Nalelu's mastery threshold to the shared mastery dashes.
 class NaMasteryDashes extends StatelessWidget {
@@ -27,7 +27,7 @@ class NaMasteryDashes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MasteryDashes(
+    return CMasteryDashes(
       completedCount: completedCount,
       total: masteryThreshold,
       segmentWidth: segmentWidth,

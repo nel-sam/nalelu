@@ -6,9 +6,9 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
@@ -91,7 +91,7 @@ void main() {
     expect(store.answerCount(CountCategory.books), 1);
     await tester.tap(
       find.descendant(
-        of: find.byType(ExerciseRewardSheet),
+        of: find.byType(CExerciseRewardSheet),
         matching: find.text('Next'),
       ),
     );
@@ -133,10 +133,10 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), second.state.expectedAnswer);
     await tester.pumpAndSettle();
-    expect(second.state.attempt.outcome, AttemptOutcome.perfect);
+    expect(second.state.attempt.outcome, CAttemptOutcome.perfect);
     await tester.tap(
       find.descendant(
-        of: find.byType(ExerciseRewardSheet),
+        of: find.byType(CExerciseRewardSheet),
         matching: find.text('Next'),
       ),
     );
@@ -154,13 +154,13 @@ void main() {
     );
 
     final hintButton = find.text('Hint');
-    while (find.byType(ExerciseRewardSheet).evaluate().isEmpty) {
+    while (find.byType(CExerciseRewardSheet).evaluate().isEmpty) {
       await tester.tap(hintButton);
       await tester.pumpAndSettle();
     }
     await tester.tap(
       find.descendant(
-        of: find.byType(ExerciseRewardSheet),
+        of: find.byType(CExerciseRewardSheet),
         matching: find.text('Next'),
       ),
     );
@@ -184,13 +184,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(ExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
     expect(find.text('Nice!'), findsOneWidget);
     expect(find.text('You got it right. Keep counting!'), findsOneWidget);
 
     await tester.tap(
       find.descendant(
-        of: find.byType(ExerciseRewardSheet),
+        of: find.byType(CExerciseRewardSheet),
         matching: find.text('Next'),
       ),
     );
@@ -205,18 +205,18 @@ void main() {
 
     final hintButton = find.text('Hint');
     for (var i = 0;
-        i < 20 && find.byType(ExerciseRewardSheet).evaluate().isEmpty;
+        i < 20 && find.byType(CExerciseRewardSheet).evaluate().isEmpty;
         i++) {
       await tester.tap(hintButton);
       await tester.pumpAndSettle();
     }
 
-    final sheet = tester.widget<ExerciseRewardSheet>(
-      find.byType(ExerciseRewardSheet),
+    final sheet = tester.widget<CExerciseRewardSheet>(
+      find.byType(CExerciseRewardSheet),
     );
     expect(
       sheet.backgroundColor,
-      Theme.of(tester.element(find.byType(ExerciseRewardSheet)))
+      Theme.of(tester.element(find.byType(CExerciseRewardSheet)))
           .colorScheme
           .secondaryContainer,
     );
@@ -245,7 +245,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final finishButton = find.descendant(
-      of: find.byType(ExerciseRewardSheet),
+      of: find.byType(CExerciseRewardSheet),
       matching: find.text('Finish session'),
     );
     expect(finishButton, findsOneWidget);

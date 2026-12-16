@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
@@ -124,9 +124,9 @@ class _JikanExerciseScreen extends StatelessWidget {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (attempt.outcome) {
-        AttemptOutcome.hinted => 'jikan_hint_used_message',
-        AttemptOutcome.corrected => 'jikan_corrected_message',
-        AttemptOutcome.perfect => 'jikan_correct_message',
+        CAttemptOutcome.hinted => 'jikan_hint_used_message',
+        CAttemptOutcome.corrected => 'jikan_corrected_message',
+        CAttemptOutcome.perfect => 'jikan_correct_message',
       }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,

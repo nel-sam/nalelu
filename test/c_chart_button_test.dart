@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/n_chart_button.dart';
+import 'package:nrs_flutter_lib/cute/c_chart_button.dart';
 
 void main() {
   ButtonStyle buttonStyle(WidgetTester tester) => tester
@@ -15,7 +15,7 @@ void main() {
           .widget<DecoratedBox>(
             find
                 .descendant(
-                  of: find.byType(NChartButton),
+                  of: find.byType(CChartButton),
                   matching: find.byType(DecoratedBox),
                 )
                 .first,
@@ -29,7 +29,7 @@ void main() {
       MaterialApp(
         theme: naleluLightTheme,
         home: Scaffold(
-          body: NChartButton(text: 'Number chart', onPressed: () => presses++),
+          body: CChartButton(text: 'Number chart', onPressed: () => presses++),
         ),
       ),
     );
@@ -51,7 +51,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: NChartButton(
+          body: CChartButton(
             text: 'Chart',
             onPressed: () {},
             backgroundColor: const Color(0xFF000001),

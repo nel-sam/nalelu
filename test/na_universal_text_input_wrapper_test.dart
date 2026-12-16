@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/answer_attempt.dart';
-import 'package:nalelu/widgets/shared/nrs_flutter_lib/universal_text_input.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 
 void main() {
@@ -22,8 +22,8 @@ void main() {
 
   /// Mirrors the exercises: the answer is kept by the parent, which unfocuses
   /// as soon as the answer is complete.
-  Future<AnswerAttempt> pumpField(WidgetTester tester) async {
-    final attempt = AnswerAttempt();
+  Future<CAnswerAttempt> pumpField(WidgetTester tester) async {
+    final attempt = CAnswerAttempt();
     var value = '';
     await tester.pumpWidget(
       MaterialApp(
@@ -64,7 +64,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あう');
     await tester.pumpAndSettle();
 
-    expect(attempt.outcome, AttemptOutcome.perfect);
+    expect(attempt.outcome, CAttemptOutcome.perfect);
   });
 
   testWidgets('leaving with a wrong answer counts against the attempt',
@@ -76,7 +76,7 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
-    expect(attempt.outcome, AttemptOutcome.corrected);
+    expect(attempt.outcome, CAttemptOutcome.corrected);
   });
 
   testWidgets('leaving a correct beginning does not count', (tester) async {
@@ -87,18 +87,18 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
-    expect(attempt.outcome, AttemptOutcome.perfect);
+    expect(attempt.outcome, CAttemptOutcome.perfect);
   });
 
   testWidgets('a hint is recorded on the attempt', (tester) async {
     final attempt = await pumpField(tester);
 
     tester
-        .state<UniversalTextInputState>(find.byType(UniversalTextInput))
+        .state<CUniversalTextInputState>(find.byType(CUniversalTextInput))
         .giveHint();
     await tester.pumpAndSettle();
 
     expect(attempt.isHinted('a'), isTrue);
-    expect(attempt.outcome, AttemptOutcome.hinted);
+    expect(attempt.outcome, CAttemptOutcome.hinted);
   });
 }
