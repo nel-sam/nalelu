@@ -108,6 +108,15 @@ void main() {
     expect(completedCount, 1);
     expect(find.byType(CExerciseRewardSheet), findsOneWidget);
     expect(find.text('Nice!'), findsOneWidget);
+    for (final answer in ['いち', 'に']) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('reward-answers')),
+          matching: find.text(answer),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(find.text('Finish session'), findsOneWidget);
 
     await tester.tap(find.text('Finish session'));

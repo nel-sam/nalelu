@@ -6,6 +6,7 @@ import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
 import 'package:nalelu/widgets/shared/kanji_summary.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
@@ -173,6 +174,13 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       message: masteryMessage,
       actionLabel: NA.t(widget.isLastKanji ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,
+      answers: [
+        for (final answer in widget.state.kanji.phraseAnswers)
+          CRewardAnswer(
+            label: answer.phraseParts.map((part) => part.text).join(),
+            answer: answer.answer,
+          ),
+      ],
     );
     if (shouldContinue == true && mounted) widget.onNextKanji();
   }

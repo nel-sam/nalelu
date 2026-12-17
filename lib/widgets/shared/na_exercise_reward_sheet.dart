@@ -1,16 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
 
 /// Shows the shared reward sheet with Nalelu's title and correct-answer colors.
 ///
-/// [usedHint] switches to the hinted-correct palette.
+/// [usedHint] switches to the hinted-correct palette. [answers] stay visible
+/// on the sheet, which covers the exercise's inputs.
 Future<bool?> showNaExerciseRewardSheet({
   required BuildContext context,
   required String message,
   required String actionLabel,
   required bool usedHint,
+  List<CRewardAnswer> answers = const [],
 }) {
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;
@@ -21,6 +24,7 @@ Future<bool?> showNaExerciseRewardSheet({
     title: NA.t('nice'),
     message: message,
     actionLabel: actionLabel,
+    answers: answers,
     backgroundColor: usedHint
         ? colorScheme.secondaryContainer
         : colorScheme.tertiaryContainer,

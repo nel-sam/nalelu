@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
@@ -130,6 +131,11 @@ class _JikanExerciseScreen extends StatelessWidget {
       }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,
+      answers: [
+        CRewardAnswer(label: NA.t('hour'), answer: state.correctHours.first),
+        CRewardAnswer(label: NA.t('minute'), answer: state.correctMins.first),
+        CRewardAnswer(label: NA.t('second'), answer: state.correctSecs.first),
+      ],
     );
     if (shouldContinue != true || !context.mounted) return;
     if (nav.isLast) {

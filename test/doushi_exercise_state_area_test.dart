@@ -54,6 +54,16 @@ void main() {
 
     expect(completedCount, 1);
     expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    // Both forms stay readable on the sheet, with kanji when there is one.
+    for (final answer in ['会う (あう)', 'あわない']) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('reward-answers')),
+          matching: find.text(answer),
+        ),
+        findsOneWidget,
+      );
+    }
 
     await tester.tap(find.text('Finish session').last);
     await tester.pumpAndSettle();

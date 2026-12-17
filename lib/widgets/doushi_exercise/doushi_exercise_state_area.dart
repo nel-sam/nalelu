@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
+import 'package:nalelu/lang_data/doushi.dart' show JWord;
 import 'package:nalelu/na_helpers.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
@@ -258,9 +260,23 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       message: message,
       actionLabel: NA.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
       usedHint: attempt.usedHint,
+      answers: [
+        for (final form in _forms)
+          CRewardAnswer(
+            label: '${NA.t(form.isPositive ? 'positive' : 'negative')} '
+                '${NA.t(form.tenseKey)}',
+            answer: _rewardAnswer(form.answer),
+          ),
+      ],
     );
     if (shouldContinue == true && mounted) widget.onNextVerb();
   }
+
+  /// The kanji spelling with its kana, or the kana alone.
+  static String _rewardAnswer(JWord word) =>
+      word.kanjiWord.isEmpty || word.kanjiWord == word.kanaWord
+          ? word.kanaWord
+          : '${word.kanjiWord} (${word.kanaWord})';
 
   @override
   Widget build(BuildContext context) {

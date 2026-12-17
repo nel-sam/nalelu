@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
@@ -159,6 +160,12 @@ class _CountingExerciseState extends State<CountingExercise> {
       }),
       actionLabel: NA.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
+      answers: [
+        CRewardAnswer(
+          label: '${state.count}${state.counter}',
+          answer: state.expectedAnswer,
+        ),
+      ],
     );
     if (shouldContinue == true && mounted) _goNext();
   }

@@ -50,7 +50,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(CCoachTipSheet), findsOneWidget);
-    expect(find.text('Write the age as a Sino Japanese number followed by さい.'), findsOneWidget);
+    expect(find.text('Write the age as a Sino Japanese number followed by さい.'),
+        findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pump();
 
@@ -64,6 +65,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(CExerciseRewardSheet), findsOneWidget);
-    expect(find.text('You got the age right. Keep practicing!'), findsOneWidget);
+    expect(
+        find.text('You got the age right. Keep practicing!'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('reward-answers')),
+        matching: find.text(state.correctAnswers.first),
+      ),
+      findsOneWidget,
+    );
   });
 }
