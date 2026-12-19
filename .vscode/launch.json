@@ -32,7 +32,7 @@
         "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
       ],
       // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
-      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37",
+      "deviceId": "1EE06FFB-D656-4CC2-BAA2-458F6D730391",
     },
     {
       "name": "nalelu - iPad Simulator",
@@ -86,7 +86,7 @@
       "flutterMode": "debug",
       "program": "${file}",
       // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
-      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+      "deviceId": "1EE06FFB-D656-4CC2-BAA2-458F6D730391"
     },
     {
       "name": "Integration tests: all (iPhone Simulator)",
@@ -95,7 +95,7 @@
       "flutterMode": "debug",
       "program": "integration_test/",
       // iPhone 18 Pro Max (iOS 27.0). Same simulator as "nalelu - iPhone Simulator".
-      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+      "deviceId": "1EE06FFB-D656-4CC2-BAA2-458F6D730391"
     },
     {
       "name": "Widgetbook (chrome)",
