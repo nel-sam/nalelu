@@ -48,6 +48,7 @@ class KanjiExerciseStateArea extends StatefulWidget {
 class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   bool _showTranslations = true;
   bool _showFurigana = true;
+  bool _showReadings = true;
   bool _completionWritePending = false;
   late int _masteryCount;
   final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
@@ -67,6 +68,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       setState(() {
         _showTranslations = preferences.getBool('showTranslations') ?? true;
         _showFurigana = preferences.getBool('showFurigana') ?? true;
+        _showReadings = preferences.getBool('showKanjiReadings') ?? true;
       });
     } on Exception {
       if (mounted) _showSaveError();
@@ -81,6 +83,11 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   Future<void> _setShowFurigana(bool value) async {
     setState(() => _showFurigana = value);
     await _saveSetting('showFurigana', value);
+  }
+
+  Future<void> _setShowReadings(bool value) async {
+    setState(() => _showReadings = value);
+    await _saveSetting('showKanjiReadings', value);
   }
 
   Future<void> _saveSetting(String key, bool value) async {
@@ -252,6 +259,13 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
           isSelected: _showFurigana,
           onPressed: () => _setShowFurigana(!_showFurigana),
         ),
+        const SizedBox(width: 8),
+        ExerciseHeaderToggle(
+          label: '読',
+          tooltip: NA.t('showreadings'),
+          isSelected: _showReadings,
+          onPressed: () => _setShowReadings(!_showReadings),
+        ),
       ],
     );
   }
@@ -302,6 +316,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       kanji: widget.state.kanji,
       masteryCount: _masteryCount,
       showTranslation: _showTranslations,
+      showReadings: _showReadings,
       showStar: mastered,
       onReadingsTap: () => showKanjiDetailDialog(
         context: context,

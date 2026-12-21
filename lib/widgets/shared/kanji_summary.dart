@@ -16,6 +16,7 @@ class KanjiSummary extends StatelessWidget {
     required this.kanji,
     required this.masteryCount,
     this.showTranslation = true,
+    this.showReadings = true,
     this.showStar = false,
     this.fullReadings = false,
     this.onReadingsTap,
@@ -24,6 +25,9 @@ class KanjiSummary extends StatelessWidget {
   final Kanji kanji;
   final int masteryCount;
   final bool showTranslation;
+
+  /// The kun and on readings; hidden, they can't be tapped either.
+  final bool showReadings;
 
   /// A gold star on the tile's corner, for a mastered kanji.
   final bool showStar;
@@ -110,8 +114,10 @@ class KanjiSummary extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-              const SizedBox(height: 4),
-              _buildReadings(context),
+              if (showReadings) ...[
+                const SizedBox(height: 4),
+                _buildReadings(context),
+              ],
               const SizedBox(height: 6),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,

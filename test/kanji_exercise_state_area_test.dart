@@ -321,6 +321,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(KanjiDetailDialog), findsNothing);
   });
+
+  testWidgets('the readings toggle hides the kun and on readings',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final state = KanjiExerciseState(
+      level: KanjiLevel.n5,
+      kanji: Kanji(
+        translation: 'woman',
+        kanji: '女',
+        onYomi: 'ジョ',
+        kunYomi: 'おんな',
+        phraseAnswers: [
+          PhraseAnswer(
+            phraseParts: [FuriText(text: '女', furigana: '？', emphasize: true)],
+            answer: 'おんな',
+            translation: 'Woman',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: Scaffold(
+          body: KanjiExerciseStateArea(
+            state: state,
+            currentIndex: 0,
+            itemCount: 1,
+            masteryCount: 0,
+            isLastKanji: true,
+            onCompleted: () async => 1,
+            onPrevious: () {},
+            onNext: () {},
+            onNextKanji: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ジョ'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('kanji-summary-readings')), findsOneWidget);
+
+    await tester.tap(find.text('読'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ジョ'), findsNothing);
+    expect(find.text('KUN'), findsNothing);
+    expect(find.byKey(const ValueKey('kanji-summary-readings')), findsNothing);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('showKanjiReadings'), isFalse);
+  });
 }
 
 FilledButton _button(WidgetTester tester, String label) =>
