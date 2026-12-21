@@ -71,6 +71,7 @@ class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
       onChanged: widget.onAnswerChanged,
       onHintUsed: widget.onHintUsed,
       scrollPadding: NaUniversalTextInputWrapper.revealActionsBelow,
+      beckon: true,
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -7,6 +9,7 @@ import 'package:localization/localization.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/state/guidance_flags.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/services/config_service.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
@@ -22,6 +25,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // One-time guidance counts as seen until this loads, a moment after launch.
+  unawaited(GuidanceFlags.load());
   MobileAds.instance.initialize();
 
   final RequestConfiguration requestConfiguration = RequestConfiguration(

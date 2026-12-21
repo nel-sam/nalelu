@@ -24,6 +24,8 @@ Now that I'm back at developing the suite of apps, I have some goals for the pro
 2. Mini-games, especially for learning Hiragana/Katakana. When I was first learning Japanese I found some online mini games that helped me learn the alphabets and vocab. I see my apps incorporating games where it makes sense.
 3. Pronunciation analysis. The app would listen to you read long sentences in that get progressively more difficult. The app would analyze your reading and score based on speed, intonation, pitch accent, and precision.
 4. Sounds. App sound effects (with ability to turn them off), haptic feedback, "speak" feature so we can hear how each sentence or word sounds, etc.
+5. Create customized learning plans based on the student's history with the exercises in the app. A "guided learning" option that gives the user the option to have the app decide what they should study/practice next. The manual focused options will always exist for users who prefer it.
+6. Kansaiben tutorials. Kansaiben is very common to hear, and should be learned once you reach a high level of ability in standard Japanese.
 
 ## License notes
 

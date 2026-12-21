@@ -341,6 +341,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
         onChanged: (newValue) => _onAnswerChanged(key, newValue, answer.answer),
         // Reveal the bottom of the sentence card too, not just the caret.
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
+        beckon: key == _hintTarget?.key,
       ),
     );
   }

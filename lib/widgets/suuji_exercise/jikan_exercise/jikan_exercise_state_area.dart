@@ -81,6 +81,7 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
             onHintUsed: () => setState(() {}),
             onCorrect: () => setState(() {}),
             showProgressDots: false,
+            beckon: field.key == _hintTarget?.key,
           ),
         ),
         const SizedBox(width: 10),

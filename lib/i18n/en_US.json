@@ -8997,5 +8997,11 @@
   "murishinaidene": "Don't push yourself too hard",
   "konomizuhamuryoudesu": "This water is free",
   "bujinitsukimashita": "I arrived safely",
-  "jikanganai": "There's no time"
+  "jikanganai": "There's no time",
+  "hint_intro_title": "How hints work",
+  "hint_intro_message": "Each tap on Hint fills in the next character of the answer. Answers that use a hint don’t count toward your progress, so try it on your own first.",
+  "hint_intro_cancel": "Not now",
+  "hint_intro_confirm": "Use hint",
+  "tap_to_type": "Tap to type",
+  "answer_tip": "Tap here and type your answer"
 }

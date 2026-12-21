@@ -438,6 +438,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
           correctValues: widget.state.correctValues(form),
           onChanged: (value) => _onAnswerChanged(form, value),
           autofocus: _autofocusActiveForm,
+          beckon: true,
         ),
       ],
     );

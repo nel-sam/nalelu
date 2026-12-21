@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_hint_intro.dart';
+import 'package:nalelu/state/guidance_flags.dart';
 import 'package:nalelu/na_helpers.dart';
 
 /// The button row of every exercise: Previous, Hint and Next.
@@ -19,6 +23,27 @@ class ExerciseActions extends StatelessWidget {
   final bool showHint;
   final VoidCallback? onNext;
   final String nextLabel;
+
+  /// [onHint], except that the first tap ever explains hints and their cost
+  /// first, so a curious tap can back out without using one.
+  VoidCallback? _hintPressed(BuildContext context) {
+    final onHint = this.onHint;
+    if (onHint == null) return null;
+    return () async {
+      if (!GuidanceFlags.hintIntroSeen) {
+        unawaited(GuidanceFlags.markHintIntroSeen());
+        final useHint = await showCHintIntro(
+          context,
+          title: NA.t('hint_intro_title'),
+          message: NA.t('hint_intro_message'),
+          cancelLabel: NA.t('hint_intro_cancel'),
+          confirmLabel: NA.t('hint_intro_confirm'),
+        );
+        if (!useHint) return;
+      }
+      onHint();
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +73,7 @@ class ExerciseActions extends StatelessWidget {
           Tooltip(
             message: NA.t('hint'),
             child: FilledButton.tonalIcon(
-              onPressed: onHint,
+              onPressed: _hintPressed(context),
               icon: const Icon(Icons.lightbulb_outline, size: 20),
               label: Text(NA.t('hint_label')),
               style: FilledButton.styleFrom(

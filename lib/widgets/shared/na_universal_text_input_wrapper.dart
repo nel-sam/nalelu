@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/na_helpers.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
@@ -23,6 +24,8 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.showProgressDots = true,
     this.autofocus = false,
     this.scrollPadding = const EdgeInsets.all(20),
+    this.beckon = false,
+    this.showTip = true,
   });
 
   /// [scrollPadding] for an input with the exercise's button row right under
@@ -50,6 +53,14 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
   final bool showProgressDots;
   final bool autofocus;
   final EdgeInsets scrollPadding;
+
+  /// Marks the field to answer next: it glows and says "Tap to type" until
+  /// the learner focuses it.
+  final bool beckon;
+
+  /// Lets this field show the tip on where to type while it is the field to
+  /// answer, on a session's first question. Off where the tip doesn't fit.
+  final bool showTip;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +90,9 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
       readOnly: attempt.completionHandled,
       autofocus: autofocus,
       scrollPadding: scrollPadding,
+      beckon: beckon,
+      beckonPlaceholder: NA.t('tap_to_type'),
+      tip: showTip ? NA.t('answer_tip') : null,
       correctColor: colorScheme.tertiary,
       hintedCorrectColor: hintedCorrectColor,
       onCorrectColor: colorScheme.onTertiary,

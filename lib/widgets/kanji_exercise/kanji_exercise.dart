@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
@@ -19,8 +20,8 @@ class KanjiExercise extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+    return // A tap closes the keyboard, or opens the answer while it's closed.
+        CTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ChangeNotifierProvider<ExerciseNavNotifier>(

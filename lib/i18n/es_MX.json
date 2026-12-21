@@ -8997,5 +8997,11 @@
   "murishinaidene": "No te esfuerces demasiado",
   "konomizuhamuryoudesu": "Esta agua es gratis",
   "bujinitsukimashita": "Llegué sin problemas",
-  "jikanganai": "No hay tiempo"
+  "jikanganai": "No hay tiempo",
+  "hint_intro_title": "Cómo funcionan las pistas",
+  "hint_intro_message": "Cada toque en Pista completa el siguiente carácter de la respuesta. Las respuestas con pista no cuentan para tu progreso, así que primero inténtalo por tu cuenta.",
+  "hint_intro_cancel": "Ahora no",
+  "hint_intro_confirm": "Usar pista",
+  "tap_to_type": "Toca para escribir",
+  "answer_tip": "Toca aquí y escribe tu respuesta"
 }

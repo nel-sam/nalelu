@@ -54,6 +54,7 @@ class _MyAgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
           },
           onCorrect: () => setState(() {}),
           scrollPadding: NaUniversalTextInputWrapper.revealActionsBelow,
+          beckon: true,
         ),
         const SizedBox(height: 18),
         ExerciseActions(

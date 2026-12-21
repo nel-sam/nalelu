@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
@@ -28,8 +29,8 @@ class AgeExercise extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+    return // A tap closes the keyboard, or opens the answer while it's closed.
+        CTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (_) => ExerciseNavNotifier(
           exerciseType: ExerciseType.age,
