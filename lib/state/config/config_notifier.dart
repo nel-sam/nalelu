@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart' show ChangeNotifier;
 import 'package:nalelu/services/config_service.dart';
 import 'package:nalelu/state/config/config_state.dart';
+import 'package:nalelu/state/study/study_tuning.dart';
 
 class ConfigNotifier extends ChangeNotifier {
   ConfigNotifier({ConfigService? configService})
@@ -23,6 +24,8 @@ class ConfigNotifier extends ChangeNotifier {
       _setFallback(error.message);
     }
 
+    // For sessions started from now on; null goes back to the local tuning.
+    useStudyMix(_state.config.studyMix);
     notifyListeners();
   }
 

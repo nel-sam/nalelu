@@ -286,7 +286,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
   }
 
   Future<void> _startSession(BuildContext context) async {
-    final items = widget.store.createSessionItems();
+    final items = widget.store.createSessionItems(explicit: true);
     if (items.isEmpty) return;
 
     await Navigator.of(context).push(

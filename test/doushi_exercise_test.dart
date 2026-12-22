@@ -35,7 +35,6 @@ void main() {
         ],
         supportedLocales: const [Locale('en', 'US')],
         home: DoushiExercise(
-          verbShuffle: false,
           selectedVerbs: [_testVerb()],
         ),
       ),
@@ -53,7 +52,7 @@ void main() {
     if (storedCountsJson == null) fail('No Doushi progress was saved.');
     final savedCounts = jsonDecode(storedCountsJson);
     expect(savedCounts, {'会う': 1});
-    expect(preferences.getStringList('doushiSeenVerbs'), ['会う']);
+    expect(preferences.getString('doushiHistory'), contains('"r":"p"'));
     expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

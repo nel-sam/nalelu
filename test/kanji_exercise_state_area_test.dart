@@ -1,6 +1,7 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/furi_text.dart';
@@ -52,7 +53,7 @@ void main() {
         ],
       ),
     );
-    var completedCount = 0;
+    final results = <StudyResult>[];
     var nextKanjiSelected = false;
 
     await tester.pumpWidget(
@@ -73,7 +74,9 @@ void main() {
               itemCount: 1,
               masteryCount: 0,
               isLastKanji: true,
-              onCompleted: () async => ++completedCount,
+              onResult: (result) async => ItemProgress(
+                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+              ),
               onPrevious: () {},
               onNext: () {},
               onNextKanji: () => nextKanjiSelected = true,
@@ -98,14 +101,14 @@ void main() {
     await tester.enterText(fields.at(0), 'いち');
     await tester.pump();
 
-    expect(completedCount, 0);
+    expect(results, isEmpty);
     expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tester.enterText(fields.at(1), 'に');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(completedCount, 1);
+    expect(results, [StudyResult.perfect]);
     expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(find.text('Nice!'), findsOneWidget);
     for (final answer in ['いち', 'に']) {
@@ -149,7 +152,7 @@ void main() {
         ],
       ),
     );
-    var completionCalls = 0;
+    final results = <StudyResult>[];
 
     await tester.pumpWidget(
       MaterialApp(
@@ -169,9 +172,9 @@ void main() {
               itemCount: 1,
               masteryCount: 0,
               isLastKanji: true,
-              onCompleted: () async {
-                completionCalls++;
-                return completionCalls;
+              onResult: (result) async {
+                results.add(result);
+                return ItemProgress.none;
               },
               onPrevious: () {},
               onNext: () {},
@@ -200,7 +203,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(completionCalls, 0);
+    // Saved, but it doesn't count towards mastery.
+    expect(results, [StudyResult.hinted]);
     expect(state.attempt.usedHint, isTrue);
     expect(state.attempt.completionHandled, isTrue);
     expect(find.byType(NExerciseRewardSheet), findsOneWidget);
@@ -279,7 +283,7 @@ void main() {
               itemCount: 1,
               masteryCount: 0,
               isLastKanji: true,
-              onCompleted: () async => 1,
+              onResult: (_) async => const ItemProgress(perfectCount: 1),
               onPrevious: () {},
               onNext: () {},
               onNextKanji: () {},
@@ -361,7 +365,7 @@ void main() {
             itemCount: 1,
             masteryCount: 0,
             isLastKanji: true,
-            onCompleted: () async => 1,
+            onResult: (_) async => const ItemProgress(perfectCount: 1),
             onPrevious: () {},
             onNext: () {},
             onNextKanji: () {},

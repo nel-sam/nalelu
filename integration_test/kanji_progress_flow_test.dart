@@ -188,7 +188,7 @@ Future<void> _practice(
       .widget<KanjiProgressDashboard>(find.byType(KanjiProgressDashboard))
       .store;
   for (var i = 0; i < times; i++) {
-    await store.recordCompletedPractice(KanjiLevel.n5, kanji.kanji);
+    await store.recordResult(KanjiLevel.n5, kanji.kanji, StudyResult.perfect);
   }
   await settle(tester);
 }

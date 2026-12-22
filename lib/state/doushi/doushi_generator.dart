@@ -4,12 +4,9 @@ import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 class DoushiGenerator {
   late List<Doushi> bank;
 
-  DoushiGenerator(bool isShuffled, List<Doushi> selectedVerbs) {
+  /// [selectedVerbs] in session order, as the study selector put them.
+  DoushiGenerator(List<Doushi> selectedVerbs) {
     bank = selectedVerbs.isEmpty ? bank : [...selectedVerbs];
-
-    if (isShuffled) {
-      bank.shuffle(); // TODO: Uncomment once all Kanji exercises are set up
-    }
   }
 
   DoushiExerciseState createExercise(int index) {

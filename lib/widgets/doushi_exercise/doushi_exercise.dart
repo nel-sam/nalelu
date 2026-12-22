@@ -9,17 +9,17 @@ import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
 import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:nalelu/state/study/study_tuning.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:provider/provider.dart';
 
 class DoushiExercise extends StatefulWidget {
   const DoushiExercise({
     super.key,
-    required this.verbShuffle,
     required this.selectedVerbs,
     this.store,
   });
 
-  final bool verbShuffle;
   final List<Doushi> selectedVerbs;
   final DoushiStudyStore? store;
 
@@ -28,6 +28,9 @@ class DoushiExercise extends StatefulWidget {
 }
 
 class _DoushiExerciseState extends State<DoushiExercise> {
+  /// Read once, so tuning that arrives mid-session waits for the next one.
+  final StudyMix _mix = studyMixFor(StudyExercise.doushi);
+
   late Future<DoushiStudyStore> _studyStoreFuture;
 
   @override
@@ -62,7 +65,6 @@ class _DoushiExerciseState extends State<DoushiExercise> {
         return ChangeNotifierProvider<ExerciseNavNotifier>(
           create: (_) => ExerciseNavNotifier(
             exerciseType: ExerciseType.doushi,
-            shuffle: widget.verbShuffle,
             selectedVerbs: widget.selectedVerbs,
           ),
           child: Builder(
@@ -81,9 +83,8 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                         state: state,
                         masteryCount: store.completedPracticeCount(infinitive),
                         isLastVerb: navNotifier.isLast,
-                        onSeen: () => store.markSeen(infinitive),
-                        onCompleted: () =>
-                            store.recordCompletedPractice(infinitive),
+                        onResult: (result) =>
+                            store.recordResult(infinitive, result, mix: _mix),
                         onPrevious: navNotifier.setPrevious,
                         onNextVerb: () {
                           if (navNotifier.isLast) {

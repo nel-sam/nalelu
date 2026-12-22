@@ -61,8 +61,9 @@ void main() {
     expect(exercise.state.doushi.infinitive, previewVerbs.first);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    // Backing out records nothing: the verb stays new.
     expect(store.statusFor(exercise.state.doushi.infinitive),
-        DoushiProgressStatus.learning);
-    expect(find.text('1 learning'), findsOneWidget);
+        DoushiProgressStatus.newVerb);
+    expect(find.text('0 learning'), findsOneWidget);
   });
 }

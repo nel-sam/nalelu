@@ -279,8 +279,12 @@ class _DoushiPickVerbsMenuState extends State<DoushiPickVerbsMenu> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DoushiExercise(
-          selectedVerbs: verbs,
-          verbShuffle: true,
+          // Every picked verb, in rounds shaped like the ready-made session.
+          selectedVerbs: widget.store.session(
+            verbs,
+            (verb) => verb.infinitive,
+            explicit: true,
+          ),
           store: widget.store,
         ),
       ),

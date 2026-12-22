@@ -15,11 +15,6 @@ class DoushiSessionFilters {
   })  : types = Set.unmodifiable(types),
         endings = Set.unmodifiable(endings);
 
-  factory DoushiSessionFilters.all() => DoushiSessionFilters(
-        types: DoushiVerbType.values.toSet(),
-        endings: const {},
-      );
-
   factory DoushiSessionFilters.chooseDefaults() => DoushiSessionFilters(
         types: DoushiVerbType.values.toSet(),
         endings: VerbEndingType.values.toSet(),
@@ -56,18 +51,35 @@ class DoushiSessionBuilder {
 
   final List<Doushi> bank;
 
+  /// The menu's ready-made session, mixed by progress from the whole bank:
+  /// see `naleluStudyMix` for the shares and order.
+  DoushiSessionPlan todaysPlan(DoushiStudyStore store, {Random? random}) =>
+      DoushiSessionPlan(
+        matchingCount: bank.length,
+        verbs: List.unmodifiable(
+          store.session(bank, (verb) => verb.infinitive, random: random),
+        ),
+      );
+
+  /// Every verb matching [filters], which the learner chose, in rounds
+  /// shaped like the ready-made session.
   DoushiSessionPlan createPlan(
     DoushiStudyStore store, {
-    DoushiSessionFilters? filters,
+    required DoushiSessionFilters filters,
     Random? random,
   }) {
-    final activeFilters = filters ?? DoushiSessionFilters.all();
     final matchingVerbs =
-        bank.where((verb) => _matches(verb, store, activeFilters)).toList();
-    final session = List<Doushi>.of(matchingVerbs)..shuffle(random ?? Random());
+        bank.where((verb) => _matches(verb, store, filters)).toList();
     return DoushiSessionPlan(
       matchingCount: matchingVerbs.length,
-      verbs: List.unmodifiable(session),
+      verbs: List.unmodifiable(
+        store.session(
+          matchingVerbs,
+          (verb) => verb.infinitive,
+          explicit: true,
+          random: random,
+        ),
+      ),
     );
   }
 

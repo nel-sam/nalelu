@@ -93,7 +93,7 @@ void main() {
   testWidgets('Verbs', (tester) async {
     await pumpExercise(
       tester,
-      DoushiExercise(verbShuffle: false, selectedVerbs: [_testVerb()]),
+      DoushiExercise(selectedVerbs: [_testVerb()]),
     );
     expectTitle(tester, 'verbs');
   });

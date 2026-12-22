@@ -522,7 +522,6 @@ class _DoushiChooseMenuState extends State<DoushiChooseMenu> {
       MaterialPageRoute<void>(
         builder: (_) => DoushiExercise(
           selectedVerbs: List.of(_plan.verbs),
-          verbShuffle: false,
           store: _store,
         ),
       ),

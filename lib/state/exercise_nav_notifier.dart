@@ -25,12 +25,11 @@ class ExerciseNavNotifier extends ChangeNotifier {
       {required ExerciseType exerciseType,
       List<KanjiStudyItem>? kanjiStudyItems,
       List<Doushi>? selectedVerbs,
-      int maxExerciseCount = 9999,
-      bool shuffle = false}) {
+      int maxExerciseCount = 9999}) {
     switch (exerciseType) {
       case ExerciseType.doushi:
         _maxIndex = selectedVerbs!.length - 1;
-        createExercise = DoushiGenerator(shuffle, selectedVerbs).createExercise;
+        createExercise = DoushiGenerator(selectedVerbs).createExercise;
         break;
       case ExerciseType.count:
         _maxIndex = maxExerciseCount != 9999

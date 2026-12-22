@@ -1,6 +1,7 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/lang_data/doushi.dart';
@@ -20,13 +21,15 @@ void main() {
   testWidgets('auto-advances and celebrates after every form is solved',
       (tester) async {
     final state = DoushiExerciseState(doushi: _testVerb());
-    var completedCount = 0;
+    final results = <StudyResult>[];
     var movedToNextVerb = false;
 
     await _pumpExercise(
       tester,
       state,
-      onCompleted: () async => ++completedCount,
+      onResult: (result) async => ItemProgress(
+                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+              ),
       onNextVerb: () => movedToNextVerb = true,
     );
 
@@ -52,7 +55,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あわない');
     await tester.pumpAndSettle();
 
-    expect(completedCount, 1);
+    expect(results, [StudyResult.perfect]);
     expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     // Both forms stay readable on the sheet, with kanji when there is one.
     for (final answer in ['会う (あう)', 'あわない']) {
@@ -74,7 +77,7 @@ void main() {
 Future<void> _pumpExercise(
   WidgetTester tester,
   DoushiExerciseState state, {
-  Future<int> Function()? onCompleted,
+  Future<ItemProgress> Function(StudyResult result)? onResult,
   VoidCallback onNextVerb = _noOp,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -99,8 +102,8 @@ Future<void> _pumpExercise(
             state: state,
             masteryCount: 0,
             isLastVerb: true,
-            onSeen: () async {},
-            onCompleted: onCompleted ?? () async => 1,
+            onResult: onResult ??
+                (_) async => const ItemProgress(perfectCount: 1),
             onPrevious: () {},
             onNextVerb: onNextVerb,
           ),

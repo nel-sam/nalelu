@@ -33,7 +33,7 @@ class _DoushiMenuState extends State<DoushiMenu> {
     final store = widget.store ?? await DoushiStudyStore.load();
     return _DoushiMenuData(
       store: store,
-      plan: _sessionBuilder.createPlan(store),
+      plan: _sessionBuilder.todaysPlan(store),
     );
   }
 
@@ -160,11 +160,19 @@ class _DoushiMenuState extends State<DoushiMenu> {
       MaterialPageRoute<void>(
         builder: (_) => DoushiExercise(
           selectedVerbs: List.of(verbs),
-          verbShuffle: false,
           store: store,
         ),
       ),
     );
+    // A fresh session for the progress just made.
+    if (!mounted) return;
+    final data = _DoushiMenuData(
+      store: store,
+      plan: _sessionBuilder.todaysPlan(store),
+    );
+    setState(() {
+      _dataFuture = Future.value(data);
+    });
   }
 
   Future<void> _openChooseMenu(

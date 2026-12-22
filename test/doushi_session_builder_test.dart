@@ -13,36 +13,37 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('includes every verb and randomizes the new-account session', () async {
+  test("today's plan starts a new account on the first verbs, in bank order",
+      () async {
     final store = await DoushiStudyStore.load();
-    final builder = DoushiSessionBuilder();
-    final plan = builder.createPlan(
-      store,
-      random: Random(1),
-    );
-    final secondPlan = builder.createPlan(
-      store,
-      random: Random(2),
-    );
+    final plan = DoushiSessionBuilder().todaysPlan(store, random: Random(1));
 
-    expect(plan.verbs, hasLength(doushiBank.length));
-    expect(plan.verbs, hasLength(plan.matchingCount));
-    expect(
-      plan.verbs.map((verb) => verb.infinitive).toSet(),
-      doushiBank.map((verb) => verb.infinitive).toSet(),
-    );
     expect(
       plan.verbs.map((verb) => verb.infinitive),
-      isNot(equals(doushiBank.map((verb) => verb.infinitive))),
+      doushiBank.take(10).map((verb) => verb.infinitive),
     );
-    expect(
-      plan.verbs.map((verb) => verb.infinitive),
-      isNot(equals(secondPlan.verbs.map((verb) => verb.infinitive))),
-    );
-    expect(
-      plan.verbs.where((verb) => verb.verbEndingType == VerbEndingType.ru),
-      hasLength(11),
-    );
+  });
+
+  test("today's plan mixes learning, new and mastered verbs", () async {
+    final store = await DoushiStudyStore.load();
+    for (final verb in doushiBank.take(10)) {
+      await store.recordResult(verb.infinitive, StudyResult.hinted);
+    }
+    for (final verb in doushiBank.skip(10).take(5)) {
+      for (var run = 0; run < 3; run++) {
+        await store.recordResult(verb.infinitive, StudyResult.perfect);
+      }
+    }
+
+    final plan = DoushiSessionBuilder().todaysPlan(store, random: Random(1));
+    int count(DoushiProgressStatus status) => plan.verbs
+        .where((verb) => store.statusFor(verb.infinitive) == status)
+        .length;
+
+    expect(plan.verbs, hasLength(10));
+    expect(count(DoushiProgressStatus.learning), 6);
+    expect(count(DoushiProgressStatus.newVerb), 2);
+    expect(count(DoushiProgressStatus.mastered), 2);
   });
 
   test('the choose-screen defaults match every verb', () async {
@@ -63,7 +64,7 @@ void main() {
 
   test('type, ending and status filters intersect', () async {
     final store = await DoushiStudyStore.load();
-    await store.markSeen('行く', seenAt: DateTime.utc(2024, 1, 1));
+    await store.recordResult('行く', StudyResult.hinted);
 
     final irregularKuPlan = DoushiSessionBuilder().createPlan(
       store,
@@ -121,16 +122,17 @@ void main() {
   test('all-status sessions include verbs from every progress status',
       () async {
     final store = await DoushiStudyStore.load();
-    await store.markSeen('食べる', seenAt: DateTime.utc(2024, 1, 1));
-    await store.markSeen('飲む', seenAt: DateTime.utc(2024, 1, 2));
-    await store.markSeen('行く', seenAt: DateTime.utc(2024, 1, 3));
-    await store.markSeen('見る', seenAt: DateTime.utc(2024, 1, 4));
+    for (final name in ['食べる', '飲む', '行く']) {
+      await store.recordResult(name, StudyResult.hinted);
+    }
     for (var run = 0; run < 3; run++) {
-      await store.recordCompletedPractice('見る');
+      await store.recordResult('見る', StudyResult.perfect);
     }
 
+    // Filters choose verbs explicitly: every match comes, past the cap.
     final plan = DoushiSessionBuilder().createPlan(
       store,
+      filters: DoushiSessionFilters.chooseDefaults(),
       random: Random(1),
     );
 
@@ -149,12 +151,13 @@ void main() {
     ];
     for (final name in ['会う', '見る']) {
       for (var run = 0; run < 3; run++) {
-        await store.recordCompletedPractice(name);
+        await store.recordResult(name, StudyResult.perfect);
       }
     }
 
     final plan = DoushiSessionBuilder(bank: verbs).createPlan(
       store,
+      filters: DoushiSessionFilters.chooseDefaults(),
       random: Random(1),
     );
 

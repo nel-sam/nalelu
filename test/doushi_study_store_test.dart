@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,35 +11,59 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('persists completed practice counts by infinitive', () async {
+  test('persists perfect completions by infinitive', () async {
     var store = await DoushiStudyStore.load();
 
     expect(store.completedPracticeCount('会う'), 0);
-    expect(await store.recordCompletedPractice('会う'), 1);
-    expect(await store.recordCompletedPractice('会う'), 2);
+    await store.recordResult('会う', StudyResult.perfect);
+    await store.recordResult('会う', StudyResult.perfect);
 
     store = await DoushiStudyStore.load();
     expect(store.completedPracticeCount('会う'), 2);
     expect(store.completedPracticeCount('話す'), 0);
   });
 
-  test('tracks seen verbs and caps perfect runs at three', () async {
+  test('a verb stays new until it has a result, and masters after three '
+      'perfect completions', () async {
     var store = await DoushiStudyStore.load();
 
     expect(store.statusFor('会う'), DoushiProgressStatus.newVerb);
-    await store.markSeen('会う');
+    await store.recordResult('会う', StudyResult.hinted);
     expect(store.statusFor('会う'), DoushiProgressStatus.learning);
+    expect(store.completedPracticeCount('会う'), 0);
 
-    expect(await store.recordCompletedPractice('会う'), 1);
-    expect(await store.recordCompletedPractice('会う'), 2);
-    expect(await store.recordCompletedPractice('会う'), 3);
-    expect(await store.recordCompletedPractice('会う'), 3);
+    for (var i = 0; i < 4; i++) {
+      await store.recordResult('会う', StudyResult.perfect);
+    }
+    expect(store.completedPracticeCount('会う'), 3);
     expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
 
     store = await DoushiStudyStore.load();
-    expect(store.completedPracticeCount('会う'), 3);
     expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
     expect(store.statusFor('話す'), DoushiProgressStatus.newVerb);
+  });
+
+  test('two imperfect results in a row drop a mastered verb to 2 of 3',
+      () async {
+    final store = await DoushiStudyStore.load();
+    for (var i = 0; i < 3; i++) {
+      await store.recordResult('会う', StudyResult.perfect);
+    }
+    await store.recordResult('会う', StudyResult.corrected);
+    expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
+    await store.recordResult('会う', StudyResult.hinted);
+    expect(store.completedPracticeCount('会う'), 2);
+    expect(store.statusFor('会う'), DoushiProgressStatus.learning);
+  });
+
+  test('saves the last results and practice date', () async {
+    final at = DateTime.utc(2026, 12, 1);
+    await (await DoushiStudyStore.load())
+        .recordResult('会う', StudyResult.corrected, at: at);
+
+    final progress = (await DoushiStudyStore.load()).progressOf('会う');
+    expect(progress.recentResults, [StudyResult.corrected]);
+    expect(progress.lastPracticed, at);
   });
 
   test('notifies listeners when progress changes', () async {
@@ -46,41 +72,29 @@ void main() {
     void onChanged() => notifications++;
     store.addListener(onChanged);
 
-    await store.markSeen('会う');
+    await store.recordResult('会う', StudyResult.perfect);
     expect(notifications, 1);
-
-    await store.recordCompletedPractice('会う');
-    expect(notifications, 2);
 
     store.removeListener(onChanged);
   });
 
-  test('updates and persists last-seen dates while review dates stay unset',
-      () async {
-    final firstSeen = DateTime.utc(2024, 1, 1);
+  test('loads progress saved by older versions', () async {
     final lastSeen = DateTime.utc(2024, 1, 2);
-    var store = await DoushiStudyStore.load();
-
-    await store.markSeen('会う', seenAt: firstSeen);
-    await store.markSeen('会う', seenAt: lastSeen);
-    expect(store.lastSeenAtFor('会う'), lastSeen);
-    expect(store.nextReviewAtFor('会う'), isNull);
-
-    store = await DoushiStudyStore.load();
-    expect(store.lastSeenAtFor('会う'), lastSeen);
-    expect(store.nextReviewAtFor('会う'), isNull);
-  });
-
-  test('caps previously stored mastery and treats it as seen', () async {
     SharedPreferences.setMockInitialValues({
-      'doushiCompletionCounts': '{"会う":5}',
+      'doushiCompletionCounts': '{"会う":5,"話す":1}',
+      'doushiSeenVerbs': ['見る'],
+      'doushiLastSeenAt': jsonEncode({'見る': lastSeen.toIso8601String()}),
+      'doushiNextReviewAt': '{}',
     });
 
     final store = await DoushiStudyStore.load();
 
     expect(store.completedPracticeCount('会う'), 3);
     expect(store.statusFor('会う'), DoushiProgressStatus.mastered);
-    expect(await store.recordCompletedPractice('会う'), 3);
+    expect(store.statusFor('話す'), DoushiProgressStatus.learning);
+    expect(store.statusFor('見る'), DoushiProgressStatus.learning);
+    expect(store.progressOf('見る').lastPracticed, lastSeen);
+    expect(store.statusFor('書く'), DoushiProgressStatus.newVerb);
   });
 
   test('rejects invalid saved completion counts', () async {

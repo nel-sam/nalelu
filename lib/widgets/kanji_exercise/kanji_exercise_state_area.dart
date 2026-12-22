@@ -8,7 +8,9 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
+import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
@@ -25,7 +27,7 @@ class KanjiExerciseStateArea extends StatefulWidget {
     required this.itemCount,
     required this.masteryCount,
     required this.isLastKanji,
-    required this.onCompleted,
+    required this.onResult,
     required this.onPrevious,
     required this.onNext,
     required this.onNextKanji,
@@ -36,7 +38,9 @@ class KanjiExerciseStateArea extends StatefulWidget {
   final int itemCount;
   final int masteryCount;
   final bool isLastKanji;
-  final Future<int> Function() onCompleted;
+
+  /// Saves the kanji's result: once, on completion or on Next.
+  final Future<ItemProgress> Function(StudyResult result) onResult;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onNextKanji;
@@ -57,7 +61,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   @override
   void initState() {
     super.initState();
-    _masteryCount = widget.masteryCount.clamp(0, 3);
+    _masteryCount = widget.masteryCount.clamp(0, masteryThreshold);
     unawaited(_loadSettings());
   }
 
@@ -136,7 +140,26 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   /// Only Next (or finishing) counts as leaving a question; Previous is free.
   void _leaveQuestion(VoidCallback leave) {
     widget.state.attempt.leaveQuestion(widget.state.answerFields);
+    // Moving on counts as a result; one being saved on completion is enough.
+    if (!_completionWritePending) unawaited(_recordSkipped());
     leave();
+  }
+
+  /// Saves the result of a kanji left with Next, unless it has one. This
+  /// area is replaced by the next kanji's, so errors go to the messenger.
+  Future<void> _recordSkipped() async {
+    final attempt = widget.state.attempt;
+    if (attempt.resultRecorded) return;
+    final messenger = ScaffoldMessenger.of(context);
+    attempt.resultRecorded = true;
+    try {
+      await widget.onResult(attempt.result);
+    } on Exception {
+      attempt.resultRecorded = false;
+      messenger.showSnackBar(
+        SnackBar(content: Text(NA.t('kanji_progress_save_error'))),
+      );
+    }
   }
 
   GlobalKey<NUniversalTextInputState> _inputKey(String fieldKey) =>
@@ -152,30 +175,38 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
 
   Future<void> _recordCompletion() async {
     final attempt = widget.state.attempt;
-    late int completedPracticeCount;
-    try {
-      completedPracticeCount = attempt.countsTowardMastery
-          ? await widget.onCompleted()
-          : widget.masteryCount;
-    } on Exception {
-      _completionWritePending = false;
-      if (mounted) _showSaveError();
-      return;
+    final wasMastered = _masteryCount >= masteryThreshold;
+    var count = _masteryCount;
+    if (!attempt.resultRecorded) {
+      attempt.resultRecorded = true;
+      try {
+        count = (await widget.onResult(attempt.result)).perfectCount;
+      } on Exception {
+        attempt.resultRecorded = false;
+        _completionWritePending = false;
+        if (mounted) _showSaveError();
+        return;
+      }
     }
 
     attempt.completionHandled = true;
     _completionWritePending = false;
     if (!mounted) return;
 
-    setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
-    final masteryMessage = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
-      NAttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
-      NAttemptOutcome.perfect => NA.t(
-          'kanji_mastery_message',
-          inserts: [_masteryCount.toString()],
-        ),
-    };
+    setState(() => _masteryCount = count.clamp(0, masteryThreshold));
+    final masteryMessage = wasMastered && count < masteryThreshold
+        ? NA.t(
+            'mastery_dropped',
+            inserts: [count.toString(), masteryThreshold.toString()],
+          )
+        : switch (attempt.outcome) {
+            NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+            NAttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
+            NAttemptOutcome.perfect => NA.t(
+                'kanji_mastery_message',
+                inserts: [_masteryCount.toString()],
+              ),
+          };
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: masteryMessage,

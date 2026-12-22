@@ -6,7 +6,9 @@ import 'package:nalelu/lang_data/doushi.dart' show JWord;
 import 'package:nalelu/na_helpers.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
+import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
@@ -23,8 +25,7 @@ class DoushiExerciseStateArea extends StatefulWidget {
     required this.state,
     required this.masteryCount,
     required this.isLastVerb,
-    required this.onSeen,
-    required this.onCompleted,
+    required this.onResult,
     required this.onPrevious,
     required this.onNextVerb,
   });
@@ -32,8 +33,9 @@ class DoushiExerciseStateArea extends StatefulWidget {
   final DoushiExerciseState state;
   final int masteryCount;
   final bool isLastVerb;
-  final Future<void> Function() onSeen;
-  final Future<int> Function() onCompleted;
+
+  /// Saves the verb's result: once, on completion or on Next.
+  final Future<ItemProgress> Function(StudyResult result) onResult;
   final VoidCallback onPrevious;
   final VoidCallback onNextVerb;
 
@@ -71,28 +73,18 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
   @override
   void initState() {
     super.initState();
-    _masteryCount = widget.masteryCount.clamp(0, 3);
+    _masteryCount = widget.masteryCount.clamp(0, masteryThreshold);
     unawaited(_loadSettings());
-    unawaited(_markSeen());
   }
 
   @override
   void didUpdateWidget(DoushiExerciseStateArea oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.state != widget.state) {
-      _masteryCount = widget.masteryCount.clamp(0, 3);
+      _masteryCount = widget.masteryCount.clamp(0, masteryThreshold);
       _autofocusActiveForm = false;
       _completionWritePending = false;
       _inputKeys.clear();
-      unawaited(_markSeen());
-    }
-  }
-
-  Future<void> _markSeen() async {
-    try {
-      await widget.onSeen();
-    } on Exception {
-      if (mounted) _showSaveError();
     }
   }
 
@@ -134,6 +126,23 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(NA.t('doushi_settings_error'))),
     );
+  }
+
+  /// Saves the result of a verb left with Next, unless it has one. This
+  /// area is replaced by the next verb's, so errors go to the messenger.
+  Future<void> _recordSkipped() async {
+    final attempt = widget.state.attempt;
+    if (attempt.resultRecorded) return;
+    final messenger = ScaffoldMessenger.of(context);
+    attempt.resultRecorded = true;
+    try {
+      await widget.onResult(attempt.result);
+    } on Exception {
+      attempt.resultRecorded = false;
+      messenger.showSnackBar(
+        SnackBar(content: Text(NA.t('doushi_progress_save_error'))),
+      );
+    }
   }
 
   void _showSaveError() {
@@ -222,39 +231,47 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
   }
 
   Future<void> _recordCompletion() async {
-    late int completedPracticeCount;
     final attempt = widget.state.attempt;
-    try {
-      completedPracticeCount = attempt.countsTowardMastery && _masteryCount < 3
-          ? await widget.onCompleted()
-          : _masteryCount;
-    } on Exception {
-      _completionWritePending = false;
-      if (mounted) _showSaveError();
-      return;
+    final wasMastered = _masteryCount >= masteryThreshold;
+    var count = _masteryCount;
+    if (!attempt.resultRecorded) {
+      attempt.resultRecorded = true;
+      try {
+        count = (await widget.onResult(attempt.result)).perfectCount;
+      } on Exception {
+        attempt.resultRecorded = false;
+        _completionWritePending = false;
+        if (mounted) _showSaveError();
+        return;
+      }
     }
 
     if (!mounted) return;
     setState(() {
       attempt.completionHandled = true;
       _completionWritePending = false;
-      _masteryCount = completedPracticeCount.clamp(0, 3);
+      _masteryCount = count.clamp(0, masteryThreshold);
       _autofocusActiveForm = false;
     });
 
-    final message = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
-      NAttemptOutcome.corrected => NA.t('doushi_imperfect_message'),
-      NAttemptOutcome.perfect => NA.t(
-          completedPracticeCount >= 3
-              ? 'doushi_mastered_message'
-              : 'doushi_complete_message',
-          inserts: [
-            _forms.length.toString(),
-            widget.state.doushi.infinitive,
-          ],
-        ),
-    };
+    final message = wasMastered && count < masteryThreshold
+        ? NA.t(
+            'mastery_dropped',
+            inserts: [count.toString(), masteryThreshold.toString()],
+          )
+        : switch (attempt.outcome) {
+            NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+            NAttemptOutcome.corrected => NA.t('doushi_imperfect_message'),
+            NAttemptOutcome.perfect => NA.t(
+                count >= masteryThreshold
+                    ? 'doushi_mastered_message'
+                    : 'doushi_complete_message',
+                inserts: [
+                  _forms.length.toString(),
+                  widget.state.doushi.infinitive,
+                ],
+              ),
+          };
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: message,
@@ -565,6 +582,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             widget.state.attempt.leaveQuestion(widget.state.answerFields);
             _autofocusActiveForm = false;
           });
+          // Moving on counts as a result; one being saved on completion is
+          // enough.
+          if (!_completionWritePending) unawaited(_recordSkipped());
           FocusManager.instance.primaryFocus?.unfocus();
           widget.onNextVerb();
         },

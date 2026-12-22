@@ -1,6 +1,7 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/lang_data/doushi.dart';
@@ -25,7 +26,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final state = DoushiExerciseState(doushi: _testVerb());
-    var completedCount = 0;
+    final results = <StudyResult>[];
     await tester.pumpWidget(
       MaterialApp(
         theme: naleluLightTheme,
@@ -42,8 +43,9 @@ void main() {
               state: state,
               masteryCount: 0,
               isLastVerb: true,
-              onSeen: () async {},
-              onCompleted: () async => ++completedCount,
+              onResult: (result) async => ItemProgress(
+                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+              ),
               onPrevious: () {},
               onNextVerb: () {},
             ),
@@ -62,7 +64,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あわない');
     await tester.pumpAndSettle();
 
-    expect(completedCount, 0);
+    expect(results, [StudyResult.hinted]);
     expect(
       find.text('You used a hint, so your mastery score is unchanged.'),
       findsOneWidget,
@@ -142,8 +144,7 @@ Future<DoushiExerciseState> _pumpArea(WidgetTester tester) async {
             state: state,
             masteryCount: 0,
             isLastVerb: true,
-            onSeen: () async {},
-            onCompleted: () async => 1,
+            onResult: (_) async => const ItemProgress(perfectCount: 1),
             onPrevious: () {},
             onNextVerb: () {},
           ),

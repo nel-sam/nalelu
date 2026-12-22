@@ -270,8 +270,8 @@ void main() {
   });
 
   testWidgets('shows each verb\'s mastery as dashes', (tester) async {
-    await store.recordCompletedPractice(walk.infinitive);
-    await store.recordCompletedPractice(walk.infinitive);
+    await store.recordResult(walk.infinitive, StudyResult.perfect);
+    await store.recordResult(walk.infinitive, StudyResult.perfect);
     await pumpMenu(tester);
 
     final dashes = tester.widget<NaMasteryDashes>(

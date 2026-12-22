@@ -1,10 +1,17 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/kanji/kanji_level.dart';
 import 'package:nalelu/state/kanji/kanji_study_item.dart';
+import 'package:nalelu/state/study/study_tuning.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:nrs_flutter_lib/study/study_selector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+export 'package:nrs_flutter_lib/study/study_progress.dart'
+    show ItemProgress, StudyResult;
 
 enum KanjiProgressStatus { newKanji, learning, mastered }
 
@@ -13,25 +20,26 @@ class KanjiStudyStore extends ChangeNotifier {
     required SharedPreferences preferences,
     required Set<KanjiLevel> enabledLevels,
     required Map<KanjiLevel, Set<String>> selectedKanji,
-    required Map<String, int> completedPractices,
+    required StudyProgressBook progress,
     required Set<KanjiLevel> expandedLevels,
     required this.hasSavedExpandedLevels,
     required this.availableLevels,
   })  : _preferences = preferences,
         _enabledLevels = enabledLevels,
         _selectedKanji = selectedKanji,
-        _completedPractices = completedPractices,
+        _progress = progress,
         _expandedLevels = expandedLevels;
 
   static const _enabledLevelsKey = 'kanjiEnabledLevels';
   static const _completionCountsKey = 'kanjiCompletionCounts';
+  static const _historyKey = 'kanjiHistory';
   static const _expandedLevelsKey = 'kanjiExpandedLevels';
 
   // TODO: Replace local progress persistence with the progress backend.
   final SharedPreferences _preferences;
   final Set<KanjiLevel> _enabledLevels;
   final Map<KanjiLevel, Set<String>> _selectedKanji;
-  final Map<String, int> _completedPractices;
+  final StudyProgressBook _progress;
   final Set<KanjiLevel> _expandedLevels;
 
   bool hasSavedExpandedLevels;
@@ -52,8 +60,14 @@ class KanjiStudyStore extends ChangeNotifier {
         level: _loadSelectedKanji(preferences, level),
     };
 
-    final completionCounts =
-        _decodeCompletionCounts(preferences.getString(_completionCountsKey));
+    final progress = StudyProgressBook(
+      perfectCounts: StudyProgressBook.decodeCounts(
+        preferences.getString(_completionCountsKey),
+      ),
+      history: StudyProgressBook.decodeHistory(
+        preferences.getString(_historyKey),
+      ),
+    );
     final hasSavedExpandedLevels =
         preferences.containsKey(_expandedLevelsKey);
     final expandedLevels = _decodeLevels(
@@ -64,7 +78,7 @@ class KanjiStudyStore extends ChangeNotifier {
       preferences: preferences,
       enabledLevels: enabledLevels,
       selectedKanji: selectedKanji,
-      completedPractices: completionCounts,
+      progress: progress,
       expandedLevels: expandedLevels,
       hasSavedExpandedLevels: hasSavedExpandedLevels,
       availableLevels: [
@@ -101,15 +115,18 @@ class KanjiStudyStore extends ChangeNotifier {
   bool isSelected(KanjiLevel level, String kanji) =>
       _selectedKanji[level]?.contains(kanji) ?? false;
 
-  int completedPracticeCount(KanjiLevel level, String kanji) =>
-      _completedPractices[_progressKey(level, kanji)] ?? 0;
+  ItemProgress progressOf(KanjiLevel level, String kanji) =>
+      _progress.progressOf(_progressKey(level, kanji));
 
-  KanjiProgressStatus statusFor(KanjiLevel level, String kanji) {
-    final count = completedPracticeCount(level, kanji);
-    if (count >= masteryThreshold) return KanjiProgressStatus.mastered;
-    if (count > 0) return KanjiProgressStatus.learning;
-    return KanjiProgressStatus.newKanji;
-  }
+  int completedPracticeCount(KanjiLevel level, String kanji) =>
+      _progress.perfectCount(_progressKey(level, kanji));
+
+  KanjiProgressStatus statusFor(KanjiLevel level, String kanji) =>
+      switch (_progress.statusFor(_progressKey(level, kanji))) {
+        StudyStatus.newItem => KanjiProgressStatus.newKanji,
+        StudyStatus.learning => KanjiProgressStatus.learning,
+        StudyStatus.mastered => KanjiProgressStatus.mastered,
+      };
 
   int masteredCountFor(KanjiLevel level) => level.bank
       .where((kanji) =>
@@ -146,28 +163,25 @@ class KanjiStudyStore extends ChangeNotifier {
     ];
   }
 
-  List<KanjiStudyItem> createSessionItems() {
-    final items = selectedItems;
-    final reviews = items
-        .where((item) =>
-            statusFor(item.level, item.kanji.kanji) !=
-            KanjiProgressStatus.newKanji)
-        .toList()
-      ..shuffle();
-    final newItems = <KanjiStudyItem>[];
-
-    for (final level in enabledLevelsInOrder) {
-      final levelNewItems = items
-          .where((item) =>
-              item.level == level &&
-              statusFor(item.level, item.kanji.kanji) ==
-                  KanjiProgressStatus.newKanji)
-          .toList()
-        ..shuffle();
-      newItems.addAll(levelNewItems);
-    }
-
-    return [...reviews, ...newItems];
+  /// A session from the selected kanji. From the kanji menu it is mixed by
+  /// progress and capped; from the Choose kanji screen it is [explicit]:
+  /// every selected kanji, in rounds shaped like a session.
+  List<KanjiStudyItem> createSessionItems({
+    bool explicit = false,
+    StudyMix? mix,
+    Random? random,
+    DateTime? now,
+  }) {
+    final selector = StudySelector(
+      mix: mix ?? studyMixFor(StudyExercise.kanji),
+      random: random,
+      now: now,
+    );
+    ItemProgress progress(KanjiStudyItem item) =>
+        progressOf(item.level, item.kanji.kanji);
+    return explicit
+        ? selector.explicit(selectedItems, progress)
+        : selector.session(selectedItems, progress);
   }
 
   Future<void> setEnabledLevels(Set<KanjiLevel> levels) async {
@@ -243,19 +257,28 @@ class KanjiStudyStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> recordCompletedPractice(
+  /// Saves one practice of [kanji] and returns its progress after it.
+  Future<ItemProgress> recordResult(
     KanjiLevel level,
     String kanji,
-  ) async {
+    StudyResult result, {
+    StudyMix? mix,
+    DateTime? at,
+  }) async {
     final key = _progressKey(level, kanji);
-    final nextCounts = Map<String, int>.of(_completedPractices)
-      ..[key] = (_completedPractices[key] ?? 0) + 1;
-    await _preferences.setString(
-      _completionCountsKey,
-      jsonEncode(nextCounts),
-    );
-    _completedPractices[key] = nextCounts[key]!;
+    final next = _progress.progressOf(key).record(
+          result,
+          at ?? DateTime.now(),
+          rustiness: (mix ?? studyMixFor(StudyExercise.kanji)).rustiness,
+        );
+    final saved = _progress.encodeWith(key, next);
+    if (!await _preferences.setString(_completionCountsKey, saved.counts) ||
+        !await _preferences.setString(_historyKey, saved.history)) {
+      throw Exception('Could not save kanji progress.');
+    }
+    _progress.put(key, next);
     notifyListeners();
+    return next;
   }
 
   Future<void> _saveSelectedKanji(
@@ -293,14 +316,6 @@ class KanjiStudyStore extends ChangeNotifier {
         .map((kanji) => kanji.kanji)
         .where(selectedCharacters.contains)
         .toSet();
-  }
-
-  static Map<String, int> _decodeCompletionCounts(String? savedCounts) {
-    if (savedCounts == null) return {};
-    final decoded = jsonDecode(savedCounts) as Map<String, dynamic>;
-    return decoded.map(
-      (key, value) => MapEntry(key, (value as num).toInt()),
-    );
   }
 
   static Set<KanjiLevel> _decodeLevels(List<String> savedLevels) {
