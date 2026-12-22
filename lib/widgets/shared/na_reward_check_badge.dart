@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_check_badge.dart';
 
 /// Applies Nalelu's correct-answer colors to the shared reward badge.
 class NaRewardCheckBadge extends StatelessWidget {
@@ -28,7 +28,7 @@ class NaRewardCheckBadge extends StatelessWidget {
         ? naleluColors?.onHintedCorrect ?? colorScheme.onSecondary
         : colorScheme.onTertiary;
 
-    return CRewardCheckBadge(
+    return NRewardCheckBadge(
       size: size,
       reduceMotion: reduceMotion,
       startDelay: startDelay,

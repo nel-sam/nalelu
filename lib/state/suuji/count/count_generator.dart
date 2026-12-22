@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
@@ -231,7 +231,7 @@ class CountGenerator {
       isSino: isSino,
     )
       ..userInput = userInput
-      ..attempt = CAnswerAttempt.fromJson(json['attempt'])
+      ..attempt = NAnswerAttempt.fromJson(json['attempt'])
       ..resultRecorded = json['resultRecorded'] == true;
   }
 

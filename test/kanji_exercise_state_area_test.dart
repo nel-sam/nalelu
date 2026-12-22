@@ -12,8 +12,8 @@ import 'package:nalelu/widgets/kanji_exercise/kanji_exercise_state_area.dart';
 import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
 import 'package:nalelu/widgets/shared/kanji_phrase_card.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_check_badge.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,14 +99,14 @@ void main() {
     await tester.pump();
 
     expect(completedCount, 0);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tester.enterText(fields.at(1), 'に');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
 
     expect(completedCount, 1);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(find.text('Nice!'), findsOneWidget);
     for (final answer in ['いち', 'に']) {
       expect(
@@ -203,14 +203,14 @@ void main() {
     expect(completionCalls, 0);
     expect(state.attempt.usedHint, isTrue);
     expect(state.attempt.completionHandled, isTrue);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(
       find.text('You used a hint, so your mastery score is unchanged.'),
       findsOneWidget,
     );
-    final rewardSheetFinder = find.byType(CExerciseRewardSheet);
+    final rewardSheetFinder = find.byType(NExerciseRewardSheet);
     expect(
-      tester.widget<CExerciseRewardSheet>(rewardSheetFinder).backgroundColor,
+      tester.widget<NExerciseRewardSheet>(rewardSheetFinder).backgroundColor,
       Theme.of(tester.element(rewardSheetFinder))
           .colorScheme
           .secondaryContainer,
@@ -222,7 +222,7 @@ void main() {
     expect(entry.attempt.isHinted(entry.fieldKey), isTrue);
     final badgeFinder = find.descendant(
       of: entryFinder,
-      matching: find.byType(CRewardCheckBadge),
+      matching: find.byType(NRewardCheckBadge),
     );
     expect(badgeFinder, findsNothing);
     expect(

@@ -9,7 +9,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -54,7 +54,7 @@ void main() {
     final savedCounts = jsonDecode(storedCountsJson);
     expect(savedCounts, {'会う': 1});
     expect(preferences.getStringList('doushiSeenVerbs'), ['会う']);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

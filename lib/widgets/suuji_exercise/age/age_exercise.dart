@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
@@ -10,8 +10,8 @@ import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
@@ -30,7 +30,7 @@ class AgeExercise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (_) => ExerciseNavNotifier(
           exerciseType: ExerciseType.age,
@@ -284,14 +284,14 @@ class AgeExercise extends StatelessWidget {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (state.attempt.outcome) {
-        CAttemptOutcome.hinted => 'age_hint_used_message',
-        CAttemptOutcome.corrected => 'age_corrected_message',
-        CAttemptOutcome.perfect => 'age_correct_message',
+        NAttemptOutcome.hinted => 'age_hint_used_message',
+        NAttemptOutcome.corrected => 'age_corrected_message',
+        NAttemptOutcome.perfect => 'age_correct_message',
       }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           label: '${state.age}',
           answer: state.correctAnswers.first,
         ),

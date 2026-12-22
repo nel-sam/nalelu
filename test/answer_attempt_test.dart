@@ -1,45 +1,45 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
-CAnswerField _field(String value, {String key = 'a'}) =>
+NAnswerField _field(String value, {String key = 'a'}) =>
     (key: key, value: value, correctValues: ['あう']);
 
 void main() {
   test('starts perfect and counts toward mastery', () {
-    final attempt = CAnswerAttempt();
-    expect(attempt.outcome, CAttemptOutcome.perfect);
+    final attempt = NAnswerAttempt();
+    expect(attempt.outcome, NAttemptOutcome.perfect);
     expect(attempt.countsTowardMastery, isTrue);
   });
 
   test('a hint makes it hinted', () {
-    final attempt = CAnswerAttempt()..useHint('a');
+    final attempt = NAnswerAttempt()..useHint('a');
     expect(attempt.isHinted('a'), isTrue);
     expect(attempt.isHinted('b'), isFalse);
-    expect(attempt.outcome, CAttemptOutcome.hinted);
+    expect(attempt.outcome, NAttemptOutcome.hinted);
     expect(attempt.countsTowardMastery, isFalse);
   });
 
   test('leaving a field with a wrong answer makes it corrected', () {
-    final attempt = CAnswerAttempt()..leaveField(_field('ん'));
-    expect(attempt.outcome, CAttemptOutcome.corrected);
+    final attempt = NAnswerAttempt()..leaveField(_field('ん'));
+    expect(attempt.outcome, NAttemptOutcome.corrected);
     expect(attempt.countsTowardMastery, isFalse);
   });
 
   test('leaving a field that is empty, correct or on track is fine', () {
-    final attempt = CAnswerAttempt()
+    final attempt = NAnswerAttempt()
       ..leaveField(_field(''))
       ..leaveField(_field('あ'))
       ..leaveField(_field('あう'));
-    expect(attempt.outcome, CAttemptOutcome.perfect);
+    expect(attempt.outcome, NAttemptOutcome.perfect);
   });
 
   test('moving on from an on-track but unfinished answer counts', () {
-    final attempt = CAnswerAttempt()..leaveQuestion([_field('あ')]);
-    expect(attempt.outcome, CAttemptOutcome.corrected);
+    final attempt = NAnswerAttempt()..leaveQuestion([_field('あ')]);
+    expect(attempt.outcome, NAttemptOutcome.corrected);
   });
 
   test('a hint goes to the last used field, or the first unfinished one', () {
-    final attempt = CAnswerAttempt();
+    final attempt = NAnswerAttempt();
     final fields = [
       _field('あう', key: 'a'),
       _field('', key: 'b'),
@@ -55,37 +55,37 @@ void main() {
   });
 
   test('leaving the question counts empty fields too', () {
-    final attempt = CAnswerAttempt()
+    final attempt = NAnswerAttempt()
       ..leaveQuestion([_field('あう'), _field('', key: 'b')]);
-    expect(attempt.outcome, CAttemptOutcome.corrected);
+    expect(attempt.outcome, NAttemptOutcome.corrected);
   });
 
   test('nothing counts against a completed attempt', () {
-    final attempt = CAnswerAttempt()
+    final attempt = NAnswerAttempt()
       ..completionHandled = true
       ..leaveField(_field('ん'))
       ..leaveQuestion([_field('')]);
-    expect(attempt.outcome, CAttemptOutcome.perfect);
+    expect(attempt.outcome, NAttemptOutcome.perfect);
   });
 
   test('a hint outranks a wrong answer', () {
-    final attempt = CAnswerAttempt()
+    final attempt = NAnswerAttempt()
       ..leaveField(_field('ん'))
       ..useHint('a');
-    expect(attempt.outcome, CAttemptOutcome.hinted);
+    expect(attempt.outcome, NAttemptOutcome.hinted);
     expect(attempt.hadIncorrectAnswer, isTrue);
   });
 
   test('round-trips through JSON', () {
-    final attempt = CAnswerAttempt()
+    final attempt = NAnswerAttempt()
       ..useHint('a')
       ..leaveField(_field('ん', key: 'b'))
       ..completionHandled = true;
-    final restored = CAnswerAttempt.fromJson(attempt.toJson());
+    final restored = NAnswerAttempt.fromJson(attempt.toJson());
     expect(restored.isHinted('a'), isTrue);
     expect(restored.hadIncorrectAnswer, isTrue);
     expect(restored.completionHandled, isTrue);
     expect(
-        () => CAnswerAttempt.fromJson({'hintedKeys': 1}), throwsFormatException);
+        () => NAnswerAttempt.fromJson({'hintedKeys': 1}), throwsFormatException);
   });
 }

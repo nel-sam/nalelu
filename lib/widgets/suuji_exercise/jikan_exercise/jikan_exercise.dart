@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
@@ -39,7 +39,7 @@ class _JikanExerciseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: Column(
@@ -126,16 +126,16 @@ class _JikanExerciseScreen extends StatelessWidget {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (attempt.outcome) {
-        CAttemptOutcome.hinted => 'jikan_hint_used_message',
-        CAttemptOutcome.corrected => 'jikan_corrected_message',
-        CAttemptOutcome.perfect => 'jikan_correct_message',
+        NAttemptOutcome.hinted => 'jikan_hint_used_message',
+        NAttemptOutcome.corrected => 'jikan_corrected_message',
+        NAttemptOutcome.perfect => 'jikan_correct_message',
       }),
       actionLabel: NA.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,
       answers: [
-        CRewardAnswer(label: NA.t('hour'), answer: state.correctHours.first),
-        CRewardAnswer(label: NA.t('minute'), answer: state.correctMins.first),
-        CRewardAnswer(label: NA.t('second'), answer: state.correctSecs.first),
+        NRewardAnswer(label: NA.t('hour'), answer: state.correctHours.first),
+        NRewardAnswer(label: NA.t('minute'), answer: state.correctMins.first),
+        NRewardAnswer(label: NA.t('second'), answer: state.correctSecs.first),
       ],
     );
     if (shouldContinue != true || !context.mounted) return;

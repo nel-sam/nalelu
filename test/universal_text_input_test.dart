@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 void main() {
   test('classifies empty, correct-prefix, incorrect, and correct answers', () {
@@ -9,19 +9,19 @@ void main() {
 
     expect(
       universalTextInputStatus(value: '', correctValues: answers),
-      CUniversalTextInputStatus.empty,
+      NUniversalTextInputStatus.empty,
     );
     expect(
       universalTextInputStatus(value: '東', correctValues: answers),
-      CUniversalTextInputStatus.correctPrefix,
+      NUniversalTextInputStatus.correctPrefix,
     );
     expect(
       universalTextInputStatus(value: '東西', correctValues: answers),
-      CUniversalTextInputStatus.incorrect,
+      NUniversalTextInputStatus.incorrect,
     );
     expect(
       universalTextInputStatus(value: 'とうきょう', correctValues: answers),
-      CUniversalTextInputStatus.correct,
+      NUniversalTextInputStatus.correct,
     );
   });
 
@@ -29,13 +29,13 @@ void main() {
     var value = '';
     var hintUses = 0;
     var correctCallbacks = 0;
-    final inputKey = GlobalKey<CUniversalTextInputState>();
+    final inputKey = GlobalKey<NUniversalTextInputState>();
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => CUniversalTextInput(
+            builder: (context, setState) => NUniversalTextInput(
               key: inputKey,
               value: value,
               correctValues: const ['東京', 'とうきょう'],
@@ -63,7 +63,7 @@ void main() {
         value: value,
         correctValues: const ['東京', 'とうきょう'],
       ),
-      CUniversalTextInputStatus.correctPrefix,
+      NUniversalTextInputStatus.correctPrefix,
     );
 
     inputKey.currentState!.giveHint();
@@ -72,7 +72,7 @@ void main() {
     expect(value, '東京');
     expect(hintUses, 2);
     expect(correctCallbacks, 1);
-    expect(find.byType(CRewardCheckBadge), findsOneWidget);
+    expect(find.byType(NRewardCheckBadge), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
   });
 
@@ -84,7 +84,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => CUniversalTextInput(
+            builder: (context, setState) => NUniversalTextInput(
               value: value,
               correctValues: const ['あう'],
               onFocusLost: lostWith.add,
@@ -114,7 +114,7 @@ void main() {
   testWidgets('a hint scrolls the field into view and keeps its focus',
       (tester) async {
     var value = '';
-    final inputKey = GlobalKey<CUniversalTextInputState>();
+    final inputKey = GlobalKey<NUniversalTextInputState>();
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
 
@@ -126,7 +126,7 @@ void main() {
             child: Column(
               children: [
                 StatefulBuilder(
-                  builder: (context, setState) => CUniversalTextInput(
+                  builder: (context, setState) => NUniversalTextInput(
                     key: inputKey,
                     value: value,
                     correctValues: const ['あう'],

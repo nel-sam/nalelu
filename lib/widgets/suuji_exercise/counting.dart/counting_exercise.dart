@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_session.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
@@ -72,7 +72,7 @@ class _CountingExerciseState extends State<CountingExercise> {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: AnimatedBuilder(
         animation: _session,
         builder: (context, child) {
@@ -155,14 +155,14 @@ class _CountingExerciseState extends State<CountingExercise> {
     final shouldContinue = await showNaExerciseRewardSheet(
       context: context,
       message: NA.t(switch (state.attempt.outcome) {
-        CAttemptOutcome.hinted => 'counting_hint_used_message',
-        CAttemptOutcome.corrected => 'counting_corrected_message',
-        CAttemptOutcome.perfect => 'counting_correct_message',
+        NAttemptOutcome.hinted => 'counting_hint_used_message',
+        NAttemptOutcome.corrected => 'counting_corrected_message',
+        NAttemptOutcome.perfect => 'counting_correct_message',
       }),
       actionLabel: NA.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           label: '${state.count}${state.counter}',
           answer: state.expectedAnswer,
         ),

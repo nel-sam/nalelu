@@ -5,7 +5,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 
@@ -169,16 +169,16 @@ void _expectExamples({
 
 Future<void> _openCoachTip(WidgetTester tester) async {
   await tapAndSettle(tester, find.byTooltip(NA.t('information')));
-  await pumpUntilFound(tester, find.byType(CCoachTipSheet));
+  await pumpUntilFound(tester, find.byType(NCoachTipSheet));
 }
 
-CCoachTipSheet _sheet(WidgetTester tester) =>
-    tester.widget<CCoachTipSheet>(find.byType(CCoachTipSheet));
+NCoachTipSheet _sheet(WidgetTester tester) =>
+    tester.widget<NCoachTipSheet>(find.byType(NCoachTipSheet));
 
 Finder _inSheet(Finder finder) =>
-    find.descendant(of: find.byType(CCoachTipSheet), matching: finder);
+    find.descendant(of: find.byType(NCoachTipSheet), matching: finder);
 
-void _expectCommonParts(WidgetTester tester, CCoachTipSheet sheet) {
+void _expectCommonParts(WidgetTester tester, NCoachTipSheet sheet) {
   expect(_inSheet(find.text(NA.t('coach_tip').toUpperCase())), findsOneWidget);
   expect(_inSheet(find.text('師')), findsOneWidget);
   expect(_inSheet(find.text(sheet.title)), findsOneWidget);
@@ -189,12 +189,12 @@ void _expectCommonParts(WidgetTester tester, CCoachTipSheet sheet) {
 
 Future<void> _expectGotItCloses(WidgetTester tester) async {
   await tapAndSettle(tester, _inSheet(find.text(NA.t('gotIt'))));
-  expect(find.byType(CCoachTipSheet), findsNothing);
+  expect(find.byType(NCoachTipSheet), findsNothing);
   expect(find.byTooltip(NA.t('information')), findsOneWidget);
 }
 
 Future<void> _expectLinkOpensNumberChart(WidgetTester tester) async {
   await tapAndSettle(tester, _inSheet(find.text(NA.t('seeNumberChart'))));
   await pumpUntilFound(tester, find.byType(NumberChart));
-  expect(find.byType(CCoachTipSheet), findsNothing);
+  expect(find.byType(NCoachTipSheet), findsNothing);
 }

@@ -5,8 +5,8 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise.dart';
 import 'package:provider/provider.dart';
 
@@ -48,7 +48,7 @@ void main() {
     // No hour reading starts with ん.
     await typeSlowly(tester, _input('時'), 'んん');
     expectAnswerFeedback(tester, _input('時'), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(NA.t('next')));
     await _waitForPosition(tester, 1);
@@ -157,7 +157,7 @@ Future<void> _openJikan(WidgetTester tester) async {
 
 JikanExerciseState _activeQuestion(WidgetTester tester) {
   final nav = Provider.of<ExerciseNavNotifier>(
-    tester.element(find.byType(CUniversalTextInput).first),
+    tester.element(find.byType(NUniversalTextInput).first),
     listen: false,
   );
   return nav.getActive() as JikanExerciseState;
@@ -172,13 +172,13 @@ List<(String, String)> _answers(JikanExerciseState question) => [
 
 Finder _input(String unit) => find.descendant(
       of: find.byKey(ValueKey('jikan-field-$unit')),
-      matching: find.byType(CUniversalTextInput),
+      matching: find.byType(NUniversalTextInput),
     );
 
 Finder _inputWithValue(String unit, String value) => find.descendant(
       of: find.byKey(ValueKey('jikan-field-$unit')),
       matching: find.byWidgetPredicate(
-        (widget) => widget is CUniversalTextInput && widget.value == value,
+        (widget) => widget is NUniversalTextInput && widget.value == value,
       ),
     );
 

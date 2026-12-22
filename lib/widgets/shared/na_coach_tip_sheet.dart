@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 
-/// Shows [CCoachTipSheet] with Nalelu's coach, labels and a link to the
+/// Shows [NCoachTipSheet] with Nalelu's coach, labels and a link to the
 /// Number chart. Exercises only supply what the tip says, and which
 /// [numbers] to show as examples, if any.
 Future<void> showNaCoachTipSheet({

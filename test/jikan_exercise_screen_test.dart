@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/menus/numbers_menu.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:provider/provider.dart';
@@ -65,7 +65,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(find.text('You wrote the time correctly!'), findsOneWidget);
     expect(
       find.descendant(

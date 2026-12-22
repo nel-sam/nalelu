@@ -7,7 +7,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -38,7 +38,7 @@ void main() {
 
     expect(state.activeFormKey, 'present_negative');
     expect(find.text('1 / 2'), findsOneWidget);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tester
         .tap(find.byKey(const ValueKey('doushi-cell-present_positive')));
@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(completedCount, 1);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     // Both forms stay readable on the sheet, with kanji when there is one.
     for (final answer in ['会う (あう)', 'あわない']) {
       expect(

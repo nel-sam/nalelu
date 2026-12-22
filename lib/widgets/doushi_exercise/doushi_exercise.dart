@@ -8,7 +8,7 @@ import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
 import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:provider/provider.dart';
 
 class DoushiExercise extends StatefulWidget {
@@ -70,7 +70,7 @@ class _DoushiExerciseState extends State<DoushiExercise> {
               // A tap on the verb or question opens the answer. Around the
               // whole session, so the tip on where to type shows only on the
               // first verb.
-              body: CTapToAnswer(
+              body: NTapToAnswer(
                 child: SafeArea(
                   child: Consumer<ExerciseNavNotifier>(
                     builder: (context, navNotifier, child) {

@@ -6,15 +6,15 @@ import 'package:nalelu/widgets/menus/kanji_progress/kanji_detail_dialog.dart';
 import 'package:nalelu/widgets/shared/kanji_summary.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/kanji/kanji_exercise_state.dart';
 import 'package:nalelu/widgets/kanji.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class KanjiExerciseStateArea extends StatefulWidget {
@@ -51,7 +51,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
   bool _showReadings = true;
   bool _completionWritePending = false;
   late int _masteryCount;
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
   String? _lastFocusedKey;
 
   @override
@@ -139,10 +139,10 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
     leave();
   }
 
-  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
-  CAnswerField? get _hintTarget => widget.state.attempt
+  NAnswerField? get _hintTarget => widget.state.attempt
       .hintTarget(widget.state.answerFields, _lastFocusedKey);
 
   void _giveHint() {
@@ -169,9 +169,9 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
 
     setState(() => _masteryCount = completedPracticeCount.clamp(0, 3));
     final masteryMessage = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
-      CAttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
-      CAttemptOutcome.perfect => NA.t(
+      NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+      NAttemptOutcome.corrected => NA.t('corrected_mastery_unchanged'),
+      NAttemptOutcome.perfect => NA.t(
           'kanji_mastery_message',
           inserts: [_masteryCount.toString()],
         ),
@@ -183,7 +183,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       usedHint: attempt.usedHint,
       answers: [
         for (final answer in widget.state.kanji.phraseAnswers)
-          CRewardAnswer(
+          NRewardAnswer(
             label: answer.phraseParts.map((part) => part.text).join(),
             answer: answer.answer,
           ),

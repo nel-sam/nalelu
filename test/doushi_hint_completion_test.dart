@@ -7,7 +7,7 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -116,7 +116,7 @@ void main() {
 }
 
 bool _fieldHasFocus(WidgetTester tester) => tester
-    .state<CUniversalTextInputState>(find.byType(CUniversalTextInput))
+    .state<NUniversalTextInputState>(find.byType(NUniversalTextInput))
     .hasFocus;
 
 Future<DoushiExerciseState> _pumpArea(WidgetTester tester) async {

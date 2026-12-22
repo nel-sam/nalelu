@@ -5,8 +5,8 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nalelu/widgets/suuji_exercise/jikan_exercise/jikan_exercise_state_area.dart';
 
 void main() {
@@ -53,7 +53,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('時'), findsOneWidget);
-    expect(find.byType(CUniversalTextInput), findsNWidgets(3));
+    expect(find.byType(NUniversalTextInput), findsNWidgets(3));
     expect(find.byType(TextField), findsNWidgets(3));
     final unitBadge = find
         .ancestor(
@@ -74,14 +74,14 @@ void main() {
     final textField = tester.widget<TextField>(find.byType(TextField).first);
     expect(textField.style?.color, correctColor);
     expect(
-      find.descendant(of: hourField, matching: find.byType(CRewardCheckBadge)),
+      find.descendant(of: hourField, matching: find.byType(NRewardCheckBadge)),
       findsNothing,
     );
 
     await tester.enterText(find.byType(TextField).first, 'あい');
     await tester.pump();
     expect(
-      find.descendant(of: hourField, matching: find.byType(CRewardCheckBadge)),
+      find.descendant(of: hourField, matching: find.byType(NRewardCheckBadge)),
       findsOneWidget,
     );
 
@@ -92,7 +92,7 @@ void main() {
     expect(state.attempt.isHinted('minute'), isTrue);
     expect(state.userMin, 'う');
     expect(
-      find.descendant(of: minuteField, matching: find.byType(CRewardCheckBadge)),
+      find.descendant(of: minuteField, matching: find.byType(NRewardCheckBadge)),
       findsNothing,
     );
     expect(state.attempt.countsTowardMastery, isFalse);
@@ -138,8 +138,8 @@ void main() {
 
     expect(state.userHour, isEmpty);
     expect(state.userMin, 'うえ');
-    for (final input in tester.stateList<CUniversalTextInputState>(
-      find.byType(CUniversalTextInput),
+    for (final input in tester.stateList<NUniversalTextInputState>(
+      find.byType(NUniversalTextInput),
     )) {
       expect(input.hasFocus, isFalse);
     }

@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/lang_data/doushi.dart' show JWord;
 import 'package:nalelu/na_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
@@ -14,7 +14,7 @@ import 'package:nalelu/widgets/shared/exercise_actions.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:nalelu/widgets/shared/na_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DoushiExerciseStateArea extends StatefulWidget {
@@ -51,7 +51,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
   // One key per form: sharing one would carry the input's focus and state over
   // to the next form instead of replacing it.
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   List<DoushiPracticeForm> get _forms => widget.state.forms;
 
@@ -60,7 +60,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         orElse: () => _forms.first,
       );
 
-  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
   int get _completedFormCount => _forms.where(_isCorrect).length;
@@ -147,7 +147,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         value: widget.state.getUserInput(form.key),
         correctValues: widget.state.correctValues(form),
       ) ==
-      CUniversalTextInputStatus.correct;
+      NUniversalTextInputStatus.correct;
 
   void _selectForm(DoushiPracticeForm form) {
     final isCorrect = _isCorrect(form);
@@ -180,7 +180,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
 
     setState(() {
       widget.state.updateUserInput(form.key, value);
-      if (status == CUniversalTextInputStatus.correct) {
+      if (status == NUniversalTextInputStatus.correct) {
         final nextForm = _nextUnsolvedForm(form.key);
         if (nextForm != null) {
           widget.state.activeFormKey = nextForm.key;
@@ -192,7 +192,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
         }
       }
     });
-    if (status == CUniversalTextInputStatus.correct && _allFormsCorrect) {
+    if (status == NUniversalTextInputStatus.correct && _allFormsCorrect) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     _tryRecordCompletion();
@@ -243,9 +243,9 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     });
 
     final message = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
-      CAttemptOutcome.corrected => NA.t('doushi_imperfect_message'),
-      CAttemptOutcome.perfect => NA.t(
+      NAttemptOutcome.hinted => NA.t('hint_used_mastery_unchanged'),
+      NAttemptOutcome.corrected => NA.t('doushi_imperfect_message'),
+      NAttemptOutcome.perfect => NA.t(
           completedPracticeCount >= 3
               ? 'doushi_mastered_message'
               : 'doushi_complete_message',
@@ -262,7 +262,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
       usedHint: attempt.usedHint,
       answers: [
         for (final form in _forms)
-          CRewardAnswer(
+          NRewardAnswer(
             label: '${NA.t(form.isPositive ? 'positive' : 'negative')} '
                 '${NA.t(form.tenseKey)}',
             answer: _rewardAnswer(form.answer),

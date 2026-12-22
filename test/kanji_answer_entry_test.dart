@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_check_badge.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_check_badge.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
 const _inputKey = ValueKey('test-universal-text-input');
 
@@ -47,7 +47,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あいう');
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.byType(CRewardCheckBadge), findsOneWidget);
+    expect(find.byType(NRewardCheckBadge), findsOneWidget);
     expect(_dotColor(tester, 0), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 1), theme.colorScheme.tertiary);
     expect(_dotColor(tester, 2), theme.colorScheme.tertiary);
@@ -67,10 +67,10 @@ void main() {
       ),
     );
 
-    expect(find.byType(CRewardCheckBadge), findsOneWidget);
+    expect(find.byType(NRewardCheckBadge), findsOneWidget);
     final scaleTransition = tester.widget<ScaleTransition>(
       find.descendant(
-        of: find.byType(CRewardCheckBadge),
+        of: find.byType(NRewardCheckBadge),
         matching: find.byType(ScaleTransition),
       ),
     );
@@ -108,7 +108,7 @@ Widget _input({
   required ValueChanged<String> onChanged,
   bool usedHint = false,
 }) {
-  final attempt = CAnswerAttempt();
+  final attempt = NAnswerAttempt();
   if (usedHint) attempt.useHint('answer');
   return NaUniversalTextInputWrapper(
     key: _inputKey,

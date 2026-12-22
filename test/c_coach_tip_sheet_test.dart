@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 
 void main() {
   testWidgets('renders the tip, and the link closes it and opens the page',
@@ -19,9 +19,9 @@ void main() {
                 description: 'Use Sino numbers for the time.',
                 examplesTitle: 'Sino numbers',
                 examples: const [
-                  CCoachTipExample(number: '1', reading: 'いち'),
-                  CCoachTipExample(number: '2', reading: 'に'),
-                  CCoachTipExample(number: '3', reading: 'さん'),
+                  NCoachTipExample(number: '1', reading: 'いち'),
+                  NCoachTipExample(number: '2', reading: 'に'),
+                  NCoachTipExample(number: '3', reading: 'さん'),
                 ],
                 linkText: 'See the Number chart',
                 linkDestination: (_) => const Text('Number chart page'),
@@ -45,7 +45,7 @@ void main() {
     await tester.tap(find.text('See the Number chart'));
     await tester.pumpAndSettle();
     expect(find.text('Number chart page'), findsOneWidget);
-    expect(find.byType(CCoachTipSheet), findsNothing);
+    expect(find.byType(NCoachTipSheet), findsNothing);
 
     // Back from the chart lands on the page that showed the tip.
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -66,14 +66,14 @@ void main() {
       MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: CCoachTipSheet(
+          body: NCoachTipSheet(
             coachLabel: 'Coach tip',
             avatar: '師',
             title: 'Write the time in hiragana',
             description: 'For the hours, use Sino numbers.',
             examplesTitle: 'Sino numbers',
             examples: const [
-              CCoachTipExample(number: '1', reading: 'いち'),
+              NCoachTipExample(number: '1', reading: 'いち'),
             ],
             linkText: 'See the Number chart',
             linkDestination: (_) => const SizedBox(),
@@ -93,7 +93,7 @@ void main() {
 
     // The safe area is inside the sheet, so the inset is painted in the
     // sheet's color instead of showing the page through a gap.
-    expect(tester.getBottomLeft(find.byType(CCoachTipSheet)).dy, 844);
+    expect(tester.getBottomLeft(find.byType(NCoachTipSheet)).dy, 844);
     expect(
       tester.getBottomLeft(find.text('Got it')).dy,
       lessThanOrEqualTo(844 - 34),
@@ -120,16 +120,16 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 390,
-            child: CCoachTipSheet(
+            child: NCoachTipSheet(
               coachLabel: 'Coach tip',
               avatar: '師',
               title: 'Time',
               description: 'Use Sino numbers.',
               examplesTitle: 'Sino numbers',
               examples: const [
-                CCoachTipExample(number: '1', reading: 'いち'),
-                CCoachTipExample(number: '2', reading: 'に'),
-                CCoachTipExample(number: '3', reading: 'さん'),
+                NCoachTipExample(number: '1', reading: 'いち'),
+                NCoachTipExample(number: '2', reading: 'に'),
+                NCoachTipExample(number: '3', reading: 'さん'),
               ],
               linkText: 'See the Number chart',
               linkDestination: (_) => const SizedBox(),
@@ -181,9 +181,9 @@ void _showTip(BuildContext context) => showCoachTipSheet(
       description: 'Use native numbers.',
       examplesTitle: 'Native numbers',
       examples: const [
-        CCoachTipExample(number: '1', reading: 'ひとつ'),
-        CCoachTipExample(number: '2', reading: 'ふたつ'),
-        CCoachTipExample(number: '3', reading: 'みっつ'),
+        NCoachTipExample(number: '1', reading: 'ひとつ'),
+        NCoachTipExample(number: '2', reading: 'ふたつ'),
+        NCoachTipExample(number: '3', reading: 'みっつ'),
       ],
       linkText: 'See the Number chart',
       linkDestination: (_) => const SizedBox(),
