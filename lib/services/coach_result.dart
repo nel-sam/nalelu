@@ -3,7 +3,7 @@ import 'package:nalelu/lang_data/coach/coach_questions.dart';
 import 'package:nalelu/services/furigana_service.dart';
 
 /// One answered question, serialized as an item of the `Results` array
-/// sent to `POST /api/results`.
+/// sent to `POST /api/coach/analyze`.
 class CoachAnswer {
   final String question;
   final String correctAnswer;
@@ -36,7 +36,7 @@ class CoachAnswer {
       };
 }
 
-/// Response body of `POST /api/results`.
+/// Response body of `POST /api/coach/analyze`.
 class CoachFeedback {
   final List<FuriText> feedback;
 

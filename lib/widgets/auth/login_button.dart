@@ -1,9 +1,7 @@
 import 'dart:core';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/services/auth/token_storage.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
@@ -20,11 +18,8 @@ class LoginButton extends StatefulWidget {
 
 class _LoginButtonState extends State<LoginButton>
     with TickerProviderStateMixin {
-  final authService = AuthService();
-  final tokenStorage = TokenStorage();
   late AnimationController _pulseController;
   bool isLoading = false;
-  bool isLoggedIn = false;
 
   @override
   void initState() {
@@ -35,13 +30,16 @@ class _LoginButtonState extends State<LoginButton>
     )..repeat(reverse: true, count: 2);
   }
 
-  dynamic _logout(AuthNotifier authNotifier) async {
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _logout() async {
+    final auth = context.read<AuthNotifier>();
     final config = context.read<ConfigNotifier>();
-    if (mounted) {
-      setState(() {
-        isLoading = true;
-      });
-    }
+    setState(() => isLoading = true);
 
     // Reintroduce if we want the browser popup window to show and perform a
     // "real" logout with the auth provider. For now, we just clear the local tokens and state.
@@ -50,65 +48,43 @@ class _LoginButtonState extends State<LoginButton>
     //   await authService.performLogout(currentIdToken);
     // }
 
-    await tokenStorage.clearTokens();
+    await auth.logout();
     await config.load();
-    if (!mounted) return;
-
-    authNotifier.logout();
-
-    if (mounted) {
-      setState(() {
-        isLoggedIn = false;
-        isLoading = false;
-      });
-    }
+    if (mounted) setState(() => isLoading = false);
   }
 
-  dynamic _login(AuthNotifier authNotifier) async {
+  Future<void> _login() async {
+    final auth = context.read<AuthNotifier>();
     final config = context.read<ConfigNotifier>();
-    if (mounted) {
-      setState(() {
-        isLoading = true;
-      });
+    // Read before the await: the context may be gone afterwards.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() => isLoading = true);
+
+    final bool loggedIn;
+    try {
+      loggedIn = await auth.login();
+    } catch (error) {
+      // Entra, the network or the keychain failed. Stay logged out and say so.
+      debugPrint('Login failed: ${error.runtimeType}');
+      if (mounted) setState(() => isLoading = false);
+      messenger?.showSnackBar(SnackBar(content: Text(NA.t('login_failed'))));
+      return;
     }
 
-    final tokens = await authService.performOAuthLogin();
-
-    if (!mounted) return;
-
-    await tokenStorage.saveTokens(tokens);
-    // The tokens are empty when the user cancels the login.
-    if (tokens.accessToken.isNotEmpty) await config.load();
-    if (!mounted) return;
-
-    authNotifier.login(
-      idToken: tokens.idToken,
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
-    );
-
-    if (mounted) {
-      setState(() {
-        isLoggedIn = true;
-        isLoading = false;
-      });
+    // The user closed the sign-in page: still logged out.
+    if (!loggedIn) {
+      if (mounted) setState(() => isLoading = false);
+      return;
     }
 
-    if (widget.onLogin != null) {
-      widget.onLogin!();
-    }
+    await config.load();
+    if (mounted) setState(() => isLoading = false);
+    widget.onLogin?.call();
   }
 
-  Future<({bool isLoggedIn})> _initialize() async {
-    final result = await AuthService().verifyAuth();
-    return (isLoggedIn: result);
-  }
-
-  Widget _buildButton(AuthNotifier authNotifier, bool isLoggedIn) {
+  Widget _buildButton(bool isLoggedIn) {
     final button = ElevatedButton(
-      onPressed: isLoading
-          ? null
-          : () => isLoggedIn ? _logout(authNotifier) : _login(authNotifier),
+      onPressed: isLoading ? null : () => isLoggedIn ? _logout() : _login(),
       style: ElevatedButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
         foregroundColor: Theme.of(context).colorScheme.primary,
@@ -151,23 +127,8 @@ class _LoginButtonState extends State<LoginButton>
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: ((context) => AuthNotifier()),
-      child: Consumer<AuthNotifier>(
-        builder: (context, authNotifier, child) {
-          return FutureBuilder<({bool isLoggedIn})>(
-            future: _initialize(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const NSpinner();
-              }
-
-              isLoggedIn = snapshot.data?.isLoggedIn ?? false;
-              return _buildButton(authNotifier, isLoggedIn);
-            },
-          );
-        },
-      ),
-    );
+    final auth = context.watch<AuthNotifier>();
+    if (!auth.isLoaded) return const NSpinner();
+    return _buildButton(auth.isLoggedIn);
   }
 }

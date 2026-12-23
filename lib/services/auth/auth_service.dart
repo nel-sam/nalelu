@@ -20,9 +20,14 @@ class AuthService {
     'offline_access',
   ];
 
-  Future<TokenCollection> performOAuthLogin() async {
+  /// Signs the user in through the browser. Null when the user cancels.
+  ///
+  /// Throws when Entra sends no access or refresh token: without a refresh
+  /// token the session would end as soon as the access token expires.
+  Future<TokenCollection?> performOAuthLogin() async {
+    final AuthorizationTokenResponse result;
     try {
-      final result = await appAuth.authorizeAndExchangeCode(
+      result = await appAuth.authorizeAndExchangeCode(
         AuthorizationTokenRequest(
           clientId,
           redirectUrl,
@@ -35,19 +40,21 @@ class AuthService {
               ExternalUserAgent.ephemeralAsWebAuthenticationSession,
         ),
       );
-
-      return TokenCollection(
-        idToken: result.idToken ?? '',
-        accessToken: result.accessToken ?? '',
-        refreshToken: result.refreshToken ?? '',
-      );
     } on FlutterAppAuthUserCancelledException {
-      // No need to do anything when the user cancels
-    } catch (e) {
-      rethrow;
+      return null;
     }
 
-    return TokenCollection(idToken: '', accessToken: '', refreshToken: '');
+    final accessToken = result.accessToken;
+    final refreshToken = result.refreshToken;
+    if (accessToken == null || refreshToken == null) {
+      throw StateError('Entra sent no access or refresh token.');
+    }
+
+    return TokenCollection(
+      idToken: result.idToken ?? '',
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
   }
 
   Future<EndSessionResponse> performLogout(String currentIdToken) async {

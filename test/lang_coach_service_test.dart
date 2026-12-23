@@ -30,7 +30,7 @@ void main() {
       late Map<String, dynamic> sentBody;
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/api/results');
+        expect(request.url.path, '/api/coach/analyze');
         expect(request.headers['content-type'], startsWith('application/json'));
         sentBody = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response(
@@ -57,6 +57,7 @@ void main() {
         ['Focus ', 'on ', 'は.'],
       );
       expect(sentBody, {
+        'App': 'nalelu',
         'TargetLanguage': 'JP',
         'NativeLanguage': 'ES',
         'Results': [

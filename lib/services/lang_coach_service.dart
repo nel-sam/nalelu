@@ -51,8 +51,9 @@ class LangCoachService {
     required String nativeLanguage,
     String targetLanguage = 'JP',
   }) async {
-    final uri = Uri.parse('$baseUrl/api/results');
+    final uri = Uri.parse('$baseUrl/api/coach/analyze');
     final body = jsonEncode({
+      'App': 'nalelu',
       'TargetLanguage': targetLanguage,
       'NativeLanguage': nativeLanguage,
       'Results': answers.map((a) => a.toJson()).toList(),

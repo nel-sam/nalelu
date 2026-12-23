@@ -110,6 +110,28 @@ void main() {
     expect(stored, isEmpty);
   });
 
+  test('a cancelled login returns null and stores nothing', () async {
+    messenger.setMockMethodCallHandler(
+      _appAuthChannel,
+      (_) async => throw PlatformException(
+        code: 'authorize_and_exchange_code_failed',
+        details: {'user_did_cancel': 'true'},
+      ),
+    );
+
+    expect(await AuthService().performOAuthLogin(), isNull);
+    expect(stored, isEmpty);
+  });
+
+  test('a login without a refresh token fails', () async {
+    messenger.setMockMethodCallHandler(
+      _appAuthChannel,
+      (_) async => {'idToken': 'id', 'accessToken': valid},
+    );
+
+    await expectLater(AuthService().performOAuthLogin(), throwsStateError);
+  });
+
   test('there is no session without a refresh token', () async {
     stored['access_token'] = valid;
 

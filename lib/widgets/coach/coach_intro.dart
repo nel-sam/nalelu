@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
 import 'package:provider/provider.dart';
@@ -9,11 +9,6 @@ class CoachIntro extends StatelessWidget {
   final VoidCallback onNext;
 
   const CoachIntro({super.key, required this.onNext});
-
-  Future<({bool isLoggedIn})> _initialize() async {
-    final result = await AuthService().verifyAuth();
-    return (isLoggedIn: result);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,30 +43,21 @@ class CoachIntro extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: NA.fontStyleNormal(context),
               ),
-              if (config.enableAuth)
-                FutureBuilder<({bool isLoggedIn})>(
-                  future: _initialize(),
-                  builder: (context, snapshot) {
-                    final isLoggedIn = snapshot.data?.isLoggedIn ?? false;
-
-                    if (isLoggedIn) {
-                      return SizedBox();
-                    }
-
-                    return Expanded(
-                      child: Column(
-                        children: [
-                          const Spacer(),
-                          Text(
-                            NA.t('coach_login_suggestion'),
-                            textAlign: TextAlign.center,
-                            style: NA.fontStyleNormal(context),
-                          ),
-                          LoginButton(),
-                        ],
+              if (config.enableAuth &&
+                  !context
+                      .select<AuthNotifier, bool>((auth) => auth.isLoggedIn))
+                Expanded(
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      Text(
+                        NA.t('coach_login_suggestion'),
+                        textAlign: TextAlign.center,
+                        style: NA.fontStyleNormal(context),
                       ),
-                    );
-                  },
+                      LoginButton(),
+                    ],
+                  ),
                 ),
               const Spacer(),
               FilledButton.icon(

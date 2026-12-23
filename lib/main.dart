@@ -10,8 +10,8 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/guidance_flags.dart';
-import 'package:nalelu/services/auth/auth_service.dart';
 import 'package:nalelu/services/config_service.dart';
+import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/keyboard_message_page.dart';
 import 'package:nalelu/widgets/login_page.dart';
@@ -59,6 +59,7 @@ class NaleluApp extends StatelessWidget {
     super.key,
     this.showAds = true,
     this.configService,
+    this.authNotifier,
   });
 
   /// Integration tests turn ads off so they never request real ads.
@@ -67,10 +68,20 @@ class NaleluApp extends StatelessWidget {
   /// Defaults to the remote config service.
   final ConfigService? configService;
 
+  /// Defaults to the real Entra sign-in.
+  final AuthNotifier? authNotifier;
+
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ConfigNotifier(configService: configService)..load(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => ConfigNotifier(configService: configService)..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => (authNotifier ?? AuthNotifier())..load(),
+        ),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: appName,
@@ -115,11 +126,8 @@ class NaleluApp extends StatelessWidget {
 }
 
 class _NaleluHomePageState extends State<NaleluHomePage> {
-  Future<({bool isFirstTime, bool isLoggedIn})> _initialize() async {
-    final isFirstTime = await getIsFirstTimeSetting();
-    final isLoggedIn = await AuthService().verifyAuth();
-    return (isFirstTime: isFirstTime, isLoggedIn: isLoggedIn);
-  }
+  // Read once: build runs again whenever the config or login changes.
+  Future<bool> _isFirstTime = getIsFirstTimeSetting();
 
   bool _showLoginBanner = false;
   bool _enteredMainMenu = false;
@@ -133,12 +141,15 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Only these two: any other config change would restart _initialize below.
-    final isLoaded = context
-        .select<ConfigNotifier, bool>((config) => config.state.isLoaded);
+    final isConfigLoaded =
+        context.select<ConfigNotifier, bool>((config) => config.state.isLoaded);
+    final isAuthLoaded =
+        context.select<AuthNotifier, bool>((auth) => auth.isLoaded);
+    final isLoggedIn =
+        context.select<AuthNotifier, bool>((auth) => auth.isLoggedIn);
     final enableAuth = context.select<ConfigNotifier, bool>(
         (config) => config.state.config.enableAuth);
-    if (!isLoaded) {
+    if (!isConfigLoaded || !isAuthLoaded) {
       return const NSpinner();
     }
 
@@ -152,16 +163,15 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
       );
     }
 
-    return FutureBuilder<({bool isFirstTime, bool isLoggedIn})>(
-      future: _initialize(),
+    return FutureBuilder<bool>(
+      future: _isFirstTime,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const NSpinner();
           }
 
-          final isFirstTime = snapshot.data!.isFirstTime;
-          final isLoggedIn = snapshot.data!.isLoggedIn;
+          final isFirstTime = snapshot.data ?? true;
 
           if (isFirstTime) {
             return KeyboardMessage(
@@ -172,6 +182,7 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
                 await setFirstTimeSetting();
                 if (!context.mounted) return;
                 setState(() {
+                  _isFirstTime = Future.value(false);
                   _showLoginBanner = true;
                 });
               },
