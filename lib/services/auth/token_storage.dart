@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:nalelu/services/auth/token_collection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenKeys {
   static const idToken = 'id_token';
@@ -9,6 +10,23 @@ class TokenKeys {
 
 class TokenStorage {
   final _storage = const FlutterSecureStorage();
+
+  /// Set in SharedPreferences once this install has checked for old tokens.
+  static const installCheckedKey = 'auth_install_checked';
+
+  /// Deletes tokens left behind by an earlier install of the app.
+  ///
+  /// iOS keeps the keychain when the app is deleted, but not SharedPreferences.
+  /// So no flag in SharedPreferences means a fresh install, and any tokens in
+  /// the keychain belong to an old session (maybe a deleted account).
+  /// Run before anything reads a token.
+  Future<void> clearIfReinstalled() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool(installCheckedKey) ?? false) return;
+
+    await clearTokens();
+    await preferences.setBool(installCheckedKey, true);
+  }
 
   Future<void> saveTokens(TokenCollection tokens) async {
     await _storage.write(

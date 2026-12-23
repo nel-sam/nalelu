@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:http/http.dart' as http;
 import 'package:nalelu/services/auth/token_collection.dart';
 import 'package:nalelu/services/auth/token_storage.dart';
 
@@ -25,17 +27,21 @@ class AuthService {
   /// Throws when Entra sends no access or refresh token: without a refresh
   /// token the session would end as soon as the access token expires.
   Future<TokenCollection?> performOAuthLogin() async {
+    final configuration = await _serviceConfiguration();
     final AuthorizationTokenResponse result;
     try {
       result = await appAuth.authorizeAndExchangeCode(
         AuthorizationTokenRequest(
           clientId,
           redirectUrl,
-          discoveryUrl: discoveryUrl,
+          serviceConfiguration: configuration,
           scopes: _scopes,
-          promptValues: [
-            'login'
-          ], // Breaks SSO. Entra ID defaults to proper SSO otherwise
+          // Logout only forgets the tokens on the phone: Entra won't send the
+          // browser back to a nalelu:// address after its own logout. So on
+          // Android, where Chrome keeps Entra's session, it would sign the last
+          // user in again. The account picker lets the user choose, or use
+          // another account. iOS keeps no session, so the picker never shows.
+          promptValues: const ['select_account'],
           externalUserAgent:
               ExternalUserAgent.ephemeralAsWebAuthenticationSession,
         ),
@@ -55,29 +61,6 @@ class AuthService {
       accessToken: accessToken,
       refreshToken: refreshToken,
     );
-  }
-
-  Future<EndSessionResponse> performLogout(String currentIdToken) async {
-    try {
-      final loginHint = _readStringClaim(currentIdToken, 'login_hint');
-
-      final response = await appAuth.endSession(EndSessionRequest(
-        idTokenHint: currentIdToken,
-        discoveryUrl: discoveryUrl,
-        postLogoutRedirectUrl: redirectUrl,
-        additionalParameters:
-            loginHint.isEmpty ? null : {'logout_hint': loginHint},
-      ));
-
-      await TokenStorage().clearTokens();
-      return response;
-    } on FlutterAppAuthUserCancelledException {
-      // No need to do anything when the user cancels
-    } catch (e) {
-      rethrow;
-    }
-
-    return EndSessionResponse(null);
   }
 
   /// Whether there is a session. A refresh token is enough: an expired access
@@ -113,12 +96,74 @@ class AuthService {
 
   static Future<String?>? _refresh;
 
+  /// Entra's endpoints, read from [discoveryUrl] once per app run.
+  static Future<AuthorizationServiceConfiguration>? _configuration;
+
+  /// Lets tests skip the real discovery document.
+  @visibleForTesting
+  static set debugConfiguration(AuthorizationServiceConfiguration? value) =>
+      _configuration = value == null ? null : Future.value(value);
+
+  /// Makes the HTTP client that fetches the discovery document.
+  @visibleForTesting
+  static http.Client Function() debugHttpClient = http.Client.new;
+
+  /// Read here, not by the plugin, so a network that hangs (like broken DNS)
+  /// fails after 15 seconds. The plugin's own fetch can wait forever, and the
+  /// login spinner with it.
+  Future<AuthorizationServiceConfiguration> _serviceConfiguration() async {
+    final cached = _configuration;
+    if (cached != null) return cached;
+
+    final fetch = _fetchConfiguration();
+    _configuration = fetch; // Callers at the same time share one fetch.
+    try {
+      return await fetch;
+    } catch (_) {
+      _configuration = null; // Try again next time.
+      rethrow;
+    }
+  }
+
+  Future<AuthorizationServiceConfiguration> _fetchConfiguration() async {
+    final client = debugHttpClient();
+    try {
+      final response = await client
+          .get(Uri.parse(discoveryUrl))
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw http.ClientException(
+            'Discovery failed with ${response.statusCode}');
+      }
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      return AuthorizationServiceConfiguration(
+        authorizationEndpoint: json['authorization_endpoint'] as String,
+        tokenEndpoint: json['token_endpoint'] as String,
+        endSessionEndpoint: json['end_session_endpoint'] as String?,
+      );
+    } finally {
+      client.close();
+    }
+  }
+
+  static final _sessionEnded = StreamController<void>.broadcast();
+
+  /// Fires when the stored session is cleared from outside a logout: the
+  /// server rejected the refresh token, or the API rejected the account.
+  static Stream<void> get sessionEnded => _sessionEnded.stream;
+
+  /// Clears the stored tokens and tells [sessionEnded] listeners.
+  Future<void> forgetSession() async {
+    await TokenStorage().clearTokens();
+    _sessionEnded.add(null);
+  }
+
   Future<String?> _refreshTokens(TokenCollection tokens) async {
     try {
       final result = await appAuth.token(TokenRequest(
         clientId,
         redirectUrl,
-        discoveryUrl: discoveryUrl,
+        serviceConfiguration: await _serviceConfiguration(),
         refreshToken: tokens.refreshToken,
         scopes: _scopes,
       ));
@@ -137,7 +182,7 @@ class AuthService {
       if (e.platformErrorDetails.error ==
               FlutterAppAuthOAuthError.invalidGrant &&
           await _isStillCurrent(tokens)) {
-        await TokenStorage().clearTokens();
+        await forgetSession();
       }
       rethrow;
     }
@@ -147,16 +192,6 @@ class AuthService {
   Future<bool> _isStillCurrent(TokenCollection tokens) async {
     final stored = await TokenStorage().getStoredTokens();
     return stored?.refreshToken == tokens.refreshToken;
-  }
-
-  String _readStringClaim(String token, String claimKey) {
-    try {
-      final json = _decodeToken(token);
-      final claim = json[claimKey].toString();
-      return claim;
-    } catch (e) {
-      rethrow;
-    }
   }
 
   Map<String, dynamic> _decodeToken(String token) {

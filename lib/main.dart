@@ -10,6 +10,7 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/guidance_flags.dart';
+import 'package:nalelu/services/auth/token_storage.dart';
 import 'package:nalelu/services/config_service.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
@@ -23,8 +24,15 @@ import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before runApp: the config load and the login state both read tokens.
+  try {
+    await TokenStorage().clearIfReinstalled();
+  } catch (error) {
+    // Never block the app from starting; the old session stays at worst.
+    debugPrint('Install check failed: ${error.runtimeType}');
+  }
   // One-time guidance counts as seen until this loads, a moment after launch.
   unawaited(GuidanceFlags.load());
   MobileAds.instance.initialize();
@@ -157,9 +165,11 @@ class _NaleluHomePageState extends State<NaleluHomePage> {
       return MainMenu();
     }
 
-    if (_showLoginBanner && enableAuth) {
+    // Logged in already (or just now, from this page): straight to the menu.
+    if (_showLoginBanner && enableAuth && !isLoggedIn) {
       return LoginPage(
         onSkip: _openMainMenu,
+        onLogin: _openMainMenu,
       );
     }
 

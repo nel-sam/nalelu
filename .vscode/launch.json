@@ -19,6 +19,8 @@
       "type": "dart",
       "flutterMode": "debug",
       "emulatorId": "Pixel6Android16SDK36",
+      // localhost:5030 on the emulator is the emulator itself; this forwards it to the Mac.
+      "preLaunchTask": "Forward API port to Android emulator",
       "toolArgs": [
         "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
       ]

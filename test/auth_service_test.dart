@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:nalelu/services/auth/auth_service.dart';
 
 const _secureStorageChannel =
@@ -130,6 +134,91 @@ void main() {
     );
 
     await expectLater(AuthService().performOAuthLogin(), throwsStateError);
+  });
+
+  group('discovery', () {
+    const discovery = {
+      'authorization_endpoint': 'https://entra.test/authorize',
+      'token_endpoint': 'https://entra.test/token',
+      'end_session_endpoint': 'https://entra.test/logout',
+    };
+    final signIns = <Map>[];
+
+    setUp(() {
+      signIns.clear();
+      AuthService.debugConfiguration = null;
+      messenger.setMockMethodCallHandler(_appAuthChannel, (call) async {
+        signIns.add(call.arguments as Map);
+        return {
+          'accessToken': valid,
+          'refreshToken': 'refresh',
+          'idToken': 'id',
+        };
+      });
+    });
+    tearDown(() {
+      AuthService.debugHttpClient = http.Client.new;
+      AuthService.debugConfiguration = const AuthorizationServiceConfiguration(
+        authorizationEndpoint: 'https://login.test/authorize',
+        tokenEndpoint: 'https://login.test/token',
+        endSessionEndpoint: 'https://login.test/logout',
+      );
+    });
+
+    testWidgets('a network that hangs fails the login after 15 seconds',
+        (tester) async {
+      AuthService.debugHttpClient =
+          () => MockClient((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      AuthService().performOAuthLogin().catchError((Object error) {
+        failure = error;
+        return null;
+      });
+      await tester.pump(const Duration(seconds: 14));
+      expect(failure, isNull);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(failure, isA<TimeoutException>());
+      expect(signIns, isEmpty);
+    });
+
+    test('the endpoints are read once and given to the sign-in', () async {
+      var fetches = 0;
+      AuthService.debugHttpClient = () => MockClient((_) async {
+            fetches++;
+            return http.Response(jsonEncode(discovery), 200);
+          });
+
+      await AuthService().performOAuthLogin();
+      await AuthService().performOAuthLogin();
+
+      expect(fetches, 1);
+      // After a logout Entra may still know the user: let them choose.
+      expect(signIns.first['promptValues'], ['select_account']);
+      expect(signIns.first['serviceConfiguration'], {
+        'authorizationEndpoint': 'https://entra.test/authorize',
+        'tokenEndpoint': 'https://entra.test/token',
+        'endSessionEndpoint': 'https://entra.test/logout',
+      });
+    });
+
+    test('a failed read is tried again next time', () async {
+      var fetches = 0;
+      AuthService.debugHttpClient = () => MockClient((_) async {
+            fetches++;
+            return fetches == 1
+                ? http.Response('', 503)
+                : http.Response(jsonEncode(discovery), 200);
+          });
+
+      await expectLater(
+        AuthService().performOAuthLogin(),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(await AuthService().performOAuthLogin(), isNotNull);
+      expect(fetches, 2);
+    });
   });
 
   test('there is no session without a refresh token', () async {

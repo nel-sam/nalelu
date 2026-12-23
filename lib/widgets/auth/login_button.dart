@@ -41,13 +41,6 @@ class _LoginButtonState extends State<LoginButton>
     final config = context.read<ConfigNotifier>();
     setState(() => isLoading = true);
 
-    // Reintroduce if we want the browser popup window to show and perform a
-    // "real" logout with the auth provider. For now, we just clear the local tokens and state.
-    // final currentIdToken = authNotifier.state.idToken;
-    // if (currentIdToken.isNotEmpty) {
-    //   await authService.performLogout(currentIdToken);
-    // }
-
     await auth.logout();
     await config.load();
     if (mounted) setState(() => isLoading = false);

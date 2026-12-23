@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/config_service.dart';
+import 'package:nalelu/services/auth/account_service.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
@@ -103,7 +104,9 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: config),
-          ChangeNotifierProvider(create: (_) => AuthNotifier()..load()),
+          ChangeNotifierProvider(
+              create: (_) =>
+                  AuthNotifier(accountService: _noAccounts())..load()),
         ],
         child: MaterialApp(
           locale: const Locale('en', 'US'),
@@ -127,3 +130,9 @@ void main() {
     expect(find.text(NA.t('coach_login_suggestion')), findsNothing);
   });
 }
+
+/// An API with accounts switched off, so /api/me is never really called.
+AccountService _noAccounts() => AccountService(
+      client: MockClient((_) async => http.Response('', 503)),
+      baseUrl: 'https://api.test',
+    );

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/config_service.dart';
+import 'package:nalelu/services/auth/account_service.dart';
 import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
@@ -18,8 +19,7 @@ import 'package:provider/provider.dart';
 
 const _secureStorageChannel =
     MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
-const _appAuthChannel =
-    MethodChannel('crossingthestreams.io/flutter_appauth');
+const _appAuthChannel = MethodChannel('crossingthestreams.io/flutter_appauth');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,10 +27,9 @@ void main() {
   testWidgets('login and logout load the config again for that user',
       (tester) async {
     final payload = base64Url.encode(utf8.encode(jsonEncode({
-      'exp': DateTime.now()
-              .add(const Duration(hours: 1))
-              .millisecondsSinceEpoch ~/
-          1000,
+      'exp':
+          DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
+              1000,
     })));
     final accessToken = 'header.$payload.signature';
 
@@ -86,7 +85,9 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: config),
-          ChangeNotifierProvider(create: (_) => AuthNotifier()..load()),
+          ChangeNotifierProvider(
+              create: (_) =>
+                  AuthNotifier(accountService: _noAccounts())..load()),
         ],
         child: MaterialApp(
           theme: naleluLightTheme,
@@ -190,7 +191,8 @@ Future<Map<String, String>> _pumpLoggedOutButton(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: config),
-        ChangeNotifierProvider(create: (_) => AuthNotifier()..load()),
+        ChangeNotifierProvider(
+            create: (_) => AuthNotifier(accountService: _noAccounts())..load()),
       ],
       child: MaterialApp(
         theme: naleluLightTheme,
@@ -213,3 +215,9 @@ Future<void> _pump(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+/// An API with accounts switched off, so /api/me is never really called.
+AccountService _noAccounts() => AccountService(
+      client: MockClient((_) async => http.Response('', 503)),
+      baseUrl: 'https://api.test',
+    );
