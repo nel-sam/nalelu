@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 
 const masteryThreshold = 3;
 
@@ -15,6 +16,14 @@ class NAIcons {
   static IconData numbers = Icons.widgets_outlined;
   static IconData verbs = Icons.nordic_walking_outlined;
 }
+
+/// nalelu's OAuth application in Clerk (public client, PKCE).
+const naleluAuthConfig = NAuthConfig(
+  clientId: 'MXZOtIZgZtMe2fIl',
+  redirectUrl: 'nalelu://auth/',
+  discoveryUrl:
+      'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
+);
 
 /// Sent to the API config, which returns this app's study tuning.
 const String configAppId = 'nalelu';

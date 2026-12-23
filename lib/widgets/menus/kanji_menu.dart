@@ -25,11 +25,8 @@ class _KanjiMenuState extends State<KanjiMenu> {
   void initState() {
     super.initState();
     _storeFuture = KanjiStudyStore.load(
-      premiumLevels: context
-          .read<ConfigNotifier>()
-          .state
-          .config
-          .enablePremiumLevels,
+      premiumLevels:
+          context.read<ConfigNotifier>().state.config.enablePremiumLevels,
     );
   }
 

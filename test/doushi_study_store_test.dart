@@ -23,7 +23,8 @@ void main() {
     expect(store.completedPracticeCount('話す'), 0);
   });
 
-  test('a verb stays new until it has a result, and masters after three '
+  test(
+      'a verb stays new until it has a result, and masters after three '
       'perfect completions', () async {
     var store = await DoushiStudyStore.load();
 
@@ -103,5 +104,20 @@ void main() {
     });
 
     await expectLater(DoushiStudyStore.load(), throwsFormatException);
+  });
+
+  test('the sync reads and restores the same saved progress', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final store = await DoushiStudyStore.load();
+    await store.recordResult('会う', StudyResult.hinted);
+    expect(DoushiStudyStore.book.read(preferences).items['会う']?.recentResults,
+        [StudyResult.hinted]);
+
+    await DoushiStudyStore.book.write(preferences, {
+      '話す': ItemProgress.none.record(StudyResult.perfect, DateTime.utc(2026)),
+    });
+    final restored = await DoushiStudyStore.load();
+    expect(restored.completedPracticeCount('話す'), 1);
+    expect(restored.completedPracticeCount('会う'), 0);
   });
 }

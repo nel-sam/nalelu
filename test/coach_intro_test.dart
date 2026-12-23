@@ -11,11 +11,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/services/config_service.dart';
-import 'package:nalelu/services/auth/account_service.dart';
-import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
 import 'package:nalelu/widgets/coach/coach_intro.dart';
+import 'package:nrs_flutter_lib/auth/n_account_service.dart';
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:provider/provider.dart';
 
 const _secureStorageChannel =
@@ -106,7 +107,7 @@ void main() {
           ChangeNotifierProvider.value(value: config),
           ChangeNotifierProvider(
               create: (_) =>
-                  AuthNotifier(accountService: _noAccounts())..load()),
+                  NAuthNotifier(accountService: _noAccounts())..load()),
         ],
         child: MaterialApp(
           locale: const Locale('en', 'US'),
@@ -132,7 +133,9 @@ void main() {
 }
 
 /// An API with accounts switched off, so /api/me is never really called.
-AccountService _noAccounts() => AccountService(
-      client: MockClient((_) async => http.Response('', 503)),
-      baseUrl: 'https://api.test',
+NAccountService _noAccounts() => NAccountService(
+      api: NApiClient(
+        client: MockClient((_) async => http.Response('', 503)),
+        baseUrl: 'https://api.test',
+      ),
     );

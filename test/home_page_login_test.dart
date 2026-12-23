@@ -11,12 +11,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/main.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/services/auth/account_service.dart';
 import 'package:nalelu/services/config_service.dart';
-import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/login_page.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
+import 'package:nrs_flutter_lib/auth/n_account_service.dart';
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -72,10 +73,12 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: config),
           ChangeNotifierProvider(
-            create: (_) => AuthNotifier(
-              accountService: AccountService(
-                client: MockClient((_) async => http.Response('', 503)),
-                baseUrl: 'https://api.test',
+            create: (_) => NAuthNotifier(
+              accountService: NAccountService(
+                api: NApiClient(
+                  client: MockClient((_) async => http.Response('', 503)),
+                  baseUrl: 'https://api.test',
+                ),
               ),
             )..load(),
           ),

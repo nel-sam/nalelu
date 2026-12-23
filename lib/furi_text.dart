@@ -4,9 +4,18 @@ class FuriText {
   final bool emphasize;
   final bool boldText;
 
-  FuriText({required this.text, this.furigana = '', this.emphasize = false, this.boldText = false});
+  FuriText(
+      {required this.text,
+      this.furigana = '',
+      this.emphasize = false,
+      this.boldText = false});
   Map<String, dynamic> toJson() {
-    return {'text': text, 'furigana': furigana, 'emphasize': emphasize, 'boldText': boldText};
+    return {
+      'text': text,
+      'furigana': furigana,
+      'emphasize': emphasize,
+      'boldText': boldText
+    };
   }
 
   factory FuriText.fromJson(Map<String, dynamic> json) {

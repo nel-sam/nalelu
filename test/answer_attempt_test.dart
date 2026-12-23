@@ -85,7 +85,7 @@ void main() {
     expect(restored.isHinted('a'), isTrue);
     expect(restored.hadIncorrectAnswer, isTrue);
     expect(restored.completionHandled, isTrue);
-    expect(
-        () => NAnswerAttempt.fromJson({'hintedKeys': 1}), throwsFormatException);
+    expect(() => NAnswerAttempt.fromJson({'hintedKeys': 1}),
+        throwsFormatException);
   });
 }

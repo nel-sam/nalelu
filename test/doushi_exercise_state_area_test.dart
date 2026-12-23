@@ -28,8 +28,8 @@ void main() {
       tester,
       state,
       onResult: (result) async => ItemProgress(
-                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
-              ),
+        perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+      ),
       onNextVerb: () => movedToNextVerb = true,
     );
 
@@ -102,8 +102,8 @@ Future<void> _pumpExercise(
             state: state,
             masteryCount: 0,
             isLastVerb: true,
-            onResult: onResult ??
-                (_) async => const ItemProgress(perfectCount: 1),
+            onResult:
+                onResult ?? (_) async => const ItemProgress(perfectCount: 1),
             onPrevious: () {},
             onNextVerb: onNextVerb,
           ),

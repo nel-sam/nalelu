@@ -1,9 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as Http;
-import 'package:nalelu/constants.dart';
-import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:http/http.dart' as http;
 import 'package:nalelu/services/coach_result.dart';
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 
 class LangCoachException implements Exception {
   final String message;
@@ -15,15 +14,13 @@ class LangCoachException implements Exception {
 }
 
 class LangCoachService {
-  final Http.Client client;
-  final String baseUrl;
+  LangCoachService({http.Client? client, String? baseUrl})
+      : _api = NApiClient(client: client, baseUrl: baseUrl);
 
-  LangCoachService({Http.Client? client, String? baseUrl})
-      : client = client ?? Http.Client(),
-        baseUrl = baseUrl ?? langCoachApiHost;
+  final NApiClient _api;
 
   void dispose() {
-    client.close();
+    _api.close();
   }
 
   // TODO: change this to just get a list of tested-abilities to include
@@ -51,51 +48,33 @@ class LangCoachService {
     required String nativeLanguage,
     String targetLanguage = 'JP',
   }) async {
-    final uri = Uri.parse('$baseUrl/api/coach/analyze');
-    final body = jsonEncode({
+    const path = 'api/coach/analyze';
+    final body = {
       'App': 'nalelu',
       'TargetLanguage': targetLanguage,
       'NativeLanguage': nativeLanguage,
       'Results': answers.map((a) => a.toJson()).toList(),
-    });
+    };
 
     final decoded = await _send(
-      () async => client.post(uri, headers: await _getHeaders(), body: body),
-      timeout: const Duration(seconds: 60),
+      () => _api.post(path, body: body, timeout: const Duration(seconds: 60)),
     );
 
     if (decoded is! Map<String, dynamic>) {
-      throw LangCoachException('POST $uri: expected a JSON object');
+      throw LangCoachException('POST $path: expected a JSON object');
     }
 
     return CoachFeedback.fromJson(decoded);
   }
 
-  static Future<Map<String, String>> _getHeaders() async {
-    final accessToken = await AuthService().getAccessToken();
-
-    final headers = {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    };
-
-    if (accessToken != null) {
-      headers['Authorization'] = 'Bearer $accessToken';
-    }
-
-    return headers;
-  }
-
-  /// Runs [request], enforces a timeout, checks for a 2xx status and decodes
-  /// the UTF-8 JSON body. Every endpoint goes through here so connection
-  /// errors and bad statuses surface as a single [LangCoachException].
-  Future<dynamic> _send(
-    Future<Http.Response> Function() request, {
-    Duration timeout = const Duration(seconds: 60),
-  }) async {
-    final Http.Response response;
+  /// Runs [request] (which has its own timeout), checks for a 2xx status and
+  /// decodes the UTF-8 JSON body. Every endpoint goes through here so
+  /// connection errors and bad statuses surface as a single
+  /// [LangCoachException].
+  Future<dynamic> _send(Future<http.Response> Function() request) async {
+    final http.Response response;
     try {
-      response = await request().timeout(timeout);
+      response = await request();
     } catch (e) {
       // TODO: do not let this result in showing the user "LangCoachException: Could not ..."
       throw LangCoachException('Could not reach the server');

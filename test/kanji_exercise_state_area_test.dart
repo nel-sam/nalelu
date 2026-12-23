@@ -75,7 +75,8 @@ void main() {
               masteryCount: 0,
               isLastKanji: true,
               onResult: (result) async => ItemProgress(
-                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+                perfectCount:
+                    (results..add(result)).where((r) => r.isPerfect).length,
               ),
               onPrevious: () {},
               onNext: () {},

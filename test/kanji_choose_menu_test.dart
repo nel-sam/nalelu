@@ -34,8 +34,7 @@ void main() {
       final learnedTwice = kanji[2].kanji;
       final masteredKanji = kanji[3].kanji;
 
-      await store.recordResult(
-          KanjiLevel.n5, learnedOnce, StudyResult.perfect);
+      await store.recordResult(KanjiLevel.n5, learnedOnce, StudyResult.perfect);
       await store.recordResult(
           KanjiLevel.n5, learnedTwice, StudyResult.perfect);
       await store.recordResult(

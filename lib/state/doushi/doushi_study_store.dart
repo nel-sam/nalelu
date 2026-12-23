@@ -5,6 +5,8 @@ import 'package:nalelu/state/study/study_tuning.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/study/study_selector.dart';
+import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
+import 'package:nrs_flutter_lib/study/sync/study_book.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'package:nrs_flutter_lib/study/study_progress.dart'
@@ -15,35 +17,24 @@ enum DoushiProgressStatus { newVerb, learning, mastered }
 class DoushiStudyStore extends ChangeNotifier {
   DoushiStudyStore._(this._preferences, this._book);
 
-  static const _completionCountsKey = 'doushiCompletionCounts';
-  static const _historyKey = 'doushiHistory';
-
-  /// Verbs shown by older versions, which counted as being learned, and
-  /// when they were last shown, which counts as their last practice.
-  static const _seenVerbsKey = 'doushiSeenVerbs';
-  static const _lastSeenAtKey = 'doushiLastSeenAt';
+  /// Where the progress is saved, and its name on the API. Verbs shown by
+  /// older versions counted as being learned, and when they were last shown
+  /// counts as their last practice.
+  static final book = StudyBook(
+    id: 'doushi',
+    countsKey: 'doushiCompletionCounts',
+    historyKey: 'doushiHistory',
+    legacyLearningKey: 'doushiSeenVerbs',
+    legacyDatesKey: 'doushiLastSeenAt',
+    rustiness: () => studyMixFor(StudyExercise.doushi).rustiness,
+  );
 
   final SharedPreferences _preferences;
   final StudyProgressBook _book;
 
   static Future<DoushiStudyStore> load() async {
     final preferences = await SharedPreferences.getInstance();
-    return DoushiStudyStore._(
-      preferences,
-      StudyProgressBook(
-        perfectCounts: StudyProgressBook.decodeCounts(
-          preferences.getString(_completionCountsKey),
-        ),
-        legacyLearning:
-            (preferences.getStringList(_seenVerbsKey) ?? const []).toSet(),
-        legacyDates: StudyProgressBook.decodeDates(
-          preferences.getString(_lastSeenAtKey),
-        ),
-        history: StudyProgressBook.decodeHistory(
-          preferences.getString(_historyKey),
-        ),
-      ),
-    );
+    return DoushiStudyStore._(preferences, book.read(preferences));
   }
 
   ItemProgress progressOf(String infinitive) => _book.progressOf(infinitive);
@@ -65,17 +56,19 @@ class DoushiStudyStore extends ChangeNotifier {
     StudyMix? mix,
     DateTime? at,
   }) async {
+    final when = at ?? DateTime.now();
     final next = progressOf(infinitive).record(
       result,
-      at ?? DateTime.now(),
+      when,
       rustiness: (mix ?? studyMixFor(StudyExercise.doushi)).rustiness,
     );
     final saved = _book.encodeWith(infinitive, next);
-    if (!await _preferences.setString(_completionCountsKey, saved.counts) ||
-        !await _preferences.setString(_historyKey, saved.history)) {
+    if (!await _preferences.setString(book.countsKey, saved.counts) ||
+        !await _preferences.setString(book.historyKey, saved.history)) {
       throw Exception('Could not save Doushi progress.');
     }
     _book.put(infinitive, next);
+    await NStudySync.instance?.record(book.id, infinitive, result, when);
     notifyListeners();
     return next;
   }

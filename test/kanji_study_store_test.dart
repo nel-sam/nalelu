@@ -53,7 +53,8 @@ void main() {
 
     expect(store.enabledLevelsInOrder, KanjiLevel.values);
     for (final level in KanjiLevel.values) {
-      expect(store.selectedCountFor(level), greaterThan(0), reason: level.label);
+      expect(store.selectedCountFor(level), greaterThan(0),
+          reason: level.label);
     }
     store.dispose();
   });
@@ -150,7 +151,8 @@ void main() {
 
     final items = store.createSessionItems();
     int count(KanjiProgressStatus status) => items
-        .where((item) => store.statusFor(item.level, item.kanji.kanji) == status)
+        .where(
+            (item) => store.statusFor(item.level, item.kanji.kanji) == status)
         .length;
 
     expect(items, hasLength(10));
@@ -245,5 +247,23 @@ void main() {
     expect(notifier.itemCount, 1);
     expect(notifier.isLast, isTrue);
     notifier.dispose();
+  });
+
+  test('the sync reads and restores the same saved progress', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final kanji = KanjiLevel.n5.bank.first.kanji;
+    final store = await KanjiStudyStore.load();
+    await store.recordResult(KanjiLevel.n5, kanji, StudyResult.hinted);
+    expect(
+      KanjiStudyStore.book.read(preferences).items['n5:$kanji']?.recentResults,
+      [StudyResult.hinted],
+    );
+
+    await KanjiStudyStore.book.write(preferences, {
+      'n5:$kanji':
+          ItemProgress.none.record(StudyResult.perfect, DateTime.utc(2026)),
+    });
+    final restored = await KanjiStudyStore.load();
+    expect(restored.completedPracticeCount(KanjiLevel.n5, kanji), 1);
   });
 }

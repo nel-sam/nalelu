@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/state/auth/auth_notifier.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:provider/provider.dart';
 
 class CoachIntro extends StatelessWidget {
@@ -45,7 +45,7 @@ class CoachIntro extends StatelessWidget {
               ),
               if (config.enableAuth &&
                   !context
-                      .select<AuthNotifier, bool>((auth) => auth.isLoggedIn))
+                      .select<NAuthNotifier, bool>((auth) => auth.isLoggedIn))
                 Expanded(
                   child: Column(
                     children: [

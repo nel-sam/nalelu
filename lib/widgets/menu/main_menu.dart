@@ -3,7 +3,6 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
-import 'package:nalelu/widgets/auth/login_button.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
 import 'package:nalelu/widgets/menus/doushi_menu.dart';
 import 'package:nalelu/widgets/menus/kanji_menu.dart';
@@ -11,6 +10,8 @@ import 'package:nalelu/widgets/menus/numbers_menu.dart';
 import 'package:nalelu/widgets/menu/hero_menu_card.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
+import 'package:nalelu/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:provider/provider.dart';
 
 class MainMenu extends StatelessWidget {
@@ -135,7 +136,14 @@ class _MenuHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (config.enableAuth) const LoginButton(),
+        // Settings only holds the account for now.
+        if (config.enableAuth)
+          NSettingsButton(
+            tooltip: NA.t('settings'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
       ],
     );
   }

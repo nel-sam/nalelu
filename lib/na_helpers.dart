@@ -15,7 +15,8 @@ class NA {
     return Nrs.getTextStyle(context: context, isItalic: true);
   }
 
-  static TextStyle fontStyleNormal(BuildContext context, {double fontSize = FONT_SIZE}) {
+  static TextStyle fontStyleNormal(BuildContext context,
+      {double fontSize = FONT_SIZE}) {
     return Nrs.getTextStyle(context: context);
   }
 

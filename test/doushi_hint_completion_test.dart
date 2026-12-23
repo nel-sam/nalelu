@@ -44,7 +44,8 @@ void main() {
               masteryCount: 0,
               isLastVerb: true,
               onResult: (result) async => ItemProgress(
-                perfectCount: (results..add(result)).where((r) => r.isPerfect).length,
+                perfectCount:
+                    (results..add(result)).where((r) => r.isPerfect).length,
               ),
               onPrevious: () {},
               onNextVerb: () {},

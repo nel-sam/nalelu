@@ -19,10 +19,11 @@
       "type": "dart",
       "flutterMode": "debug",
       "emulatorId": "Pixel6Android16SDK36",
-      // localhost:5030 on the emulator is the emulator itself; this forwards it to the Mac.
-      "preLaunchTask": "Forward API port to Android emulator",
+      // 10.0.2.2 is the emulator's alias for the Mac's localhost (localhost on
+      // the emulator is the emulator itself). Unlike adb reverse, it survives
+      // emulator reboots.
       "toolArgs": [
-        "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
+        "--dart-define=LANG_COACH_API_HOST=http://10.0.2.2:5030"
       ]
     },
     {
@@ -33,7 +34,7 @@
       "toolArgs": [
         "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
       ],
-      // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
+      // iPhone 18 Pro Max (iOS 27.0).
       "deviceId": "1EE06FFB-D656-4CC2-BAA2-458F6D730391",
     },
     {
@@ -44,7 +45,7 @@
       "toolArgs": [
         "--dart-define=LANG_COACH_API_HOST=http://localhost:5030"
       ],
-      // iPhone 18 Pro Max (iOS 27.0). Keep this ID in sync with tasks.json.
+      // iPhone 18 Pro Max (iOS 27.0).
       "deviceId": "B32E8125-190C-4EF3-9A65-39AB93651A16",
     },
     {

@@ -47,7 +47,8 @@ class CoachQuestion {
 List<CoachQuestion>? _cachedQuestions;
 
 // Lazy parser pattern
-Future<List<CoachQuestion>> getCoachQuestionBank(String questionDataJson) async {
+Future<List<CoachQuestion>> getCoachQuestionBank(
+    String questionDataJson) async {
   if (_cachedQuestions != null) return _cachedQuestions!;
 
   final jsonData = jsonDecode(questionDataJson) as List<dynamic>;

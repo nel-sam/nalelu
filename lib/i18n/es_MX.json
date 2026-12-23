@@ -905,6 +905,7 @@
   "i_dont_know": "No sé",
   "login": "Iniciar sesión",
   "logout": "Cerrar sesión",
+  "account": "Cuenta",
   "login_failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
   "skip": "Omitir",
   "login_banner_title": "Haz un seguimiento de tu progreso",
@@ -9006,5 +9007,12 @@
   "hint_intro_cancel": "Ahora no",
   "hint_intro_confirm": "Usar pista",
   "tap_to_type": "Toca para escribir",
-  "answer_tip": "Toca aquí y escribe tu respuesta"
+  "answer_tip": "Toca aquí y escribe tu respuesta",
+  "clear_progress": "Borrar mi progreso",
+  "clear_progress_message": "Esto borra tu historial de práctica de esta app, en este dispositivo y en nuestro servidor. No se puede deshacer.",
+  "delete_account": "Eliminar cuenta",
+  "delete_account_message": "Esto elimina tu cuenta y tu progreso en todas nuestras apps de idiomas.",
+  "delete_account_final_message": "Esto no se puede deshacer. ¿Eliminar tu cuenta?",
+  "cancel": "Cancelar",
+  "account_action_failed": "Algo salió mal. Inténtalo de nuevo."
 }

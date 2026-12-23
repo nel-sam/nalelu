@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nalelu/constants.dart';
-import 'package:nalelu/services/auth/auth_service.dart';
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 
 class Config {
   const Config({
@@ -57,37 +57,25 @@ class ConfigServiceException implements Exception {
 
 class ConfigService {
   ConfigService({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? langCoachApiHost;
+      : _api = NApiClient(client: client, baseUrl: baseUrl);
 
-  final http.Client _client;
-  final String _baseUrl;
+  final NApiClient _api;
 
   void dispose() {
-    _client.close();
+    _api.close();
   }
 
   /// Sends the access token when the user is logged in, so the API can return
   /// that user's config.
   Future<Config> getConfig() async {
-    final baseUri = Uri.parse(_baseUrl.endsWith('/') ? _baseUrl : '$_baseUrl/');
     // The app's name gets its study tuning; without it the API sends the
     // config released apps know.
-    final uri = baseUri
-        .resolve('api/config')
-        .replace(queryParameters: {'app': configAppId});
-
-    final accessToken = await AuthService().getAccessToken();
+    const query = {'app': configAppId};
+    final uri = _api.uri('api/config', query);
 
     final http.Response response;
     try {
-      response = await _client.get(
-        uri,
-        headers: {
-          'Accept': 'application/json',
-          if (accessToken != null) 'Authorization': 'Bearer $accessToken',
-        },
-      ).timeout(const Duration(seconds: 15));
+      response = await _api.get('api/config', queryParameters: query);
     } on TimeoutException {
       throw ConfigServiceException('GET $uri timed out');
     } on Exception catch (error) {

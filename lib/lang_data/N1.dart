@@ -1135,7 +1135,8 @@ List<Kanji> kanjiN1Bank = [
             ],
             answer: 'どくしん'),
         PhraseAnswer(
-            translation: NA.t('amerikahasennanahyakunanajuurokunennidokuritsushita'),
+            translation:
+                NA.t('amerikahasennanahyakunanajuurokunennidokuritsushita'),
             phraseParts: [
               FuriText(text: 'アメリカ', furigana: 'America'),
               FuriText(text: 'は'),

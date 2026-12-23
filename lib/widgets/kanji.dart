@@ -1,4 +1,5 @@
 import 'package:nalelu/furi_text.dart';
+
 class Kanji {
   final String kanji;
   final String onYomi;
@@ -57,9 +58,10 @@ class PhraseAnswer {
     };
   }
 
-    factory PhraseAnswer.fromJson(Map<String, dynamic> json) {
+  factory PhraseAnswer.fromJson(Map<String, dynamic> json) {
     List<dynamic> phrasePartsJson = json['phraseParts'] ?? [];
-    List<FuriText> phraseParts = phrasePartsJson.map((e) => FuriText.fromJson(e)).toList();
+    List<FuriText> phraseParts =
+        phrasePartsJson.map((e) => FuriText.fromJson(e)).toList();
     return PhraseAnswer(
       phraseParts: phraseParts,
       answer: json['answer'],

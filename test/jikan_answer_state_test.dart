@@ -92,7 +92,8 @@ void main() {
     expect(state.attempt.isHinted('minute'), isTrue);
     expect(state.userMin, 'う');
     expect(
-      find.descendant(of: minuteField, matching: find.byType(NRewardCheckBadge)),
+      find.descendant(
+          of: minuteField, matching: find.byType(NRewardCheckBadge)),
       findsNothing,
     );
     expect(state.attempt.countsTowardMastery, isFalse);

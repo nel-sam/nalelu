@@ -905,6 +905,7 @@
   "i_dont_know": "I don't know",
   "login": "Login",
   "logout": "Logout",
+  "account": "Account",
   "login_failed": "Could not sign in. Please try again.",
   "skip": "Skip",
   "login_banner_title": "Track your progress",
@@ -9006,5 +9007,12 @@
   "hint_intro_cancel": "Not now",
   "hint_intro_confirm": "Use hint",
   "tap_to_type": "Tap to type",
-  "answer_tip": "Tap here and type your answer"
+  "answer_tip": "Tap here and type your answer",
+  "clear_progress": "Clear my progress",
+  "clear_progress_message": "This deletes your practice history for this app, on this device and on our server. It can't be undone.",
+  "delete_account": "Delete account",
+  "delete_account_message": "This deletes your account and your progress in all our language apps.",
+  "delete_account_final_message": "This can't be undone. Delete your account?",
+  "cancel": "Cancel",
+  "account_action_failed": "Something went wrong. Please try again."
 }
