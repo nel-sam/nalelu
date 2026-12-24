@@ -266,4 +266,17 @@ void main() {
     final restored = await KanjiStudyStore.load();
     expect(restored.completedPracticeCount(KanjiLevel.n5, kanji), 1);
   });
+
+  test('buying Pro unlocks the premium levels without a reload', () async {
+    final store = await KanjiStudyStore.load();
+    expect(store.availableLevels.where((level) => level.isPremium), isEmpty);
+    var notified = 0;
+    store.addListener(() => notified++);
+
+    store.setPremiumLevels(true);
+    expect(store.availableLevels, KanjiLevel.values);
+    expect(notified, 1);
+    store.setPremiumLevels(true);
+    expect(notified, 1);
+  });
 }

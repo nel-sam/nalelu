@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
 
 const masteryThreshold = 3;
 
@@ -19,6 +20,7 @@ class NAIcons {
 
 /// nalelu's OAuth application in Clerk (public client, PKCE).
 const naleluAuthConfig = NAuthConfig(
+  app: 'nalelu',
   clientId: 'MXZOtIZgZtMe2fIl',
   redirectUrl: 'nalelu://auth/',
   discoveryUrl:
@@ -33,4 +35,11 @@ const String langCoachApiHost = String.fromEnvironment(
   'LANG_COACH_API_HOST',
   defaultValue:
       'https://nrsdev-langapp-api-e9emahf0cefuaegm.westeurope-01.azurewebsites.net/',
+);
+
+/// RevenueCat's public SDK keys for this app (Project settings, API keys).
+/// Empty until RevenueCat is set up: Pro then can't be bought here.
+const naleluProConfig = NProConfig(
+  appleApiKey: 'appl_JFopxLxQdadraKHtGjlHZNCPvja',
+  googleApiKey: 'goog_pEhsodnhCmrgdfRmivcDMFdowuN',
 );

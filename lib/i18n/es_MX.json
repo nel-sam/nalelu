@@ -9014,5 +9014,8 @@
   "delete_account_message": "Esto elimina tu cuenta y tu progreso en todas nuestras apps de idiomas.",
   "delete_account_final_message": "Esto no se puede deshacer. ¿Eliminar tu cuenta?",
   "cancel": "Cancelar",
-  "account_action_failed": "Algo salió mal. Inténtalo de nuevo."
+  "account_action_failed": "Algo salió mal. Inténtalo de nuevo.",
+  "get_pro": "Obtener Pro",
+  "pro_active": "Tienes Pro",
+  "cloud_backup_pro": "Copia tu progreso en la nube con Pro. Sin Pro, se queda solo en este teléfono."
 }

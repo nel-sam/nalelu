@@ -9,6 +9,7 @@ import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/widgets/kanji_exercise/kanji_exercise.dart';
 import 'package:nalelu/widgets/menus/kanji_choose_menu.dart';
 import 'package:nalelu/widgets/menus/kanji_premium_levels_card.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:provider/provider.dart';
 
 class KanjiMenu extends StatefulWidget {
@@ -20,14 +21,27 @@ class KanjiMenu extends StatefulWidget {
 
 class _KanjiMenuState extends State<KanjiMenu> {
   late final Future<KanjiStudyStore> _storeFuture;
+  KanjiStudyStore? _store;
+
+  /// The API's word (Pro on the account) or the store's (just bought).
+  bool get _hasPremiumLevels =>
+      context.read<ConfigNotifier>().state.config.enablePremiumLevels ||
+      (NProNotifier.instance?.isPro ?? false);
 
   @override
   void initState() {
     super.initState();
-    _storeFuture = KanjiStudyStore.load(
-      premiumLevels:
-          context.read<ConfigNotifier>().state.config.enablePremiumLevels,
-    );
+    _storeFuture = KanjiStudyStore.load(premiumLevels: _hasPremiumLevels)
+      ..then((store) => _store = store);
+    NProNotifier.instance?.addListener(_onProChanged);
+  }
+
+  void _onProChanged() => _store?.setPremiumLevels(_hasPremiumLevels);
+
+  @override
+  void dispose() {
+    NProNotifier.instance?.removeListener(_onProChanged);
+    super.dispose();
   }
 
   @override
@@ -161,7 +175,10 @@ class _KanjiMenuState extends State<KanjiMenu> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (context) => _StudyLevelsSheet(store: store),
+      builder: (context) => ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => _StudyLevelsSheet(store: store),
+      ),
     );
     if (levels != null) {
       await store.setEnabledLevels(levels);

@@ -24,6 +24,8 @@ import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_service.dart';
 import 'package:nrs_flutter_lib/auth/n_token_storage.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
+import 'package:nrs_flutter_lib/pro/n_unless_pro.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
@@ -35,6 +37,8 @@ Future<void> main() async {
   NApiClient.defaultBaseUrl = langCoachApiHost;
   NStudySync.instance = NStudySync(
       app: 'nalelu', books: [KanjiStudyStore.book, DoushiStudyStore.book]);
+  NProNotifier.instance = NProNotifier(config: naleluProConfig);
+  unawaited(NProNotifier.instance?.start());
   // Before runApp: the config load and the login state both read tokens.
   try {
     await NTokenStorage().clearIfReinstalled();
@@ -102,6 +106,7 @@ class NaleluApp extends StatelessWidget {
           create: (_) {
             final auth = authNotifier ?? NAuthNotifier();
             NStudySync.instance?.attach(auth);
+            NProNotifier.instance?.attach(auth);
             return auth..load();
           },
         ),
@@ -134,11 +139,11 @@ class NaleluApp extends StatelessWidget {
                       child: child ?? const SizedBox.shrink(),
                     ),
                   ),
-                  if (showAds)
-                    const SafeArea(
-                      top: false,
-                      child: AdCard(),
-                    ),
+                  // if (showAds)
+                  //   // Pro removes the ads.
+                  //   const NUnlessPro(
+                  //     child: SafeArea(top: false, child: AdCard()),
+                  //   ),
                 ],
               ),
             ),

@@ -25,8 +25,9 @@ class KanjiStudyStore extends ChangeNotifier {
     required StudyProgressBook progress,
     required Set<KanjiLevel> expandedLevels,
     required this.hasSavedExpandedLevels,
-    required this.availableLevels,
-  })  : _preferences = preferences,
+    required bool premiumLevels,
+  })  : _premiumLevels = premiumLevels,
+        _preferences = preferences,
         _enabledLevels = enabledLevels,
         _selectedKanji = selectedKanji,
         _progress = progress,
@@ -52,8 +53,20 @@ class KanjiStudyStore extends ChangeNotifier {
 
   bool hasSavedExpandedLevels;
 
+  bool _premiumLevels;
+
   /// The levels this user can study.
-  final List<KanjiLevel> availableLevels;
+  List<KanjiLevel> get availableLevels => [
+        for (final level in KanjiLevel.values)
+          if (_premiumLevels || !level.isPremium) level,
+      ];
+
+  /// Unlocks or locks the premium levels, e.g. once Pro is bought.
+  void setPremiumLevels(bool value) {
+    if (value == _premiumLevels) return;
+    _premiumLevels = value;
+    notifyListeners();
+  }
 
   static Future<KanjiStudyStore> load({bool premiumLevels = false}) async {
     final preferences = await SharedPreferences.getInstance();
@@ -80,10 +93,7 @@ class KanjiStudyStore extends ChangeNotifier {
       progress: progress,
       expandedLevels: expandedLevels,
       hasSavedExpandedLevels: hasSavedExpandedLevels,
-      availableLevels: [
-        for (final level in KanjiLevel.values)
-          if (premiumLevels || !level.isPremium) level,
-      ],
+      premiumLevels: premiumLevels,
     );
   }
 

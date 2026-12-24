@@ -19,7 +19,8 @@ fun signingProperty(name: String): String =
 
 android {
     namespace = "com.nrsdev.nalelu"
-    compileSdk = flutter.compileSdkVersion
+    // RevenueCat's paywall (purchases_ui_flutter) compiles against 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

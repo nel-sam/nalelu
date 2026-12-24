@@ -9014,5 +9014,8 @@
   "delete_account_message": "This deletes your account and your progress in all our language apps.",
   "delete_account_final_message": "This can't be undone. Delete your account?",
   "cancel": "Cancel",
-  "account_action_failed": "Something went wrong. Please try again."
+  "account_action_failed": "Something went wrong. Please try again.",
+  "get_pro": "Get Pro",
+  "pro_active": "You have Pro",
+  "cloud_backup_pro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone."
 }
