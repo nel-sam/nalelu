@@ -139,11 +139,11 @@ class NaleluApp extends StatelessWidget {
                       child: child ?? const SizedBox.shrink(),
                     ),
                   ),
-                  // if (showAds)
-                  //   // Pro removes the ads.
-                  //   const NUnlessPro(
-                  //     child: SafeArea(top: false, child: AdCard()),
-                  //   ),
+                  if (showAds)
+                    // Pro removes the ads.
+                    const NUnlessPro(
+                      child: SafeArea(top: false, child: AdCard()),
+                    ),
                 ],
               ),
             ),

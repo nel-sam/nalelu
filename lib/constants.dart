@@ -18,14 +18,27 @@ class NAIcons {
   static IconData verbs = Icons.nordic_walking_outlined;
 }
 
+/// Uses Clerk's development instance instead of production, to go with a
+/// local API (its appsettings.Development.json trusts that instance):
+/// flutter run --dart-define=CLERK_DEV=true --dart-define=LANG_COACH_API_HOST=http://localhost:5030
+const bool clerkDev = bool.fromEnvironment('CLERK_DEV');
+
 /// nalelu's OAuth application in Clerk (public client, PKCE).
-const naleluAuthConfig = NAuthConfig(
-  app: 'nalelu',
-  clientId: 'MXZOtIZgZtMe2fIl',
-  redirectUrl: 'nalelu://auth/',
-  discoveryUrl:
-      'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
-);
+const naleluAuthConfig = clerkDev
+    ? NAuthConfig(
+        app: 'nalelu',
+        clientId: 'MXZOtIZgZtMe2fIl',
+        redirectUrl: 'nalelu://auth/',
+        discoveryUrl:
+            'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
+      )
+    : NAuthConfig(
+        app: 'nalelu',
+        clientId: 'iuRgIl9hOskUeSX5',
+        redirectUrl: 'nalelu://auth/',
+        discoveryUrl:
+            'https://clerk.nelsonsamayoa.com/.well-known/openid-configuration',
+      );
 
 /// Sent to the API config, which returns this app's study tuning.
 const String configAppId = 'nalelu';

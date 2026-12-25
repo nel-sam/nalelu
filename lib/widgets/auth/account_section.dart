@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/widgets/auth/login_button.dart';
+import 'package:nalelu/widgets/auth/pro_pages.dart';
 import 'package:nrs_flutter_lib/widgets/n_account_section.dart';
 import 'package:nrs_flutter_lib/widgets/n_account_section_labels.dart';
 
@@ -13,6 +14,7 @@ class AccountSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return NAccountSection(
       loginButton: const LoginButton(),
+      proPages: proPages,
       labels: NAccountSectionLabels(
         clearProgress: NA.t('clear_progress'),
         clearProgressMessage: NA.t('clear_progress_message'),

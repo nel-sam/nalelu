@@ -9015,7 +9015,17 @@
   "delete_account_final_message": "This can't be undone. Delete your account?",
   "cancel": "Cancel",
   "account_action_failed": "Something went wrong. Please try again.",
-  "get_pro": "Get Pro",
+  "get_pro": "Upgrade to Pro",
   "pro_active": "You have Pro",
-  "cloud_backup_pro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone."
+  "cloud_backup_pro": "Cloud backup of your progress comes with Pro. Without it, your progress stays on this phone.",
+  "pro_login_title": "Upgrade to Pro",
+  "pro_login_details": "To upgrade to Pro, you first need an account. Let's create one now, or log in if you already have one. Then you can choose a monthly or yearly plan.",
+  "pro_buy_first": "I'll create an account after buying Pro",
+  "pro_account_title": "You have Pro!",
+  "pro_account_details": "Create an account now to keep Pro on all your devices and back up your progress. Without one, Pro stays on this phone.",
+  "pro_benefit_kanji": "Kanji levels N1 to N3",
+  "pro_benefit_coach": "A Coach that knows your history",
+  "pro_benefit_backup": "Cloud backup of your progress",
+  "pro_benefit_no_ads": "No ads",
+  "not_now": "Not now"
 }
