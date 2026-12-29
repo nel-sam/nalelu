@@ -37,7 +37,6 @@ class ProLoginPage extends StatelessWidget {
         if (!purchased) ...[
           NA.t('pro_benefit_kanji'),
           NA.t('pro_benefit_coach'),
-          NA.t('pro_benefit_backup'),
           NA.t('pro_benefit_no_ads'),
         ],
       ],

@@ -50,30 +50,24 @@ class MainMenu extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: SquareMenuCard(
-                                transLabel: NA.t('numbersExercise'),
-                                label: [FuriText(text: '数字', furigana: 'すうじ')],
-                                watermarkChar: '数',
-                                isBoldMode: false,
-                                onTap: () => _open(context, NumbersMenu()),
-                              ),
+                            child: SquareMenuCard(
+                              transLabel: NA.t('numbersExercise'),
+                              label: [FuriText(text: '数字', furigana: 'すうじ')],
+                              watermarkChar: '数',
+                              isBoldMode: false,
+                              onTap: () => _open(context, NumbersMenu()),
                             ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: SquareMenuCard(
-                                transLabel: NA.t('verbs'),
-                                label: [FuriText(text: '動詞', furigana: 'どうし')],
-                                watermarkChar: '動',
-                                isBoldMode: true,
-                                onTap: () => _open(
-                                  context,
-                                  const DoushiMenu(),
-                                ),
+                            child: SquareMenuCard(
+                              transLabel: NA.t('verbs'),
+                              label: [FuriText(text: '動詞', furigana: 'どうし')],
+                              watermarkChar: '動',
+                              isBoldMode: true,
+                              onTap: () => _open(
+                                context,
+                                const DoushiMenu(),
                               ),
                             ),
                           ),

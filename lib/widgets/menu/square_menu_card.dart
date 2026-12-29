@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
@@ -38,7 +40,7 @@ class SquareMenuCard extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final scale = (w / 180.0).clamp(0.85, 1.25);
-        final cardHeight = height ?? w;
+        final cardHeight = height ?? math.min(w, 200.0);
         final cardPadding = (18.0 * scale).clamp(12.0, 22.0);
         final radius = (26.0 * scale).clamp(20.0, 30.0);
         final watermarkSize = (w * 0.6).clamp(56.0, 112.0);

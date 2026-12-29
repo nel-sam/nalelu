@@ -20,6 +20,7 @@ import 'package:nalelu/widgets/menu/main_menu.dart';
 import 'package:nalelu/widgets/shared/ad_card.dart';
 import 'package:nalelu/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:nalelu/widgets/shared/max_width_content.dart';
+import 'package:nalelu/widgets/shared/tablet_scale.dart';
 import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_service.dart';
@@ -131,21 +132,23 @@ class NaleluApp extends StatelessWidget {
         builder: (context, child) {
           return ColoredBox(
             color: Theme.of(context).scaffoldBackgroundColor,
-            child: MaxWidthContent(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: KeyboardInsetAboveFooter(
-                      child: child ?? const SizedBox.shrink(),
+            child: Column(
+              children: [
+                Expanded(
+                  child: KeyboardInsetAboveFooter(
+                    child: TabletScale(
+                      child: MaxWidthContent(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
-                  if (showAds)
-                    // Pro removes the ads.
-                    const NUnlessPro(
-                      child: SafeArea(top: false, child: AdCard()),
-                    ),
-                ],
-              ),
+                ),
+                if (showAds)
+                  // Pro removes the ads.
+                  const NUnlessPro(
+                    child: SafeArea(top: false, child: AdCard()),
+                  ),
+              ],
             ),
           );
         },

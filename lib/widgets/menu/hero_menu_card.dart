@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nalelu/constants.dart';
@@ -18,6 +20,9 @@ class HeroMenuCard extends StatelessWidget {
   final VoidCallback onTap;
   final String? svgAssetPath;
 
+  /// Keeps the card from taking over the menu on tablets.
+  static const _maxHeight = 340.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -26,7 +31,7 @@ class HeroMenuCard extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final scale = (w / 390.0).clamp(0.85, 1.25);
-        final cardHeight = w * 0.78;
+        final cardHeight = math.min(w * 0.78, _maxHeight);
         final pad = (20.0 * scale).clamp(16.0, 24.0);
         final radius = (28.0 * scale).clamp(22.0, 32.0);
         final arrowSize = (48.0 * scale).clamp(40.0, 56.0);

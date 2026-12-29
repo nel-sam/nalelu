@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -81,15 +83,19 @@ class KeyboardMessage extends StatelessWidget {
                                   uri: Uri.parse(iosUrl),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildSetupCard(
-                                  context: context,
-                                  title: 'Android',
-                                  subtitle: instructionsButtonText,
-                                  uri: Uri.parse(androidUrl),
+                              // App Review rejects mentions of Android in the iOS app.
+                              if (defaultTargetPlatform !=
+                                  TargetPlatform.iOS) ...[
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildSetupCard(
+                                    context: context,
+                                    title: 'Android',
+                                    subtitle: instructionsButtonText,
+                                    uri: Uri.parse(androidUrl),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ],
