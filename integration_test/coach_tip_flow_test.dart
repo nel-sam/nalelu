@@ -7,7 +7,6 @@ import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nalelu/widgets/suuji_exercise/counting.dart/counting_exercise_state_area.dart';
-import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
 
 import 'support/app.dart';
 
@@ -40,12 +39,6 @@ void main() {
       await _openJikan(tester);
       await _openCoachTip(tester);
       await _expectGotItCloses(tester);
-    });
-
-    testWidgets('the link opens the Number chart', (tester) async {
-      await _openJikan(tester);
-      await _openCoachTip(tester);
-      await _expectLinkOpensNumberChart(tester);
     });
   });
 
@@ -84,12 +77,6 @@ void main() {
       await _openCoachTip(tester);
       await _expectGotItCloses(tester);
     });
-
-    testWidgets('the link opens the Number chart', (tester) async {
-      await _openCounting(tester);
-      await _openCoachTip(tester);
-      await _expectLinkOpensNumberChart(tester);
-    });
   });
 
   group('Age', () {
@@ -110,12 +97,6 @@ void main() {
       await _openAge(tester);
       await _openCoachTip(tester);
       await _expectGotItCloses(tester);
-    });
-
-    testWidgets('the link opens the Number chart', (tester) async {
-      await _openAge(tester);
-      await _openCoachTip(tester);
-      await _expectLinkOpensNumberChart(tester);
     });
   });
 }
@@ -183,7 +164,6 @@ void _expectCommonParts(WidgetTester tester, NCoachTipSheet sheet) {
   expect(_inSheet(find.text('師')), findsOneWidget);
   expect(_inSheet(find.text(sheet.title)), findsOneWidget);
   expect(_inSheet(find.text(sheet.description)), findsOneWidget);
-  expect(_inSheet(find.text(NA.t('seeNumberChart'))), findsOneWidget);
   expect(_inSheet(find.text(NA.t('gotIt'))), findsOneWidget);
 }
 
@@ -191,10 +171,4 @@ Future<void> _expectGotItCloses(WidgetTester tester) async {
   await tapAndSettle(tester, _inSheet(find.text(NA.t('gotIt'))));
   expect(find.byType(NCoachTipSheet), findsNothing);
   expect(find.byTooltip(NA.t('information')), findsOneWidget);
-}
-
-Future<void> _expectLinkOpensNumberChart(WidgetTester tester) async {
-  await tapAndSettle(tester, _inSheet(find.text(NA.t('seeNumberChart'))));
-  await pumpUntilFound(tester, find.byType(NumberChart));
-  expect(find.byType(NCoachTipSheet), findsNothing);
 }

@@ -10,6 +10,7 @@ import 'package:nalelu/constants.dart';
 import 'package:nalelu/state/doushi/doushi_exercise_state.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_answer_cell.dart';
+import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
 import 'package:nalelu/widgets/shared/exercise_header_toggle.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
@@ -369,7 +370,7 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return NaHeroCard(
+    final card = NaHeroCard(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 91),
@@ -418,6 +419,31 @@ class _DoushiExerciseStateAreaState extends State<DoushiExerciseStateArea> {
             ),
           ],
         ),
+      ),
+    );
+    return Stack(
+      children: [
+        card,
+        Positioned(
+          top: 4,
+          right: 4,
+          child: IconButton(
+            onPressed: _openVerbChart,
+            tooltip: NA.t('verbChart'),
+            icon: const Icon(Icons.info_outline),
+            color: colorScheme.inversePrimary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Every form of the verb on screen.
+  void _openVerbChart() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VerbChart(doushi: widget.state.doushi),
       ),
     );
   }

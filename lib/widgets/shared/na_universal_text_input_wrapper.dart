@@ -28,10 +28,6 @@ class NaUniversalTextInputWrapper extends StatelessWidget {
     this.showTip = true,
   });
 
-  /// [scrollPadding] for an input with the exercise's button row right under
-  /// it: focusing it brings the buttons above the keyboard too.
-  static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
-
   final NAnswerAttempt attempt;
 
   /// Gives the exercise's Hint button access to the input's `giveHint`.

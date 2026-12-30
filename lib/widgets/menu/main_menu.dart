@@ -10,7 +10,9 @@ import 'package:nalelu/widgets/menus/numbers_menu.dart';
 import 'package:nalelu/widgets/menu/hero_menu_card.dart';
 import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
+import 'package:nalelu/widgets/reference_guides/reference_guides_page.dart';
 import 'package:nalelu/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:provider/provider.dart';
 
@@ -45,6 +47,13 @@ class MainMenu extends StatelessWidget {
                         label: [FuriText(text: 'コーチ', furigana: 'こーち')],
                         svgAssetPath: 'assets/banners/new_banner.svg',
                         onTap: () => _open(context, Coach()),
+                      ),
+                      const SizedBox(height: 14),
+                      NReferenceRowCard(
+                        icon: Icons.menu_book_outlined,
+                        title: NA.t('referenceGuides'),
+                        onTap: () =>
+                            _open(context, const ReferenceGuidesPage()),
                       ),
                       const SizedBox(height: 14),
                       Row(

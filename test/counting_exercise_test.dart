@@ -290,6 +290,7 @@ void main() {
             body: Padding(
               padding: const EdgeInsets.all(24),
               child: CountingExerciseStateArea(
+                header: const SizedBox.shrink(),
                 state: state,
                 canGoPrevious: false,
                 isLast: false,
@@ -363,6 +364,7 @@ Widget _answerEntry({
   if (usedHint) state.attempt.useHint(CountExerciseState.answerKey);
 
   return CountingExerciseStateArea(
+    header: const SizedBox.shrink(),
     state: state,
     canGoPrevious: false,
     isLast: false,

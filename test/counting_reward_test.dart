@@ -71,7 +71,7 @@ void main() {
 
   Future<void> skipQuestions(WidgetTester tester, int count) async {
     for (var i = 0; i < count; i++) {
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
     }
   }
@@ -230,7 +230,7 @@ void main() {
     await pumpCountingExercise(tester);
 
     for (var index = 1; index < CountingExercise.itemCount; index++) {
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
     }
     expect(find.text('12 / 12'), findsOneWidget);

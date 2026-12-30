@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
-import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
@@ -38,65 +37,52 @@ class _JikanExerciseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The chart gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : NaChartButton(
+            tooltip: NA.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Consumer<ExerciseNavNotifier>(
-                  builder: (context, nav, child) {
-                    final state = nav.getActive();
-                    // The header scrolls too, so with the keyboard open the
-                    // clock isn't hidden behind it.
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                      child: Column(
-                        children: [
-                          _buildHeader(context, nav),
-                          const SizedBox(height: 12),
-                          _buildProgress(context, nav),
-                          const SizedBox(height: 18),
-                          _buildInstruction(context),
-                          const SizedBox(height: 14),
-                          Clock(
-                            time: '${state.hour}:${state.min}:${state.sec}',
-                          ),
-                          const SizedBox(height: 16),
-                          JikanExerciseStateArea(
-                            key: ValueKey(
-                              'jikan-state-${nav.currentIndex}',
-                            ),
-                            state: state,
-                            canGoPrevious: nav.currentIndex > 0,
-                            onPrevious: () {
-                              FocusManager.instance.primaryFocus?.unfocus();
-                              nav.setPrevious();
-                            },
-                            onNext: () => _goNext(state, nav),
-                            onStateChanged: () => _checkCompletion(
-                              context,
-                              nav,
-                              state,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-              HideWhileTyping(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                  child: NaChartButton(
-                    text: NA.t('numberChart'),
-                    chart: (_) => const NumberChart(),
+          child: Consumer<ExerciseNavNotifier>(
+            builder: (context, nav, child) {
+              final state = nav.getActive();
+              return JikanExerciseStateArea(
+                header: Column(children: [
+                  _buildHeader(context, nav),
+                  const SizedBox(height: 12),
+                  _buildProgress(context, nav),
+                  const SizedBox(height: 18),
+                  _buildInstruction(context),
+                  const SizedBox(height: 14),
+                  Clock(
+                    time: '${state.hour}:${state.min}:${state.sec}',
                   ),
+                  const SizedBox(height: 16),
+                ]),
+                chart: chart,
+                key: ValueKey(
+                  'jikan-state-${nav.currentIndex}',
                 ),
-              ),
-            ],
+                state: state,
+                canGoPrevious: nav.currentIndex > 0,
+                onPrevious: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  nav.setPrevious();
+                },
+                onNext: () => _goNext(state, nav),
+                onStateChanged: () => _checkCompletion(
+                  context,
+                  nav,
+                  state,
+                ),
+              );
+            },
           ),
         ),
       ),

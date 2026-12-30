@@ -162,10 +162,9 @@ void main() {
     await openKeyboardOn(tester, answerInput());
     expectAboveKeyboard(tester, answerInput());
     expectAboveKeyboard(tester, find.text(NA.t('next_verb')));
-    _expectChartHiddenWhileTyping(NA.t('verbChart'));
     await hideKeyboard(tester);
 
-    await tapAndSettle(tester, find.text(NA.t('verbChart')));
+    await tapAndSettle(tester, find.byTooltip(NA.t('verbChart')));
     await scrollToEnd(tester);
   });
 
@@ -185,10 +184,10 @@ void main() {
       tester,
       question: (_) => find.byType(Clock),
     );
-    _expectChartHiddenWhileTyping(NA.t('numberChart'));
+    _expectChartHiddenWhileTyping(NA.t('guide'));
     await hideKeyboard(tester);
 
-    await tapAndSettle(tester, find.text(NA.t('numberChart')));
+    await tapAndSettle(tester, find.text(NA.t('guide')));
     await scrollToEnd(tester);
   });
 
@@ -201,7 +200,7 @@ void main() {
     await scrollToEnd(tester);
 
     await _expectEachInputAboveKeyboard(tester, button: NA.t('next'));
-    _expectChartHiddenWhileTyping(NA.t('numberChart'));
+    _expectChartHiddenWhileTyping(NA.t('guide'));
   });
 
   testWidgets('counting categories and counting with the keyboard open',
@@ -213,7 +212,7 @@ void main() {
     await tapAndSettle(tester, find.text(NA.t('start')));
     await scrollToEnd(tester);
     await _expectEachInputAboveKeyboard(tester, button: NA.t('next'));
-    _expectChartHiddenWhileTyping(NA.t('numberChart'));
+    _expectChartHiddenWhileTyping(NA.t('guide'));
   });
 }
 

@@ -6,8 +6,6 @@ import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
-import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
-import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/state/study/study_tuning.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
@@ -98,24 +96,6 @@ class _DoushiExerciseState extends State<DoushiExercise> {
                   ),
                 ),
               ),
-              persistentFooterAlignment: AlignmentDirectional.center,
-              // The chart gives the input room while the keyboard is open.
-              // This context is above the Scaffold, so its MediaQuery still
-              // includes the keyboard.
-              persistentFooterButtons:
-                  MediaQuery.viewInsetsOf(exerciseContext).bottom > 0
-                      ? null
-                      : [
-                          NaChartButton(
-                            text: NA.t('verbChart'),
-                            chart: (_) {
-                              final DoushiExerciseState state = exerciseContext
-                                  .read<ExerciseNavNotifier>()
-                                  .getActive();
-                              return VerbChart(doushi: state.doushi);
-                            },
-                          ),
-                        ],
             ),
           ),
         );

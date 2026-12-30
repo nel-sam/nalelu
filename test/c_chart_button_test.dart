@@ -74,14 +74,14 @@ void main() {
         theme: naleluLightTheme,
         home: Scaffold(
           body: NaChartButton(
-            text: 'Number chart',
+            tooltip: 'Number chart',
             chart: (_) => const Scaffold(body: Text('The chart')),
           ),
         ),
       ),
     );
 
-    await tester.tap(find.text('Number chart'));
+    await tester.tap(find.byType(NaChartButton));
     await tester.pumpAndSettle();
     expect(find.text('The chart'), findsOneWidget);
   });

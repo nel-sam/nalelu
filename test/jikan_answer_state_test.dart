@@ -32,6 +32,7 @@ void main() {
         supportedLocales: const [Locale('en', 'US')],
         home: Scaffold(
           body: JikanExerciseStateArea(
+            header: const SizedBox.shrink(),
             state: state,
             canGoPrevious: false,
             onPrevious: () {},
@@ -119,6 +120,7 @@ void main() {
         supportedLocales: const [Locale('en', 'US')],
         home: Scaffold(
           body: JikanExerciseStateArea(
+            header: const SizedBox.shrink(),
             state: state,
             canGoPrevious: false,
             onPrevious: () {},

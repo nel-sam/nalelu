@@ -9,6 +9,8 @@ import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise.dart';
 import 'package:nalelu/widgets/doushi_exercise/doushi_exercise_state_area.dart';
+import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
+import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,6 +56,28 @@ void main() {
     expect(savedCounts, {'会う': 1});
     expect(preferences.getString('doushiHistory'), contains('"r":"p"'));
     expect(find.byType(NExerciseRewardSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the info button opens the verb chart', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: DoushiExercise(selectedVerbs: [_testVerb()]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // About this verb only, so it isn't in the button row.
+    expect(find.byType(NaChartButton), findsNothing);
+    await tester.tap(find.byTooltip('Verb chart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VerbChart), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

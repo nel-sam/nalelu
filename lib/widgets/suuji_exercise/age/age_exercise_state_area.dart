@@ -3,6 +3,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
+import 'package:nalelu/widgets/shared/pinned_actions_layout.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 class AgeExerciseStateArea extends StatefulWidget {
@@ -16,6 +17,7 @@ class AgeExerciseStateArea extends StatefulWidget {
 
   const AgeExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.canGoPrevious,
     required this.isLast,
@@ -23,7 +25,14 @@ class AgeExerciseStateArea extends StatefulWidget {
     required this.onNext,
     required this.onAnswerChanged,
     required this.onHintUsed,
+    this.chart,
   });
+
+  /// The chart button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<AgeExerciseStateArea> createState() => _MyAgeExerciseStateAreaState();
@@ -34,38 +43,40 @@ class _MyAgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        NaUniversalTextInputWrapper(
-          key: const ValueKey('age-answer-entry'),
-          attempt: widget.state.attempt,
-          inputKey: _inputKey,
-          fieldKey: AgeExerciseState.answerKey,
-          value: widget.state.userInput,
-          correctValues: widget.state.correctAnswers,
-          onChanged: (value) {
-            widget.state.updateAge(value);
-            widget.onAnswerChanged(value);
-            setState(() {});
-          },
-          onHintUsed: () {
-            widget.onHintUsed();
-            setState(() {});
-          },
-          onCorrect: () => setState(() {}),
-          scrollPadding: NaUniversalTextInputWrapper.revealActionsBelow,
-          beckon: true,
-        ),
-        const SizedBox(height: 18),
-        ExerciseActions(
-          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
-          onHint: widget.state.attempt.completionHandled
-              ? null
-              : () => _inputKey.currentState?.giveHint(),
-          onNext: widget.onNext,
-          nextLabel: NA.t(widget.isLast ? 'finish_session' : 'next'),
-        ),
-      ],
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        children: [
+          NaUniversalTextInputWrapper(
+            key: const ValueKey('age-answer-entry'),
+            attempt: widget.state.attempt,
+            inputKey: _inputKey,
+            fieldKey: AgeExerciseState.answerKey,
+            value: widget.state.userInput,
+            correctValues: widget.state.correctAnswers,
+            onChanged: (value) {
+              widget.state.updateAge(value);
+              widget.onAnswerChanged(value);
+              setState(() {});
+            },
+            onHintUsed: () {
+              widget.onHintUsed();
+              setState(() {});
+            },
+            onCorrect: () => setState(() {}),
+            beckon: true,
+          ),
+        ],
+      ),
+      actions: ExerciseActions(
+        chart: widget.chart,
+        onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+        onHint: widget.state.attempt.completionHandled
+            ? null
+            : () => _inputKey.currentState?.giveHint(),
+        onNext: widget.onNext,
+        nextLabel: NA.t(widget.isLast ? 'finish_session' : 'next'),
+      ),
     );
   }
 }

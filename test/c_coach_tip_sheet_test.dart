@@ -53,6 +53,28 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
+  testWidgets('without a link there is only the dismiss button',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: NCoachTipSheet(
+            coachLabel: 'Coach tip',
+            avatar: '師',
+            title: 'Write the time in hiragana',
+            description: 'For the hours, use Sino numbers.',
+            examplesTitle: '',
+            examples: [],
+            dismissText: 'Got it',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(TextButton), findsNothing);
+    expect(find.text('Got it'), findsOneWidget);
+  });
+
   testWidgets('uses a readable text color for example readings in dark mode',
       (tester) async {
     final theme = ThemeData.dark().copyWith(

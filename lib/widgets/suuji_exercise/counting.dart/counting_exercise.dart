@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
-import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
@@ -71,6 +70,14 @@ class _CountingExerciseState extends State<CountingExercise> {
 
   @override
   Widget build(BuildContext context) {
+    // The chart gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : NaChartButton(
+            tooltip: NA.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: AnimatedBuilder(
@@ -78,24 +85,9 @@ class _CountingExerciseState extends State<CountingExercise> {
         builder: (context, child) {
           return Scaffold(
             body: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: _isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _buildExercise(context),
-                  ),
-                  HideWhileTyping(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                      child: NaChartButton(
-                        text: NA.t('numberChart'),
-                        chart: (_) => const NumberChart(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildExercise(context, chart),
             ),
           );
         },
@@ -103,29 +95,25 @@ class _CountingExerciseState extends State<CountingExercise> {
     );
   }
 
-  Widget _buildExercise(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-      child: Column(
-        children: [
-          _buildHeader(context),
-          const SizedBox(height: 12),
-          _buildProgress(context),
-          const SizedBox(height: 18),
-          CountingExerciseStateArea(
-            state: _session.activeState,
-            canGoPrevious: _session.canGoPrevious,
-            isLast: _session.isLast,
-            onPrevious: () => _changeQuestion(_session.setPrevious),
-            onNext: _goNext,
-            onAnswerChanged: _onAnswerChanged,
-            onHintUsed: () {
-              setState(() {});
-              unawaited(_saveProgress());
-            },
-          ),
-        ],
-      ),
+  Widget _buildExercise(BuildContext context, Widget? chart) {
+    return CountingExerciseStateArea(
+      header: Column(children: [
+        _buildHeader(context),
+        const SizedBox(height: 12),
+        _buildProgress(context),
+        const SizedBox(height: 18),
+      ]),
+      chart: chart,
+      state: _session.activeState,
+      canGoPrevious: _session.canGoPrevious,
+      isLast: _session.isLast,
+      onPrevious: () => _changeQuestion(_session.setPrevious),
+      onNext: _goNext,
+      onAnswerChanged: _onAnswerChanged,
+      onHintUsed: () {
+        setState(() {});
+        unawaited(_saveProgress());
+      },
     );
   }
 

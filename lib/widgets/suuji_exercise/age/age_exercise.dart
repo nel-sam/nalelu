@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
-import 'package:nalelu/widgets/shared/hide_while_typing.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
 import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
@@ -29,6 +28,14 @@ class AgeExercise extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    // The chart gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : NaChartButton(
+            tooltip: NA.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
@@ -38,58 +45,39 @@ class AgeExercise extends StatelessWidget {
         ),
         child: Scaffold(
           body: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: Consumer<ExerciseNavNotifier>(
-                    builder: (context, nav, child) {
-                      final state = nav.getActive();
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                        child: Column(
-                          children: [
-                            _buildHeader(context, nav),
-                            const SizedBox(height: 12),
-                            _buildProgress(context, nav),
-                            const SizedBox(height: 18),
-                            _buildInstruction(context),
-                            const SizedBox(height: 14),
-                            _buildHero(context, state.age, state.kanjiAge),
-                            const SizedBox(height: 16),
-                            AgeExerciseStateArea(
-                              key: ValueKey('age-state-${nav.currentIndex}'),
-                              state: state,
-                              canGoPrevious: nav.currentIndex > 0,
-                              isLast: nav.isLast,
-                              onPrevious: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                nav.setPrevious();
-                              },
-                              onNext: () => _goNext(context, nav, state),
-                              onAnswerChanged: (value) {
-                                state.updateAge(value);
-                                unawaited(
-                                  _checkCompletion(context, nav, state),
-                                );
-                              },
-                              onHintUsed: () {},
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                HideWhileTyping(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
-                    child: NaChartButton(
-                      text: NA.t('numberChart'),
-                      chart: (_) => const NumberChart(),
-                    ),
-                  ),
-                ),
-              ],
+            child: Consumer<ExerciseNavNotifier>(
+              builder: (context, nav, child) {
+                final state = nav.getActive();
+                return AgeExerciseStateArea(
+                  header: Column(children: [
+                    _buildHeader(context, nav),
+                    const SizedBox(height: 12),
+                    _buildProgress(context, nav),
+                    const SizedBox(height: 18),
+                    _buildInstruction(context),
+                    const SizedBox(height: 14),
+                    _buildHero(context, state.age, state.kanjiAge),
+                    const SizedBox(height: 16),
+                  ]),
+                  chart: chart,
+                  key: ValueKey('age-state-${nav.currentIndex}'),
+                  state: state,
+                  canGoPrevious: nav.currentIndex > 0,
+                  isLast: nav.isLast,
+                  onPrevious: () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    nav.setPrevious();
+                  },
+                  onNext: () => _goNext(context, nav, state),
+                  onAnswerChanged: (value) {
+                    state.updateAge(value);
+                    unawaited(
+                      _checkCompletion(context, nav, state),
+                    );
+                  },
+                  onHintUsed: () {},
+                );
+              },
             ),
           ),
         ),

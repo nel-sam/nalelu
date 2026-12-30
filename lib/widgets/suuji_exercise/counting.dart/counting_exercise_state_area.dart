@@ -4,6 +4,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/suuji/count/count_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
+import 'package:nalelu/widgets/shared/pinned_actions_layout.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
 import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
@@ -11,6 +12,7 @@ import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
 class CountingExerciseStateArea extends StatefulWidget {
   const CountingExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.canGoPrevious,
     required this.isLast,
@@ -18,6 +20,7 @@ class CountingExerciseStateArea extends StatefulWidget {
     required this.onNext,
     required this.onAnswerChanged,
     required this.onHintUsed,
+    this.chart,
   });
 
   final CountExerciseState state;
@@ -27,6 +30,12 @@ class CountingExerciseStateArea extends StatefulWidget {
   final VoidCallback onNext;
   final ValueChanged<String> onAnswerChanged;
   final VoidCallback onHintUsed;
+
+  /// The chart button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<CountingExerciseStateArea> createState() =>
@@ -40,23 +49,26 @@ class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildCategory(context),
-        const SizedBox(height: 16),
-        _buildQuestion(context),
-        const SizedBox(height: 14),
-        _buildAnswerEntry(context),
-        const SizedBox(height: 18),
-        ExerciseActions(
-          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
-          onHint: state.attempt.completionHandled
-              ? null
-              : () => _inputKey.currentState?.giveHint(),
-          onNext: widget.onNext,
-          nextLabel: NA.t(widget.isLast ? 'finish_session' : 'next'),
-        ),
-      ],
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        children: [
+          _buildCategory(context),
+          const SizedBox(height: 16),
+          _buildQuestion(context),
+          const SizedBox(height: 14),
+          _buildAnswerEntry(context),
+        ],
+      ),
+      actions: ExerciseActions(
+        chart: widget.chart,
+        onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+        onHint: state.attempt.completionHandled
+            ? null
+            : () => _inputKey.currentState?.giveHint(),
+        onNext: widget.onNext,
+        nextLabel: NA.t(widget.isLast ? 'finish_session' : 'next'),
+      ),
     );
   }
 
@@ -70,7 +82,6 @@ class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
       correctValues: state.correctAnswers,
       onChanged: widget.onAnswerChanged,
       onHintUsed: widget.onHintUsed,
-      scrollPadding: NaUniversalTextInputWrapper.revealActionsBelow,
       beckon: true,
     );
   }

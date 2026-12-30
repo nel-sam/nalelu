@@ -4,16 +4,19 @@ import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
 import 'package:nalelu/widgets/shared/na_universal_text_input_wrapper.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
+import 'package:nalelu/widgets/shared/pinned_actions_layout.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 class JikanExerciseStateArea extends StatefulWidget {
   const JikanExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.canGoPrevious,
     required this.onPrevious,
     required this.onNext,
     this.onStateChanged,
+    this.chart,
   });
 
   final JikanExerciseState state;
@@ -21,6 +24,12 @@ class JikanExerciseStateArea extends StatefulWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback? onStateChanged;
+
+  /// The chart button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<JikanExerciseStateArea> createState() => _JikanExerciseStateAreaState();
@@ -32,28 +41,30 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildField(
-          unit: '時',
-          field: widget.state.hourField,
-          onChanged: widget.state.updateHour,
-        ),
-        const SizedBox(height: 10),
-        _buildField(
-          unit: '分',
-          field: widget.state.minuteField,
-          onChanged: widget.state.updateMin,
-        ),
-        const SizedBox(height: 10),
-        _buildField(
-          unit: '秒',
-          field: widget.state.secondField,
-          onChanged: widget.state.updateSec,
-        ),
-        const SizedBox(height: 18),
-        _buildActions(),
-      ],
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        children: [
+          _buildField(
+            unit: '時',
+            field: widget.state.hourField,
+            onChanged: widget.state.updateHour,
+          ),
+          const SizedBox(height: 10),
+          _buildField(
+            unit: '分',
+            field: widget.state.minuteField,
+            onChanged: widget.state.updateMin,
+          ),
+          const SizedBox(height: 10),
+          _buildField(
+            unit: '秒',
+            field: widget.state.secondField,
+            onChanged: widget.state.updateSec,
+          ),
+        ],
+      ),
+      actions: _buildActions(),
     );
   }
 
@@ -124,6 +135,7 @@ class _JikanExerciseStateAreaState extends State<JikanExerciseStateArea> {
 
   Widget _buildActions() {
     return ExerciseActions(
+      chart: widget.chart,
       onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
       onHint: _hintTarget == null ? null : _giveHint,
       onNext: widget.onNext,
