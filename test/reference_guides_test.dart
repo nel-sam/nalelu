@@ -7,8 +7,10 @@ import 'package:nalelu/nal_themes.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
 import 'package:nalelu/widgets/menu/main_menu.dart';
+import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/reference_guides/verb_reference_page.dart';
 import 'package:nalelu/widgets/suuji_exercise/number_chart/number_chart.dart';
+import 'package:nrs_flutter_lib/spotlight/n_spotlight_patterns_page.dart';
 import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +20,19 @@ import 'support/load_roboto.dart';
 void main() {
   setUpAll(loadRoboto);
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('the main menu opens the particle patterns', (tester) async {
+    await _open(tester, const MainMenu());
+    // The cards beside each other line up, whatever their labels.
+    expect(
+      tester.getSize(find.byType(WideMenuCard).first),
+      tester.getSize(find.byType(WideMenuCard).last),
+    );
+    await tester.ensureVisible(find.text('Particles'));
+    await tester.tap(find.text('Particles'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NSpotlightPatternsPage), findsOneWidget);
+  });
 
   testWidgets('the main menu opens them, and every row its guide',
       (tester) async {

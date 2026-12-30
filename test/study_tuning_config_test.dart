@@ -136,7 +136,7 @@ void main() {
     notifier.load().ignore();
 
     expect(notifier.state.isLoaded, isFalse);
-    expect(notifier.state.config.enableAuth, isFalse);
+    expect(notifier.state.config.enableAuth, isTrue);
     expect(current(), same(naleluStudyMix));
   });
 }

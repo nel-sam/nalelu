@@ -114,7 +114,7 @@ void main() {
 
     test('falls back when enableAuth has an invalid value', () async {
       final client = MockClient(
-        (_) async => http.Response(jsonEncode({'enableAuth': 'true'}), 200),
+        (_) async => http.Response(jsonEncode({'enableAuth': 'false'}), 200),
       );
       final notifier = ConfigNotifier(
         configService:
@@ -125,11 +125,11 @@ void main() {
       await notifier.load();
 
       expect(notifier.state.isLoaded, isTrue);
-      expect(notifier.state.config.enableAuth, isFalse);
+      expect(notifier.state.config.enableAuth, isTrue);
       expect(notifier.state.loadError, isNotNull);
     });
 
-    test('falls back to disabled auth when the endpoint fails', () async {
+    test('keeps auth on when the endpoint fails', () async {
       final client = MockClient((_) async => http.Response('', 503));
       final notifier = ConfigNotifier(
         configService:
@@ -140,7 +140,7 @@ void main() {
       await notifier.load();
 
       expect(notifier.state.isLoaded, isTrue);
-      expect(notifier.state.config.enableAuth, isFalse);
+      expect(notifier.state.config.enableAuth, isTrue);
       expect(notifier.state.loadError, isNotNull);
     });
   });

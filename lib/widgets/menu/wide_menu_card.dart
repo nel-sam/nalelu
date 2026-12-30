@@ -61,6 +61,9 @@ class WideMenuCard extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: double.infinity,
+                            // A long label shrinks, but the card doesn't.
+                            height: MediaQuery.textScalerOf(context)
+                                .scale(labelFontSize * 1.2),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,

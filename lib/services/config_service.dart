@@ -9,7 +9,7 @@ import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 
 class Config {
   const Config({
-    this.enableAuth = false,
+    this.enableAuth = true,
     this.enablePremiumLevels = false,
     this.studyMix,
   });
@@ -28,6 +28,8 @@ class Config {
     );
   }
 
+  /// On unless the API turns accounts off: an API that is down or slow must
+  /// not hide the login and Settings.
   final bool enableAuth;
 
   /// Whether this user can study the premium kanji levels.

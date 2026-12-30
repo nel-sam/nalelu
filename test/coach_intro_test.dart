@@ -19,6 +19,8 @@ import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:provider/provider.dart';
 
+import 'support/fixed_config_service.dart';
+
 const _secureStorageChannel =
     MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 const _appAuthChannel = MethodChannel('crossingthestreams.io/flutter_appauth');
@@ -28,9 +30,9 @@ void main() {
 
   testWidgets('hides the login suggestion when auth is disabled',
       (tester) async {
-    // Never loaded, so the config is the default one: auth disabled.
-    final config = ConfigNotifier();
+    final config = ConfigNotifier(configService: FixedConfigService());
     addTearDown(config.dispose);
+    await config.load();
     var nextTapped = false;
 
     await tester.pumpWidget(

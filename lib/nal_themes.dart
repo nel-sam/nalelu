@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/spotlight/n_spotlight_colors.dart';
 import 'package:nrs_flutter_lib/themes.dart';
 
 @immutable
@@ -81,6 +82,77 @@ const _darkSuccessContainer = Color(0xFF17291E);
 const _darkOnSuccessContainer = Color(0xFFA2E1B9);
 const _darkHintedCorrect = Color(0xFFF6CA5A);
 
+// The particles exercise: its stage, speech bubbles and results.
+const _spotlight = NSpotlightColors(
+  wall: Color(0xFF3A1408),
+  curtain: Color(0xFFA02A07),
+  curtainFold: Color(0xFF832205),
+  floor: Color(0xFF6B3A1E),
+  beam: Color(0xFFFFF3C4),
+  figure: Color(0xFFF2602A),
+  dimFigure: Color(0xFF4A3A5A),
+  skin: Color(0xFFFFD2A8),
+  dimSkin: Color(0xFFA09090),
+  feet: Color(0xFF2A1710),
+  newChip: Color(0xFFFFF3C4),
+  onNewChip: Color(0xFF4A3500),
+  oldChip: Color(0x4DFFFFFF),
+  onOldChip: Color(0xFFEADFF0),
+  tryChip: Color(0xFFFFE9A8),
+  onTryChip: Color(0xFF7A4A00),
+  question: Color(0xFFF5EEF5),
+  questionBorder: Color(0xFFE3D5EA),
+  answer: Color(0xFFFFE6DC),
+  answerBorder: Color(0xFFF5B09A),
+  marker: Color(0xFFBFEBD3),
+  correct: Color(0xFF2FA66A),
+  correctContainer: Color(0xFFEAF8F1),
+  onCorrectContainer: Color(0xFF0F6B40),
+  wrong: Color(0xFFE5484D),
+  wrongContainer: Color(0xFFFDECEC),
+  onWrongContainer: Color(0xFFB3243B),
+  practice: Color(0xFFE8A020),
+  practiceChip: Color(0xFFFFE9A8),
+  onPracticeChip: Color(0xFF7A4A00),
+  disabled: Color(0xFFF5E4D5),
+  onDisabled: Color(0xFF8F7566),
+);
+
+const _darkSpotlight = NSpotlightColors(
+  wall: Color(0xFF3A1408),
+  curtain: Color(0xFFA02A07),
+  curtainFold: Color(0xFF832205),
+  floor: Color(0xFF6B3A1E),
+  beam: Color(0xFFFFF3C4),
+  figure: Color(0xFFF2602A),
+  dimFigure: Color(0xFF4A3A5A),
+  skin: Color(0xFFFFD2A8),
+  dimSkin: Color(0xFFA09090),
+  feet: Color(0xFF2A1710),
+  newChip: Color(0xFFFFF3C4),
+  onNewChip: Color(0xFF4A3500),
+  oldChip: Color(0x4DFFFFFF),
+  onOldChip: Color(0xFFEADFF0),
+  tryChip: Color(0xFF4A3710),
+  onTryChip: Color(0xFFFFDE8A),
+  question: Color(0xFF2B2630),
+  questionBorder: Color(0xFF463D4E),
+  answer: Color(0xFF3A1D14),
+  answerBorder: Color(0xFF7A3A24),
+  marker: Color(0xFF1F5A3C),
+  correct: Color(0xFF55A46F),
+  correctContainer: Color(0xFF17291E),
+  onCorrectContainer: Color(0xFFA2E1B9),
+  wrong: Color(0xFFF0777B),
+  wrongContainer: Color(0xFF341A1C),
+  onWrongContainer: Color(0xFFFFB3B5),
+  practice: Color(0xFFE8A020),
+  practiceChip: Color(0xFF4A3710),
+  onPracticeChip: Color(0xFFFFDE8A),
+  disabled: Color(0xFF292622),
+  onDisabled: Color(0xFF9A9087),
+);
+
 final naleluLightTheme = ThemeData(
   brightness: Brightness.light,
   scaffoldBackgroundColor: _cream,
@@ -115,6 +187,7 @@ final naleluLightTheme = ThemeData(
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeLight,
   extensions: const [
+    _spotlight,
     NaleluThemeColors(
       kanjiStar: _kanjiStar,
       hintedCorrect: _hintedCorrect,
@@ -168,6 +241,7 @@ final naleluDarkTheme = ThemeData(
   textTheme: nrsTextTheme,
   appBarTheme: nrsAppBarThemeDark,
   extensions: const [
+    _darkSpotlight,
     NaleluThemeColors(
       kanjiStar: _kanjiStar,
       hintedCorrect: _darkHintedCorrect,

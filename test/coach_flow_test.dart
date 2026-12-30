@@ -13,6 +13,8 @@ import 'package:nalelu/widgets/shared/na_page_header.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
 import 'package:provider/provider.dart';
 
+import 'support/fixed_config_service.dart';
+
 /// Every question has the same choices, as the coach shuffles the questions.
 final _questions = jsonEncode([
   for (final noun in ['シャツ', '(靴:くつ)', '(帽子:ぼうし)'])
@@ -31,8 +33,9 @@ const _unknown = 3;
 
 void main() {
   Future<void> openQuestions(WidgetTester tester) async {
-    final config = ConfigNotifier();
+    final config = ConfigNotifier(configService: FixedConfigService());
     addTearDown(config.dispose);
+    await config.load();
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: config,

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/constants.dart';
 import 'package:nalelu/furi_text.dart';
+import 'package:nalelu/lang_data/particles/particle_course.dart';
 import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
+import 'package:nalelu/widgets/auth/pro_pages.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
 import 'package:nalelu/widgets/menus/doushi_menu.dart';
 import 'package:nalelu/widgets/menus/kanji_menu.dart';
@@ -12,6 +14,8 @@ import 'package:nalelu/widgets/menu/square_menu_card.dart';
 import 'package:nalelu/widgets/menu/wide_menu_card.dart';
 import 'package:nalelu/widgets/reference_guides/reference_guides_page.dart';
 import 'package:nalelu/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/spotlight/n_spotlight_patterns_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_pro_banner.dart';
 import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:provider/provider.dart';
@@ -42,6 +46,16 @@ class MainMenu extends StatelessWidget {
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
+                      NProBanner(
+                        title: NA.t('pro_banner'),
+                        benefits: [
+                          NA.t('pro_benefit_kanji'),
+                          NA.t('pro_benefit_coach'),
+                          NA.t('pro_benefit_no_ads'),
+                        ],
+                        failed: NA.t('account_action_failed'),
+                        proPages: proPages,
+                      ),
                       HeroMenuCard(
                         transLabel: NA.t('coach'),
                         label: [FuriText(text: 'コーチ', furigana: 'こーち')],
@@ -83,10 +97,28 @@ class MainMenu extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      WideMenuCard(
-                        transLabel: NA.t('kanji'),
-                        label: [FuriText(text: '漢字', furigana: 'かんじ')],
-                        onTap: () => _open(context, KanjiMenu()),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: WideMenuCard(
+                              transLabel: NA.t('kanji'),
+                              label: [FuriText(text: '漢字', furigana: 'かんじ')],
+                              onTap: () => _open(context, KanjiMenu()),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: WideMenuCard(
+                              transLabel: NA.t('spotlight_menu'),
+                              label: [FuriText(text: '助詞', furigana: 'じょし')],
+                              onTap: () => _open(
+                                context,
+                                const NSpotlightPatternsPage(
+                                    course: particleCourse),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 14),
                     ],
