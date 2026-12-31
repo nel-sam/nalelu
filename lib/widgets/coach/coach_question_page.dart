@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/lang_data/coach/coach_questions.dart';
+import 'package:nalelu/lang_data/coach/choice_question_furigana.dart';
 import 'package:nalelu/widgets/shared/exercise_actions.dart';
 import 'package:nalelu/widgets/shared/furigana_text.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_question.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_question_view.dart';
 import 'package:nrs_flutter_lib/widgets/n_progress_bar.dart';
 
 class CoachQuestionPage extends StatelessWidget {
-  final CoachQuestion question;
+  final NChoiceQuestion question;
   final int? selectedChoice;
   final double progressPercentage;
   final ValueChanged<int> onSelect;
@@ -35,24 +37,17 @@ class CoachQuestionPage extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12, bottom: 16),
             child: NProgressBar(progressPercentage: progressPercentage),
           ),
-          FuriganaText(furiTexts: question.sentenceWith(selectedChoice)),
           Expanded(
-            child: ListView.builder(
-              itemCount: question.choices.length,
-              itemBuilder: (context, i) {
-                final isSelected = selectedChoice == i;
-                return Card(
-                  child: ListTile(
-                    leading: Icon(isSelected
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked),
-                    title: question.isUnknownChoice(i)
-                        ? Text(NA.t('i_dont_know'))
-                        : FuriganaText(furiTexts: question.choices[i]),
-                    onTap: () => onSelect(i),
-                  ),
-                );
-              },
+            child: NChoiceQuestionView(
+              question: question,
+              selectedChoice: selectedChoice,
+              onSelect: onSelect,
+              sentence: FuriganaText(
+                furiTexts: question.furiSentenceWith(selectedChoice),
+              ),
+              choiceBuilder: (index) =>
+                  FuriganaText(furiTexts: question.furiChoice(index)),
+              unknownLabel: NA.t('i_dont_know'),
             ),
           ),
           Padding(

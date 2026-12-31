@@ -117,13 +117,6 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
             answer.answer,
       );
 
-  bool get _hasEnteredAnswer => widget.state.kanji.phraseAnswers.any(
-        (answer) => widget.state
-            .getUserInput(KanjiExerciseState.inputKey(answer))
-            .trim()
-            .isNotEmpty,
-      );
-
   void _onAnswerChanged(String key, String value, String expectedAnswer) {
     setState(() => widget.state.updateUserInput(key, value));
     if (value == expectedAnswer) {
@@ -400,7 +393,7 @@ class _KanjiExerciseStateAreaState extends State<KanjiExerciseStateArea> {
       child: ExerciseActions(
         onPrevious: widget.onPrevious,
         onHint: _hintTarget == null ? null : _giveHint,
-        onNext: _hasEnteredAnswer ? () => _leaveQuestion(leave) : null,
+        onNext: () => _leaveQuestion(leave),
         nextLabel: NA.t(widget.isLastKanji ? 'kanji_finish' : 'next'),
       ),
     );

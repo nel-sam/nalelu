@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nalelu/nal_themes.dart';
+import 'package:nalelu/services/lang_coach_service.dart';
 import 'package:nalelu/state/config/config_notifier.dart';
 import 'package:nalelu/widgets/coach/coach.dart';
 import 'package:nalelu/widgets/coach/coach_question_page.dart';
@@ -19,8 +22,9 @@ import 'support/fixed_config_service.dart';
 final _questions = jsonEncode([
   for (final noun in ['シャツ', '(靴:くつ)', '(帽子:ぼうし)'])
     {
+      'id': noun,
       'question': '$nounを___。',
-      'tested-abilities': ['verbs'],
+      'tested-abilities': ['particle_o_object'],
       'correct-answer-index': 0,
       'choices': ['(着:き)ます', 'はきます', '(食:た)べ(物:もの)'],
     },
@@ -32,7 +36,20 @@ const _tabemono = 2;
 const _unknown = 3;
 
 void main() {
+  late List<Map<String, dynamic>> posted;
+
   Future<void> openQuestions(WidgetTester tester) async {
+    posted = [];
+    final service = LangCoachService(
+      baseUrl: 'http://x',
+      client: MockClient((request) async {
+        posted.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return http.Response.bytes(
+          utf8.encode(jsonEncode({'feedback': '(助詞:じょし)を練習しましょう。'})),
+          200,
+        );
+      }),
+    );
     final config = ConfigNotifier(configService: FixedConfigService());
     addTearDown(config.dispose);
     await config.load();
@@ -46,7 +63,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en', 'US')],
-          home: Coach(questionJsonStr: _questions),
+          home: Coach(questionJsonStr: _questions, service: service),
         ),
       ),
     );
@@ -142,5 +159,34 @@ void main() {
     expect(filledIn(tester), '着ます');
     await pick(tester, _hakimasu);
     expect(filledIn(tester), 'はきます');
+  });
+
+  testWidgets('posts every answer with its abilities and shows the feedback',
+      (tester) async {
+    await openQuestions(tester);
+    for (final choice in [_kimasu, _hakimasu]) {
+      await pick(tester, choice);
+      await next(tester);
+    }
+    await pick(tester, _unknown);
+    await tester.tap(find.text('Next'));
+    // The loading icon pulses until the answer is there.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(posted.single['App'], 'nalelu');
+    expect(posted.single['TargetLanguage'], 'JP');
+    final results = posted.single['Results'] as List<dynamic>;
+    expect([
+      for (final result in results.cast<Map<String, dynamic>>())
+        (result['GivenAnswer'], '${result['TestedAbilities']}'),
+    ], [
+      ('着ます', '[particle_o_object]'),
+      ('はきます', '[particle_o_object]'),
+      ('unknown', '[particle_o_object]'),
+    ]);
+    expect(find.text('Your coach says'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

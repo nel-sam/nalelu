@@ -3,24 +3,20 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/furi_text.dart';
-import 'package:nalelu/lang_data/coach/coach_questions.dart';
 import 'package:nalelu/nal_themes.dart';
-import 'package:nalelu/services/furigana_service.dart';
 import 'package:nalelu/widgets/coach/coach_question_page.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_question.dart';
 
 void main() {
   testWidgets('has only Previous and Next, and Next waits for an answer',
       (tester) async {
-    final question = CoachQuestion(
-      questionParts: [FuriText(text: 'これは'), FuriText(text: questionBlank)],
+    final question = const NChoiceQuestion(
+      id: 'q002',
+      question: 'これは___',
       correctAnswerIndex: 0,
-      choices: [
-        [FuriText(text: 'なん')],
-        [FuriText(text: unknownTranslationKey)],
-      ],
-      testedAbilities: const [],
-    );
+      choices: ['なん'],
+      testedAbilities: [],
+    ).withUnknownChoice();
     int? selected;
     var previousTaps = 0;
     var nextTaps = 0;

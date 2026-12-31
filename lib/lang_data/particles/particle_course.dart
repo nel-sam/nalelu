@@ -8,7 +8,7 @@ import 'package:nrs_flutter_lib/spotlight/model/n_spotlight_course.dart';
 import 'package:nrs_flutter_lib/spotlight/model/n_spotlight_language.dart';
 
 /// Teaches は for what is already known and が for new information.
-const particleCourse = NSpotlightCourse(
+final particleCourse = NSpotlightCourse(
   language: NSpotlightLanguage(
     topicForms: ['は'],
     subjectForms: ['が'],

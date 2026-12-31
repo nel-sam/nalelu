@@ -216,7 +216,6 @@ void main() {
     expect(_dashes(tester, verb), 1);
     expect(_startButton(1), findsOneWidget);
   });
-
 }
 
 Future<void> _openChooseVerbs(WidgetTester tester) async {

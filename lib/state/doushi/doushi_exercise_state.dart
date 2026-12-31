@@ -1,3 +1,5 @@
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:nalelu/lang_data/tested_ability.dart';
 import 'package:nalelu/lang_data/doushi.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
@@ -7,6 +9,18 @@ typedef DoushiPracticeForm = ({
   bool isPositive,
   JWord answer,
 });
+
+/// The ability each form tests, by form key.
+const _formAbilities = {
+  'present_positive': TestedAbility.verbCasualPresent,
+  'present_negative': TestedAbility.verbCasualNegative,
+  'past_positive': TestedAbility.verbCasualPast,
+  'past_negative': TestedAbility.verbCasualPastNegative,
+  'progressive_positive': TestedAbility.verbCasualProgressive,
+  'progressive_negative': TestedAbility.verbCasualProgressiveNegative,
+  'te_positive': TestedAbility.verbTeForm,
+  'te_negative': TestedAbility.verbTeFormNegative,
+};
 
 class DoushiExerciseState {
   DoushiExerciseState({required this.doushi});
@@ -104,4 +118,11 @@ class DoushiExerciseState {
       );
 
   List<NAnswerField> get answerFields => forms.map(answerField).toList();
+
+  /// How it went for each ability: every form is its own.
+  Map<String, StudyResult> get abilityResults => attempt.abilityResults({
+        for (final form in forms)
+          if (_formAbilities[form.key] case final ability?)
+            form.key: [ability.id],
+      });
 }

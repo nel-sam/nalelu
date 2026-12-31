@@ -32,7 +32,7 @@ import 'package:nrs_flutter_lib/spotlight/widgets/n_spotlight_tiles.dart';
 import 'package:nrs_flutter_lib/spotlight/widgets/n_spotlight_translation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _course = particleCourse;
+final _course = particleCourse;
 final _language = _course.language;
 
 Widget _app(
@@ -334,7 +334,7 @@ void main() {
   testWidgets('a whole first lesson, with one miss', (tester) async {
     _setScreen(tester, const Size(402, 874));
     await tester.pumpWidget(
-      _app(const NSpotlightPatternsPage(course: _course)),
+      _app(NSpotlightPatternsPage(course: _course)),
     );
     await tester.pumpAndSettle();
     expect(find.text('START HERE'), findsOneWidget);
@@ -407,7 +407,7 @@ void main() {
       (tester) async {
     _setScreen(tester, const Size(402, 874));
     await tester.pumpWidget(
-      _app(const NSpotlightPatternsPage(course: _course)),
+      _app(NSpotlightPatternsPage(course: _course)),
     );
     await tester.pumpAndSettle();
     await _tapText(tester, 'Start');
@@ -535,7 +535,7 @@ void main() {
           locale == 'es' ? const Locale('es', 'MX') : const Locale('en', 'US');
       await tester.pumpWidget(
         _app(
-          const NSpotlightPatternsPage(course: _course),
+          NSpotlightPatternsPage(course: _course),
           theme: theme,
           locale: language,
         ),

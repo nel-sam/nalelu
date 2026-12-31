@@ -1,7 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:nrs_flutter_lib/study/sync/study_result_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The counting categories the learner picked and how they do in each.
@@ -21,7 +21,13 @@ class CountStudyStore extends ChangeNotifier {
   static const minAnswersForPercent = 10;
 
   static const _selectedKey = 'countingSelectedCategories';
-  static const _resultsKey = 'countingCategoryResults';
+
+  /// The results, by [CountCategory.key].
+  static const log = StudyResultLog(
+    id: 'counting',
+    resultsKey: 'countingCategoryResults',
+    limit: recentAnswerCount,
+  );
 
   final SharedPreferences _preferences;
   Set<CountCategory> _selected;
@@ -39,7 +45,10 @@ class CountStudyStore extends ChangeNotifier {
               .map(CountCategory.fromKey)
               .whereType<CountCategory>()
               .toSet(),
-      results: _decodeResults(preferences.getString(_resultsKey)),
+      results: {
+        for (final MapEntry(:key, :value) in log.read(preferences).entries)
+          if (CountCategory.fromKey(key) case final category?) category: value,
+      },
     );
   }
 
@@ -72,31 +81,16 @@ class CountStudyStore extends ChangeNotifier {
 
   /// Adds one answer to [category], keeping only the latest
   /// [recentAnswerCount].
-  Future<void> recordResult(CountCategory category, {required bool correct}) {
-    final results = [...?_results[category], correct];
+  Future<void> recordResult(CountCategory category, StudyResult result) {
+    final results = [...?_results[category], result.isPerfect];
     if (results.length > recentAnswerCount) {
       results.removeRange(0, results.length - recentAnswerCount);
     }
     _results[category] = results;
     notifyListeners();
-    return _preferences.setString(_resultsKey, _encodeResults(_results));
-  }
-
-  static String _encodeResults(Map<CountCategory, List<bool>> results) =>
-      jsonEncode({
-        for (final entry in results.entries)
-          entry.key.key: entry.value.map((correct) => correct ? 1 : 0).toList(),
-      });
-
-  static Map<CountCategory, List<bool>> _decodeResults(String? json) {
-    if (json == null) return {};
-    final decoded = jsonDecode(json);
-    if (decoded is! Map<String, dynamic>) return {};
-    return {
-      for (final entry in decoded.entries)
-        if (CountCategory.fromKey(entry.key) case final category?)
-          if (entry.value case final List<dynamic> values)
-            category: [for (final value in values) value == 1],
-    };
+    return log.add(
+      {category.key: result},
+      abilities: {category.key: category.ability.id},
+    );
   }
 }

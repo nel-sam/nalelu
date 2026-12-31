@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:nalelu/lang_data/tested_ability.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/widgets/shared/na_hero_card.dart';
@@ -8,6 +9,7 @@ import 'package:nalelu/na_helpers.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/age/age_exercise_state.dart';
+import 'package:nalelu/state/suuji/number_results.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
@@ -245,12 +247,23 @@ class AgeExercise extends StatelessWidget {
     );
   }
 
+  /// Once per question: when it's completed, or left with Next.
+  void _saveResult(AgeExerciseState state) {
+    if (state.attempt.resultRecorded) return;
+    state.attempt.resultRecorded = true;
+    unawaited(ageResults.add(
+      {'${state.age}': state.attempt.result},
+      abilities: {'${state.age}': TestedAbility.ageReading.id},
+    ));
+  }
+
   void _goNext(
     BuildContext context,
     ExerciseNavNotifier nav,
     AgeExerciseState state,
   ) {
     state.attempt.leaveQuestion([state.answerField]);
+    _saveResult(state);
     FocusManager.instance.primaryFocus?.unfocus();
     if (nav.isLast) {
       Navigator.of(context).maybePop();
@@ -266,6 +279,7 @@ class AgeExercise extends StatelessWidget {
   ) async {
     if (!state.isCorrect || state.attempt.completionHandled) return;
     state.attempt.completionHandled = true;
+    _saveResult(state);
     await Future<void>.value();
     if (!context.mounted || !identical(nav.getActive(), state)) return;
     FocusManager.instance.primaryFocus?.unfocus();

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:nalelu/lang_data/tested_ability.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nalelu/na_helpers.dart';
@@ -6,6 +10,7 @@ import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nalelu/state/enums.dart';
 import 'package:nalelu/state/exercise_nav_notifier.dart';
 import 'package:nalelu/state/suuji/jikan/jikan_exercise_state.dart';
+import 'package:nalelu/state/suuji/number_results.dart';
 import 'package:nalelu/widgets/shared/na_exercise_reward_sheet.dart';
 import 'package:nalelu/widgets/shared/coach_tip_numbers.dart';
 import 'package:nalelu/widgets/shared/na_coach_tip_sheet.dart';
@@ -89,9 +94,29 @@ class _JikanExerciseScreen extends StatelessWidget {
     );
   }
 
+  /// Once per question: when it's completed, or left with Next.
+  void _saveResult(JikanExerciseState state) {
+    final attempt = state.attempt;
+    if (attempt.resultRecorded) return;
+    attempt.resultRecorded = true;
+    final results = <String, StudyResult>{};
+    final abilities = <String, String>{};
+    for (final (field, number, ability) in [
+      (state.hourField, state.hour, TestedAbility.timeHour),
+      (state.minuteField, state.min, TestedAbility.timeMinute),
+      (state.secondField, state.sec, TestedAbility.timeSecond),
+    ]) {
+      final item = '${field.key}:${int.parse(number)}';
+      results[item] = attempt.resultOf(field.key);
+      abilities[item] = ability.id;
+    }
+    unawaited(timeResults.add(results, abilities: abilities));
+  }
+
   /// Only Next counts as leaving a question; Previous is free.
   void _goNext(JikanExerciseState state, ExerciseNavNotifier nav) {
     state.attempt.leaveQuestion(state.answerFields);
+    _saveResult(state);
     FocusManager.instance.primaryFocus?.unfocus();
     nav.setNext();
   }
@@ -104,6 +129,7 @@ class _JikanExerciseScreen extends StatelessWidget {
     final attempt = state.attempt;
     if (!state.isAnswerComplete || attempt.completionHandled) return;
     attempt.completionHandled = true;
+    _saveResult(state);
 
     await Future<void>.value();
     if (!context.mounted || !identical(nav.getActive(), state)) return;

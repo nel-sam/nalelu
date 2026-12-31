@@ -1,7 +1,5 @@
 import 'package:nalelu/furi_text.dart';
-
-const questionBlank = '___';
-const unknownTranslationKey = 'unknown';
+import 'package:nrs_flutter_lib/choice/n_choice_question.dart';
 
 class FuriganaService {
   static List<FuriText> formattedStringToFuriTexts(String text) {
@@ -36,8 +34,8 @@ class FuriganaService {
     for (int lineIdx = 0; lineIdx < lines.length; lineIdx++) {
       final line = lines[lineIdx];
 
-      // Split on questionBlank first to isolate it
-      final blankSegments = line.split(questionBlank);
+      // Split on NChoiceQuestion.blank first to isolate it
+      final blankSegments = line.split(NChoiceQuestion.blank);
 
       for (int segIdx = 0; segIdx < blankSegments.length; segIdx++) {
         final segment = blankSegments[segIdx];
@@ -53,7 +51,7 @@ class FuriganaService {
 
         // Add blank after each segment except the last
         if (segIdx < blankSegments.length - 1) {
-          parts.add(FuriText(text: questionBlank));
+          parts.add(FuriText(text: NChoiceQuestion.blank));
         }
       }
 

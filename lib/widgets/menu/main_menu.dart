@@ -113,8 +113,7 @@ class MainMenu extends StatelessWidget {
                               label: [FuriText(text: '助詞', furigana: 'じょし')],
                               onTap: () => _open(
                                 context,
-                                const NSpotlightPatternsPage(
-                                    course: particleCourse),
+                                NSpotlightPatternsPage(course: particleCourse),
                               ),
                             ),
                           ),

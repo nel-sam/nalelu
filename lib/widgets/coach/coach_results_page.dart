@@ -358,13 +358,6 @@ class _FeedbackCard extends StatelessWidget {
         ),
         color: scheme.primary.withValues(alpha: isDark ? 0.18 : 0.08),
         border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: isDark ? 0.4 : 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         children: [

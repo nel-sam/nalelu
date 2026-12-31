@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:localization/localization.dart';
+import 'package:nalelu/state/suuji/count/count_study_store.dart';
+import 'package:nalelu/state/suuji/number_results.dart';
 import 'package:nalelu/state/kanji/kanji_study_store.dart';
 import 'package:nalelu/state/doushi/doushi_study_store.dart';
 import 'package:nalelu/constants.dart';
@@ -27,7 +29,9 @@ import 'package:nrs_flutter_lib/auth/n_auth_service.dart';
 import 'package:nrs_flutter_lib/auth/n_token_storage.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
 import 'package:nrs_flutter_lib/pro/n_unless_pro.dart';
+import 'package:nrs_flutter_lib/spotlight/state/n_spotlight_store.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
+import 'package:nrs_flutter_lib/study/sync/n_study_sync_observer.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,8 +40,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   NAuthService.config = naleluAuthConfig;
   NApiClient.defaultBaseUrl = langCoachApiHost;
-  NStudySync.instance = NStudySync(
-      app: 'nalelu', books: [KanjiStudyStore.book, DoushiStudyStore.book]);
+  NStudySync.instance = NStudySync(app: 'nalelu', books: [
+    KanjiStudyStore.book,
+    DoushiStudyStore.book,
+    CountStudyStore.log,
+    NSpotlightStore.log,
+    timeResults,
+    ageResults,
+  ]);
   NProNotifier.instance = NProNotifier(config: naleluProConfig);
   unawaited(NProNotifier.instance?.start());
   // Before runApp: the config load and the login state both read tokens.
@@ -114,6 +124,7 @@ class NaleluApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [NStudySyncObserver()],
         title: appName,
         localizationsDelegates: [
           LocalJsonLocalization.delegate,

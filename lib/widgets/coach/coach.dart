@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nalelu/furi_text.dart';
 import 'package:nalelu/na_helpers.dart';
-import 'package:nalelu/lang_data/coach/coach_questions.dart';
 import 'package:nalelu/services/coach_result.dart';
-import 'package:nalelu/services/furigana_service.dart';
 import 'package:nalelu/services/lang_coach_service.dart';
 import 'package:nalelu/widgets/coach/coach_error.dart';
 import 'package:nalelu/widgets/coach/coach_intro.dart';
 import 'package:nalelu/widgets/coach/coach_question_page.dart';
 import 'package:nalelu/widgets/coach/coach_results_page.dart';
 import 'package:nalelu/widgets/shared/na_page_header.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_question.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_session.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -18,22 +17,24 @@ enum _CoachPage { intro, question, results }
 class Coach extends StatefulWidget {
   final String? questionJsonStr;
 
-  const Coach({super.key, this.questionJsonStr});
+  /// Created, and disposed, by the Coach when not given.
+  final LangCoachService? service;
+
+  const Coach({super.key, this.questionJsonStr, this.service});
+
+  static const questionAsset = 'lib/lang_data/coach/question-data.json';
 
   @override
   State<Coach> createState() => _CoachState();
 }
 
 class _CoachState extends State<Coach> {
-  final LangCoachService _service = LangCoachService();
+  late final LangCoachService _service = widget.service ?? LangCoachService();
 
-  List<CoachQuestion>? _questions;
+  NChoiceSession? _session;
   Object? _loadError;
 
   _CoachPage _page = _CoachPage.intro;
-  int _index = 0;
-  // Index into question.choices for each question; null = not answered yet.
-  List<int?> _selected = [];
   List<CoachAnswer> _answers = [];
   Future<CoachFeedback>? _feedbackFuture;
 
@@ -45,94 +46,53 @@ class _CoachState extends State<Coach> {
 
   @override
   void dispose() {
-    _service.dispose();
-    _questions = null;
+    if (widget.service == null) _service.dispose();
     super.dispose();
   }
 
   Future<void> _loadQuestions() async {
     setState(() {
-      _questions = null;
+      _session = null;
+      _loadError = null;
     });
-
-    String jsonString;
-
-    if (widget.questionJsonStr == null) {
-      jsonString =
-          await rootBundle.loadString('lib/lang_data/coach/question-data.json');
-    } else {
-      jsonString = widget.questionJsonStr!;
+    try {
+      final json = widget.questionJsonStr ??
+          await rootBundle.loadString(Coach.questionAsset);
+      final bank = NChoiceQuestion.parseList(json);
+      if (!mounted) return;
+      setState(() => _session = NChoiceSession.levelCheck(bank));
+    } on Exception catch (error) {
+      if (mounted) setState(() => _loadError = error);
     }
-
-    getCoachQuestionBank(jsonString).then((questions) {
-      final questionCount = 7 + (DateTime.now().millisecondsSinceEpoch % 5);
-      final selectedQuestions = questions.toList()..shuffle();
-
-      setState(() {
-        _questions = [
-          ...selectedQuestions.take(questionCount).map((q) => CoachQuestion(
-              questionParts: q.questionParts,
-              correctAnswerIndex: q.correctAnswerIndex,
-              choices: [
-                ...q.choices,
-                [FuriText(text: unknownTranslationKey)]
-              ],
-              testedAbilities: q.testedAbilities))
-        ];
-        _selected = List<int?>.filled(_questions!.length, null);
-        _loadError = null;
-      });
-    }).catchError((e) {
-      setState(() {
-        _loadError = e;
-        _questions = null;
-      });
-    });
   }
 
-  void _start() {
+  void _start() => setState(() => _page = _CoachPage.question);
+
+  void _previous(NChoiceSession session) {
     setState(() {
-      _page = _CoachPage.question;
-      _index = 0;
-    });
-  }
-
-  void _select(int choice) {
-    setState(() => _selected[_index] = choice);
-  }
-
-  void _previous() {
-    setState(() {
-      if (_index == 0) {
+      if (session.isFirst) {
         _page = _CoachPage.intro;
       } else {
-        _index--;
+        session.previous();
       }
     });
   }
 
-  void _next() {
-    if (_selected[_index] == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(NA.t('coach_select_answer'))));
-      return;
-    }
-
+  void _next(NChoiceSession session) {
     setState(() {
-      if (_index < _questions!.length - 1) {
-        _index++;
-      } else {
+      if (session.isLast) {
         _page = _CoachPage.results;
-        _submitResults();
+        _submitResults(session);
+      } else {
+        session.next();
       }
     });
   }
 
-  void _submitResults() {
+  void _submitResults(NChoiceSession session) {
     _answers = [
-      for (var i = 0; i < _questions!.length; i++)
-        CoachAnswer.fromChoice(_questions![i], _selected[i]!),
+      for (final (question, choice) in session.answers)
+        CoachAnswer.fromChoice(question, choice),
     ];
 
     // The locale Flutter resolved against supportedLocales ('en' or 'es'),
@@ -140,13 +100,17 @@ class _CoachState extends State<Coach> {
     final nativeLanguage =
         Localizations.localeOf(context).languageCode.toUpperCase();
 
-    _feedbackFuture =
+    final feedback =
         _service.postResults(_answers, nativeLanguage: nativeLanguage);
+    // A fast failure can land before the results page listens; the page
+    // still gets the error and shows it.
+    feedback.ignore();
+    _feedbackFuture = feedback;
   }
 
-  double _progressPercentage() {
-    final last = _questions!.length - 1;
-    return last == 0 ? 100 : (_index / last) * 100;
+  double _progressPercentage(NChoiceSession session) {
+    final last = session.questions.length - 1;
+    return last == 0 ? 100 : (session.index / last) * 100;
   }
 
   Widget _buildContent() {
@@ -157,7 +121,8 @@ class _CoachState extends State<Coach> {
         onRetry: _loadQuestions,
       );
     }
-    if (_questions == null) {
+    final session = _session;
+    if (session == null) {
       return const NSpinner();
     }
 
@@ -166,19 +131,19 @@ class _CoachState extends State<Coach> {
         return CoachIntro(onNext: _start);
       case _CoachPage.question:
         return CoachQuestionPage(
-          question: _questions![_index],
-          selectedChoice: _selected[_index],
-          progressPercentage: _progressPercentage(),
-          onSelect: _select,
-          onPrevious: _previous,
-          onNext: _next,
-          nextEnabled: _selected[_index] != null,
+          question: session.question,
+          selectedChoice: session.selectedChoice,
+          progressPercentage: _progressPercentage(session),
+          onSelect: (choice) => setState(() => session.select(choice)),
+          onPrevious: () => _previous(session),
+          onNext: () => _next(session),
+          nextEnabled: session.selectedChoice != null,
         );
       case _CoachPage.results:
         return CoachResultsPage(
           answers: _answers,
           feedbackFuture: _feedbackFuture!,
-          onRetry: () => setState(_submitResults),
+          onRetry: () => setState(() => _submitResults(session)),
         );
     }
   }

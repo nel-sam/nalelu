@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nalelu/state/suuji/count/count_category.dart';
 import 'package:nalelu/state/suuji/count/count_study_store.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/recording_sync.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -13,10 +15,10 @@ void main() {
     required int incorrect,
   }) async {
     for (var i = 0; i < correct; i++) {
-      await store.recordResult(category, correct: true);
+      await store.recordResult(category, StudyResult.perfect);
     }
     for (var i = 0; i < incorrect; i++) {
-      await store.recordResult(category, correct: false);
+      await store.recordResult(category, StudyResult.corrected);
     }
   }
 
@@ -48,7 +50,7 @@ void main() {
     expect(store.answerCount(CountCategory.books), 9);
     expect(store.percentCorrect(CountCategory.books), isNull);
 
-    await store.recordResult(CountCategory.books, correct: true);
+    await store.recordResult(CountCategory.books, StudyResult.perfect);
     expect(store.percentCorrect(CountCategory.books), 70);
   });
 
@@ -70,5 +72,19 @@ void main() {
     expect(reloaded.percentCorrect(CountCategory.longThings), 100);
     expect(reloaded.percentCorrect(CountCategory.people), 0);
     expect(reloaded.answerCount(CountCategory.books), 0);
+  });
+
+  test('each category tests its own counter', () async {
+    final sync = RecordingSync.install();
+    final store = await CountStudyStore.load();
+    for (final category in CountCategory.values) {
+      await store.recordResult(category, StudyResult.hinted);
+    }
+    expect([
+      for (final event in sync.events) event.abilities
+    ], [
+      for (final category in CountCategory.values)
+        {'counter_${category.key}': StudyResult.hinted},
+    ]);
   });
 }

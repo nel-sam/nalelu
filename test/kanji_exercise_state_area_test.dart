@@ -94,9 +94,6 @@ void main() {
     expect(fields, findsNWidgets(2));
 
     expect(_button(tester, 'Hint').onPressed, isNotNull);
-    expect(_button(tester, 'Finish').onPressed, isNull);
-    await tester.enterText(fields.at(0), 'い');
-    await tester.pump();
     expect(_button(tester, 'Finish').onPressed, isNotNull);
 
     await tester.enterText(fields.at(0), 'いち');
@@ -388,6 +385,62 @@ void main() {
     expect(find.byKey(const ValueKey('kanji-summary-readings')), findsNothing);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getBool('showKanjiReadings'), isFalse);
+  });
+
+  testWidgets('Next without an answer saves the kanji as corrected',
+      (tester) async {
+    final results = <StudyResult>[];
+    var movedOn = false;
+    final state = KanjiExerciseState(
+      level: KanjiLevel.n5,
+      kanji: Kanji(
+        translation: 'woman',
+        kanji: '女',
+        onYomi: 'ジョ',
+        kunYomi: 'おんな',
+        phraseAnswers: [
+          PhraseAnswer(
+            phraseParts: [FuriText(text: '女', furigana: '？', emphasize: true)],
+            answer: 'おんな',
+            translation: 'Woman',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: naleluLightTheme,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en', 'US')],
+        home: Scaffold(
+          body: KanjiExerciseStateArea(
+            state: state,
+            currentIndex: 0,
+            itemCount: 2,
+            masteryCount: 0,
+            isLastKanji: false,
+            onResult: (result) async {
+              results.add(result);
+              return ItemProgress.none;
+            },
+            onPrevious: () {},
+            onNext: () => movedOn = true,
+            onNextKanji: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(movedOn, isTrue);
+    expect(results, [StudyResult.corrected]);
   });
 }
 

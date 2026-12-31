@@ -1,6 +1,7 @@
 import 'package:nalelu/furi_text.dart';
-import 'package:nalelu/lang_data/coach/coach_questions.dart';
+import 'package:nalelu/lang_data/coach/choice_question_furigana.dart';
 import 'package:nalelu/services/furigana_service.dart';
+import 'package:nrs_flutter_lib/choice/n_choice_question.dart';
 
 /// One answered question, serialized as an item of the `Results` array
 /// sent to `POST /api/coach/analyze`.
@@ -9,21 +10,27 @@ class CoachAnswer {
   final String correctAnswer;
   final String givenAnswer;
 
+  /// The ids of the abilities the question tests.
+  final List<String> testedAbilities;
+
   const CoachAnswer({
     required this.question,
     required this.correctAnswer,
     required this.givenAnswer,
+    this.testedAbilities = const [],
   });
 
   /// The answer given by picking the choice at [choiceIndex].
-  factory CoachAnswer.fromChoice(CoachQuestion question, int choiceIndex) {
+  factory CoachAnswer.fromChoice(NChoiceQuestion question, int choiceIndex) {
     String plainText(List<FuriText> parts) =>
         parts.map((part) => part.text).join();
 
     return CoachAnswer(
-      question: plainText(question.sentenceWith(choiceIndex)),
-      correctAnswer: plainText(question.choices[question.correctAnswerIndex]),
-      givenAnswer: plainText(question.choices[choiceIndex]),
+      question: plainText(question.furiSentenceWith(choiceIndex)),
+      correctAnswer:
+          plainText(question.furiChoice(question.correctAnswerIndex)),
+      givenAnswer: plainText(question.furiChoice(choiceIndex)),
+      testedAbilities: question.testedAbilities,
     );
   }
 
@@ -33,6 +40,7 @@ class CoachAnswer {
         'Question': question,
         'CorrectAnswer': correctAnswer,
         'GivenAnswer': givenAnswer,
+        if (testedAbilities.isNotEmpty) 'TestedAbilities': testedAbilities,
       };
 }
 

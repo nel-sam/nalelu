@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:nalelu/widgets/doushi_exercise/verb_chart.dart';
 import 'package:nalelu/widgets/shared/na_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/recording_sync.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +25,7 @@ void main() {
 
   testWidgets('persists progress when all available verb forms are solved',
       (tester) async {
+    final sync = RecordingSync.install();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,6 +52,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'あわない');
     await tester.pumpAndSettle();
 
+    expect(sync.events.single.abilities, {
+      'verb_casual_present': StudyResult.perfect,
+      'verb_casual_negative': StudyResult.perfect,
+    });
     final preferences = await SharedPreferences.getInstance();
     final storedCountsJson = preferences.getString('doushiCompletionCounts');
     if (storedCountsJson == null) fail('No Doushi progress was saved.');
