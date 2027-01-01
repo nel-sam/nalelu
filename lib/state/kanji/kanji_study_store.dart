@@ -37,13 +37,22 @@ class KanjiStudyStore extends ChangeNotifier {
   static const _expandedLevelsKey = 'kanjiExpandedLevels';
 
   /// Where the progress is saved, and its name on the API. Items are keyed
-  /// by level and kanji, e.g. `n5:月`.
+  /// by kanji alone, so a kanji keeps its progress when its level changes.
+  /// That needs every kanji to be in one level only.
   static final book = StudyBook(
     id: 'kanji',
     countsKey: 'kanjiCompletionCounts',
     historyKey: 'kanjiHistory',
     rustiness: () => studyMixFor(StudyExercise.kanji).rustiness,
+    currentKeyOf: _withoutLevel,
   );
+
+  /// Older versions saved `n5:月`. Careful: keep this, because those keys stay
+  /// on phones and on the API. The API's HistoryInsightService does the same.
+  static String _withoutLevel(String savedKey) =>
+      savedKey.replaceFirst(_levelPrefix, '');
+
+  static final _levelPrefix = RegExp(r'^n[1-5]:');
 
   final SharedPreferences _preferences;
   final Set<KanjiLevel> _enabledLevels;
@@ -122,32 +131,27 @@ class KanjiStudyStore extends ChangeNotifier {
   bool isSelected(KanjiLevel level, String kanji) =>
       _selectedKanji[level]?.contains(kanji) ?? false;
 
-  ItemProgress progressOf(KanjiLevel level, String kanji) =>
-      _progress.progressOf(_progressKey(level, kanji));
+  ItemProgress progressOf(String kanji) => _progress.progressOf(kanji);
 
-  int completedPracticeCount(KanjiLevel level, String kanji) =>
-      _progress.perfectCount(_progressKey(level, kanji));
+  int completedPracticeCount(String kanji) => _progress.perfectCount(kanji);
 
-  KanjiProgressStatus statusFor(KanjiLevel level, String kanji) =>
-      switch (_progress.statusFor(_progressKey(level, kanji))) {
+  KanjiProgressStatus statusFor(String kanji) =>
+      switch (_progress.statusFor(kanji)) {
         StudyStatus.newItem => KanjiProgressStatus.newKanji,
         StudyStatus.learning => KanjiProgressStatus.learning,
         StudyStatus.mastered => KanjiProgressStatus.mastered,
       };
 
   int masteredCountFor(KanjiLevel level) => level.bank
-      .where((kanji) =>
-          statusFor(level, kanji.kanji) == KanjiProgressStatus.mastered)
+      .where((kanji) => statusFor(kanji.kanji) == KanjiProgressStatus.mastered)
       .length;
 
   int learningCountFor(KanjiLevel level) => level.bank
-      .where((kanji) =>
-          statusFor(level, kanji.kanji) == KanjiProgressStatus.learning)
+      .where((kanji) => statusFor(kanji.kanji) == KanjiProgressStatus.learning)
       .length;
 
   int newCountFor(KanjiLevel level) => level.bank
-      .where((kanji) =>
-          statusFor(level, kanji.kanji) == KanjiProgressStatus.newKanji)
+      .where((kanji) => statusFor(kanji.kanji) == KanjiProgressStatus.newKanji)
       .length;
 
   bool isFinished(KanjiLevel level) =>
@@ -184,8 +188,7 @@ class KanjiStudyStore extends ChangeNotifier {
       random: random,
       now: now,
     );
-    ItemProgress progress(KanjiStudyItem item) =>
-        progressOf(item.level, item.kanji.kanji);
+    ItemProgress progress(KanjiStudyItem item) => progressOf(item.kanji.kanji);
     return explicit
         ? selector.explicit(selectedItems, progress)
         : selector.session(selectedItems, progress);
@@ -265,26 +268,24 @@ class KanjiStudyStore extends ChangeNotifier {
 
   /// Saves one practice of [kanji] and returns its progress after it.
   Future<ItemProgress> recordResult(
-    KanjiLevel level,
     String kanji,
     StudyResult result, {
     StudyMix? mix,
     DateTime? at,
   }) async {
-    final key = _progressKey(level, kanji);
     final when = at ?? DateTime.now();
-    final next = _progress.progressOf(key).record(
+    final next = _progress.progressOf(kanji).record(
           result,
           when,
           rustiness: (mix ?? studyMixFor(StudyExercise.kanji)).rustiness,
         );
-    final saved = _progress.encodeWith(key, next);
+    final saved = _progress.encodeWith(kanji, next);
     if (!await _preferences.setString(book.countsKey, saved.counts) ||
         !await _preferences.setString(book.historyKey, saved.history)) {
       throw Exception('Could not save kanji progress.');
     }
-    _progress.put(key, next);
-    await NStudySync.instance?.record(book.id, key, result, when);
+    _progress.put(kanji, next);
+    await NStudySync.instance?.record(book.id, kanji, result, when);
     notifyListeners();
     return next;
   }
@@ -331,7 +332,4 @@ class KanjiStudyStore extends ChangeNotifier {
   }
 
   static String _selectionKey(KanjiLevel level) => 'kanji${level.label}';
-
-  static String _progressKey(KanjiLevel level, String kanji) =>
-      '${level.name}:$kanji';
 }

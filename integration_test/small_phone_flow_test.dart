@@ -78,7 +78,7 @@ void main() {
   testWidgets('kanji menus, progress and detail dialog', (tester) async {
     await _openKanjiMenu(
       tester,
-      config: const Config(enablePremiumLevels: true),
+      config: const Config(enableAuth: false, enablePremiumLevels: true),
     );
     await scrollToEnd(tester);
 
@@ -262,7 +262,7 @@ Future<void> _back(WidgetTester tester) =>
 
 Future<void> _openKanjiMenu(
   WidgetTester tester, {
-  Config config = const Config(),
+  Config config = const Config(enableAuth: false),
 }) async {
   await startApp(tester, smallPhone: true, config: config);
   await tapAndSettle(tester, find.widgetWithText(WideMenuCard, NA.t('kanji')));

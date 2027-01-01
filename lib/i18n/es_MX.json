@@ -9377,5 +9377,8 @@
   "spotlight_emphasis_who_5": "Este lugar es el mejor.",
   "spotlight_emphasis_who_5_context": "De todos los restaurantes, destaca este.",
   "spotlight_emphasis_who_6": "¿Dónde está Tanaka? Tanaka soy yo.",
-  "spotlight_emphasis_who_6_context": "Buscan a Tanaka. Eres tú."
+  "spotlight_emphasis_who_6_context": "Buscan a Tanaka. Eres tú.",
+  "update_title": "Hora de actualizar",
+  "update_details": "Esta versión es demasiado antigua y ya no funciona. Actualiza la app para seguir practicando. Tu progreso se queda en este dispositivo.",
+  "update_button": "Actualizar"
 }

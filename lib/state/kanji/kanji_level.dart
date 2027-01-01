@@ -5,6 +5,8 @@ import 'package:nalelu/lang_data/N4.dart';
 import 'package:nalelu/lang_data/N5.dart';
 import 'package:nalelu/widgets/kanji.dart';
 
+/// Careful: don't rename a level. The turned-on levels are saved by name, and
+/// loading a name that no longer exists throws.
 enum KanjiLevel { n5, n4, n3, n2, n1 }
 
 extension KanjiLevelDetails on KanjiLevel {

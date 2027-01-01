@@ -34,14 +34,11 @@ void main() {
       final learnedTwice = kanji[2].kanji;
       final masteredKanji = kanji[3].kanji;
 
-      await store.recordResult(KanjiLevel.n5, learnedOnce, StudyResult.perfect);
-      await store.recordResult(
-          KanjiLevel.n5, learnedTwice, StudyResult.perfect);
-      await store.recordResult(
-          KanjiLevel.n5, learnedTwice, StudyResult.perfect);
+      await store.recordResult(learnedOnce, StudyResult.perfect);
+      await store.recordResult(learnedTwice, StudyResult.perfect);
+      await store.recordResult(learnedTwice, StudyResult.perfect);
       for (var practice = 0; practice < 3; practice++) {
-        await store.recordResult(
-            KanjiLevel.n5, masteredKanji, StudyResult.perfect);
+        await store.recordResult(masteredKanji, StudyResult.perfect);
       }
 
       await tester.pumpWidget(

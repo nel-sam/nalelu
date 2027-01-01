@@ -67,8 +67,7 @@ class _KanjiProgressDashboardState extends State<KanjiProgressDashboard> {
   List<Widget> _buildSection(KanjiProgressStatus status) {
     final colorScheme = Theme.of(context).colorScheme;
     final kanji = widget.level.bank
-        .where((item) =>
-            widget.store.statusFor(widget.level, item.kanji) == status)
+        .where((item) => widget.store.statusFor(item.kanji) == status)
         .toList(growable: false);
     final expanded = !_collapsed.contains(status);
 
@@ -128,7 +127,7 @@ class _KanjiProgressDashboardState extends State<KanjiProgressDashboard> {
         context: context,
         kanji: kanji,
         masteryCount: widget.store
-            .completedPracticeCount(widget.level, kanji.kanji)
+            .completedPracticeCount(kanji.kanji)
             .clamp(0, masteryThreshold),
         mastered: status == KanjiProgressStatus.mastered,
       );

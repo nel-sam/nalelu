@@ -12,6 +12,7 @@ class Config {
     this.enableAuth = true,
     this.enablePremiumLevels = false,
     this.studyMix,
+    this.minSupportedVersion,
   });
 
   factory Config.fromJson(Map<String, dynamic> json) {
@@ -25,6 +26,10 @@ class Config {
       // Off unless the API says so, including while it doesn't send it yet.
       enablePremiumLevels: json['enablePremiumLevels'] == true,
       studyMix: _studyMixFrom(json['studyMix']),
+      minSupportedVersion: switch (json['minSupportedVersion']) {
+        final String version => version,
+        _ => null,
+      },
     );
   }
 
@@ -37,6 +42,9 @@ class Config {
 
   /// This app's study tuning, or null to keep the local tuning file's.
   final StudyMix? studyMix;
+
+  /// Older versions are asked to update. Null, or not a version: none are.
+  final String? minSupportedVersion;
 }
 
 /// Bad tuning is dropped on its own, so it never costs the rest of the

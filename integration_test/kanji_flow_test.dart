@@ -182,7 +182,7 @@ String _inputKey(PhraseAnswer answer) =>
 
 Future<int> _masteryOf(KanjiExerciseState kanji) async {
   final store = await KanjiStudyStore.load();
-  return store.completedPracticeCount(kanji.level, kanji.kanji.kanji);
+  return store.completedPracticeCount(kanji.kanji.kanji);
 }
 
 /// Next rebuilds the screen after ExerciseNavNotifier's debounce.

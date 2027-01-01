@@ -50,12 +50,10 @@ class _KanjiExerciseState extends State<KanjiExercise> {
                   currentIndex: navNotifier.currentIndex,
                   itemCount: navNotifier.itemCount,
                   masteryCount: store.completedPracticeCount(
-                    state.level,
                     state.kanji.kanji,
                   ),
                   isLastKanji: navNotifier.isLast,
                   onResult: (result) => store.recordResult(
-                    state.level,
                     state.kanji.kanji,
                     result,
                     mix: _mix,

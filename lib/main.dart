@@ -32,6 +32,9 @@ import 'package:nrs_flutter_lib/pro/n_unless_pro.dart';
 import 'package:nrs_flutter_lib/spotlight/state/n_spotlight_store.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
 import 'package:nrs_flutter_lib/study/sync/n_study_sync_observer.dart';
+import 'package:nrs_flutter_lib/update/n_app_version.dart';
+import 'package:nrs_flutter_lib/update/n_update_gate.dart';
+import 'package:nrs_flutter_lib/update/n_update_labels.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +60,8 @@ Future<void> main() async {
     // Never block the app from starting; the old session stays at worst.
     debugPrint('Install check failed: ${error.runtimeType}');
   }
+  // Before runApp: the first API call sends the version.
+  await NAppVersion.load();
   // One-time guidance counts as seen until this loads, a moment after launch.
   unawaited(GuidanceFlags.load());
   // Configure before initialize: initialize holds the Ads lock on another
@@ -141,25 +146,37 @@ class NaleluApp extends StatelessWidget {
         darkTheme: naleluDarkTheme,
         home: NaleluHomePage(),
         builder: (context, child) {
-          return ColoredBox(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            child: Column(
-              children: [
-                Expanded(
-                  child: KeyboardInsetAboveFooter(
-                    child: TabletScale(
-                      child: MaxWidthContent(
-                        child: child ?? const SizedBox.shrink(),
+          return NUpdateGate(
+            minSupportedVersion: context.select<ConfigNotifier, String?>(
+              (config) => config.state.config.minSupportedVersion,
+            ),
+            listing: storeListing,
+            labels: NUpdateLabels(
+              title: NA.t('update_title'),
+              details: NA.t('update_details'),
+              button: NA.t('update_button'),
+            ),
+            onReturn: () => context.read<ConfigNotifier>().refresh(),
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: KeyboardInsetAboveFooter(
+                      child: TabletScale(
+                        child: MaxWidthContent(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (showAds)
-                  // Pro removes the ads.
-                  const NUnlessPro(
-                    child: SafeArea(top: false, child: AdCard()),
-                  ),
-              ],
+                  if (showAds)
+                    // Pro removes the ads.
+                    const NUnlessPro(
+                      child: SafeArea(top: false, child: AdCard()),
+                    ),
+                ],
+              ),
             ),
           );
         },

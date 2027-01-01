@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
+import 'package:nrs_flutter_lib/update/n_store_listing.dart';
 
 const masteryThreshold = 3;
 
@@ -55,4 +56,11 @@ const String langCoachApiHost = String.fromEnvironment(
 const naleluProConfig = NProConfig(
   appleApiKey: 'appl_JFopxLxQdadraKHtGjlHZNCPvja',
   googleApiKey: 'goog_pEhsodnhCmrgdfRmivcDMFdowuN',
+);
+
+/// Where the update page sends people.
+const storeListing = NStoreListing(
+  // TODO: add appStoreId, the number in nalelu's App Store link. Without it
+  // the update page has no button on iOS.
+  androidPackage: 'com.nrsdev.nalelu',
 );

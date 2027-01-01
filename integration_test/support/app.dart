@@ -24,7 +24,8 @@ const stepDelay = Duration(
 Future<void> startApp(
   WidgetTester tester, {
   bool smallPhone = false,
-  Config config = const Config(),
+  // No accounts, so the app opens on the menu and not on the login page.
+  Config config = const Config(enableAuth: false),
 }) async {
   if (smallPhone) useSmallPhone(tester);
   // The simulator opens its own keyboard when a field gets focus. Keep it out

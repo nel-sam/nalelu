@@ -74,8 +74,7 @@ class _KanjiMenuState extends State<KanjiMenu> {
     final selectedItems = store.selectedItems;
     final reviewCount = selectedItems
         .where((item) =>
-            store.statusFor(item.level, item.kanji.kanji) !=
-            KanjiProgressStatus.newKanji)
+            store.statusFor(item.kanji.kanji) != KanjiProgressStatus.newKanji)
         .length;
     final newCount = selectedItems.length - reviewCount;
 

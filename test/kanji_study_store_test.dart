@@ -32,7 +32,7 @@ void main() {
 
     await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n4});
     await store.setKanjiSelected(KanjiLevel.n5, n5Kanji, false);
-    await store.recordResult(KanjiLevel.n4, n4Kanji, StudyResult.perfect);
+    await store.recordResult(n4Kanji, StudyResult.perfect);
     await store.setEnabledLevels({KanjiLevel.n5});
     await store.setEnabledLevels({KanjiLevel.n5, KanjiLevel.n4});
     store.dispose();
@@ -41,7 +41,7 @@ void main() {
     expect(store.isSelected(KanjiLevel.n5, n5Kanji), isFalse);
     expect(store.isSelected(KanjiLevel.n4, n4Kanji), isTrue);
     expect(
-      store.statusFor(KanjiLevel.n4, n4Kanji),
+      store.statusFor(n4Kanji),
       KanjiProgressStatus.learning,
     );
     store.dispose();
@@ -140,19 +140,17 @@ void main() {
     final store = await KanjiStudyStore.load();
     final bank = KanjiLevel.n5.bank;
     for (final kanji in bank.take(10)) {
-      await store.recordResult(KanjiLevel.n5, kanji.kanji, StudyResult.hinted);
+      await store.recordResult(kanji.kanji, StudyResult.hinted);
     }
     for (final kanji in bank.skip(10).take(5)) {
       for (var run = 0; run < 3; run++) {
-        await store.recordResult(
-            KanjiLevel.n5, kanji.kanji, StudyResult.perfect);
+        await store.recordResult(kanji.kanji, StudyResult.perfect);
       }
     }
 
     final items = store.createSessionItems();
     int count(KanjiProgressStatus status) => items
-        .where(
-            (item) => store.statusFor(item.level, item.kanji.kanji) == status)
+        .where((item) => store.statusFor(item.kanji.kanji) == status)
         .length;
 
     expect(items, hasLength(10));
@@ -160,7 +158,7 @@ void main() {
     expect(count(KanjiProgressStatus.newKanji), 2);
     expect(count(KanjiProgressStatus.mastered), 2);
     expect(
-      store.statusFor(items.first.level, items.first.kanji.kanji),
+      store.statusFor(items.first.kanji.kanji),
       KanjiProgressStatus.mastered,
     );
     store.dispose();
@@ -185,7 +183,7 @@ void main() {
       () async {
     final store = await KanjiStudyStore.load();
     await store.recordResult(
-        KanjiLevel.n5, KanjiLevel.n5.bank.first.kanji, StudyResult.hinted);
+        KanjiLevel.n5.bank.first.kanji, StudyResult.hinted);
 
     final items = store.createSessionItems(explicit: true);
 
@@ -204,28 +202,59 @@ void main() {
     });
     final store = await KanjiStudyStore.load();
 
-    expect(store.completedPracticeCount(KanjiLevel.n5, kanji), 3);
+    expect(store.completedPracticeCount(kanji), 3);
     expect(
-      store.statusFor(KanjiLevel.n5, kanji),
+      store.statusFor(kanji),
       KanjiProgressStatus.mastered,
     );
     store.dispose();
+  });
+
+  test('a kanji keeps its progress when its level changes', () async {
+    // Saved while the kanji was in N3; it is in N5 now.
+    final kanji = KanjiLevel.n5.bank.first.kanji;
+    SharedPreferences.setMockInitialValues({
+      'kanjiCompletionCounts': jsonEncode({'n3:$kanji': 2}),
+      'kanjiHistory': jsonEncode({
+        'n3:$kanji': {'at': '2026-12-01T00:00:00.000Z', 'r': 'pp'},
+      }),
+    });
+    final store = await KanjiStudyStore.load();
+    expect(store.completedPracticeCount(kanji), 2);
+
+    await store.recordResult(kanji, StudyResult.perfect);
+    expect(store.statusFor(kanji), KanjiProgressStatus.mastered);
+    store.dispose();
+
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getString('kanjiCompletionCounts') ?? '';
+    expect(jsonDecode(saved), {kanji: 3});
+  });
+
+  // Progress is saved by kanji alone.
+  test('every kanji is in one level only', () {
+    final kanji = [
+      for (final level in KanjiLevel.values)
+        for (final item in level.bank) item.kanji,
+    ];
+    final seen = <String>{};
+    expect(kanji.where((item) => !seen.add(item)), isEmpty);
   });
 
   test('marks kanji mastered after three completed practices', () async {
     final store = await KanjiStudyStore.load();
     final kanji = KanjiLevel.n5.bank.first.kanji;
 
-    await store.recordResult(KanjiLevel.n5, kanji, StudyResult.perfect);
+    await store.recordResult(kanji, StudyResult.perfect);
     expect(
-      store.statusFor(KanjiLevel.n5, kanji),
+      store.statusFor(kanji),
       KanjiProgressStatus.learning,
     );
-    await store.recordResult(KanjiLevel.n5, kanji, StudyResult.perfect);
-    await store.recordResult(KanjiLevel.n5, kanji, StudyResult.perfect);
+    await store.recordResult(kanji, StudyResult.perfect);
+    await store.recordResult(kanji, StudyResult.perfect);
 
     expect(
-      store.statusFor(KanjiLevel.n5, kanji),
+      store.statusFor(kanji),
       KanjiProgressStatus.mastered,
     );
     store.dispose();
@@ -253,18 +282,17 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     final kanji = KanjiLevel.n5.bank.first.kanji;
     final store = await KanjiStudyStore.load();
-    await store.recordResult(KanjiLevel.n5, kanji, StudyResult.hinted);
+    await store.recordResult(kanji, StudyResult.hinted);
     expect(
-      KanjiStudyStore.book.read(preferences).items['n5:$kanji']?.recentResults,
+      KanjiStudyStore.book.read(preferences).items[kanji]?.recentResults,
       [StudyResult.hinted],
     );
 
     await KanjiStudyStore.book.write(preferences, {
-      'n5:$kanji':
-          ItemProgress.none.record(StudyResult.perfect, DateTime.utc(2026)),
+      kanji: ItemProgress.none.record(StudyResult.perfect, DateTime.utc(2026)),
     });
     final restored = await KanjiStudyStore.load();
-    expect(restored.completedPracticeCount(KanjiLevel.n5, kanji), 1);
+    expect(restored.completedPracticeCount(kanji), 1);
   });
 
   test('buying Pro unlocks the premium levels without a reload', () async {

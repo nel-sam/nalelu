@@ -20,6 +20,9 @@ class DoushiStudyStore extends ChangeNotifier {
   /// Where the progress is saved, and its name on the API. Verbs shown by
   /// older versions counted as being learned, and when they were last shown
   /// counts as their last practice.
+  ///
+  /// Careful: progress is saved by infinitive, so changing a verb's spelling
+  /// resets it.
   static final book = StudyBook(
     id: 'doushi',
     countsKey: 'doushiCompletionCounts',

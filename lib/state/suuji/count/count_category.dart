@@ -22,6 +22,7 @@ enum CountCategory {
 
   const CountCategory(this.key, this.symbol, this.ability);
 
+  /// Part of the saved progress, so don't change it.
   final String key;
   final String symbol;
   final TestedAbility ability;

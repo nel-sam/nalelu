@@ -221,7 +221,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
 
   Widget _buildKanjiGrid(BuildContext context, KanjiLevel level) {
     final kanji = level.bank.where((item) {
-      final status = widget.store.statusFor(level, item.kanji);
+      final status = widget.store.statusFor(item.kanji);
       return switch (_filter) {
         _KanjiFilter.all => true,
         _KanjiFilter.learning => status == KanjiProgressStatus.learning,
@@ -257,7 +257,7 @@ class _KanjiChooseMenuState extends State<KanjiChooseMenu> {
         itemBuilder: (context, index) {
           final item = kanji[index];
           final selected = widget.store.isSelected(level, item.kanji);
-          final status = widget.store.statusFor(level, item.kanji);
+          final status = widget.store.statusFor(item.kanji);
 
           return KanjiTile(
             kanji: item.kanji,
